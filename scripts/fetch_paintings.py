@@ -57,8 +57,17 @@ for pid, (titles, query) in PAINTINGS.items():
             print(f"[{pid}] not found"); continue
         title, url = found
         data = get(url)
-        with open(os.path.join(OUT, pid + ".jpg"), "wb") as f:
+        path = os.path.join(OUT, pid + ".jpg")
+        with open(path, "wb") as f:
             f.write(data)
+        try:  # shrink for phones: long side 1100px, progressive JPEG
+            from PIL import Image
+            im = Image.open(path).convert("RGB")
+            im.thumbnail((1100, 1100), Image.LANCZOS)
+            im.save(path, "JPEG", quality=80, optimize=True, progressive=True)
+            data = open(path, "rb").read()
+        except Exception as e:
+            print(f"[{pid}] resize skipped: {e}")
         credits[pid] = {"source": "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(title.replace(" ", "_"))}
         print(f"[{pid}] {title} -> {len(data)} bytes")
     except Exception as e:

@@ -93,9 +93,9 @@ function resize() {
   Wp = Math.round(w * DPR); Hp = Math.round(h * DPR);
   canvas.width = Wp; canvas.height = Hp;
   portrait = h > w;
-  S = Math.min(Hp / 720, Wp / 480);
+  S = Math.min(Hp / 720, Wp / (h > w ? 600 : 480));
   viewW = Wp / S; viewH = Hp / S;
-  anchorX = viewW * (portrait ? 0.24 : 0.28);
+  anchorX = viewW * (portrait ? 0.2 : 0.28);
   anchorY = viewH * (portrait ? 0.66 : 0.68);
   zoneCache.clear();
   buildSprites();
@@ -222,7 +222,7 @@ function buildImageSky(p, rec, tw, th, R) {
   c.scale(R, R);
   c.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
   c.save(); c.translate(tileW, 0); c.scale(-1, 1); c.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh); c.restore();
-  return { cv, stars: [], tw: tileW };
+  return { cv, stars: [], tw: tileW, img: true };
 }
 
 function farHill(x, seedA, tw) { const k = TAU / tw; return 160 + Math.sin(x * k * 2 + seedA) * 46 + Math.sin(x * k * 5 + seedA * 2) * 20 + Math.sin(x * k * 11 + 1) * 7; }
@@ -1050,12 +1050,12 @@ function drawZoneBack(z, alpha) {
   }
   // far + mid
   const vy = -(camY) ;
-  const farTop = anchorY - FAR_H + 40 + vy * 0.15 - 60;
+  const farTop = anchorY - FAR_H + 40 + vy * 0.15 - (z.sky.img ? 5 : 60);
   drawLayerTiled(z.far, FAR_TW, FAR_H, 0.18, farTop);
   ctx.fillStyle = p.pal.far[0]; ctx.fillRect(0, farTop + FAR_H - 1, viewW, viewH);
   const midTop = anchorY - MID_H + 70 + vy * 0.35;
   drawLayerTiled(z.mid, MID_TW, MID_H, 0.42, midTop);
-  ctx.fillStyle = p.pal.ground[3] || p.pal.ground[0]; ctx.fillRect(0, midTop + MID_H - 1, viewW, viewH);
+  ctx.fillStyle = p.pal.far[0]; ctx.fillRect(0, midTop + MID_H - 1, viewW, viewH); ctx.fillStyle = 'rgba(5,8,25,.55)'; ctx.fillRect(0, midTop + MID_H - 1, viewW, viewH);
   ctx.globalAlpha = 1;
 }
 
@@ -1363,5 +1363,5 @@ resize();
 applyLang();
 refreshSoundBtns();
 requestAnimationFrame(loop);
-window.__swc = { R, get state() { return state; }, startGame, ents, get score() { return score; } };
+window.__swc = { warp(zi) { R.x = zi * ZONE_LEN + 30; R.y = terr(R.x); R.onGround = true; gaps = []; ents.length = 0; nextFeatureX = R.x + 500; lastHouseX = R.x - 900; camX = R.x; camY = R.y; }, R, get state() { return state; }, startGame, ents, get score() { return score; } };
 })();

@@ -21,7 +21,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Fetch public-domain paintings
-        run: python scripts/fetch_paintings.py
+        run: |
+          pip install --quiet pillow
+          python scripts/fetch_paintings.py
       - name: Prepare site
         run: |
           mkdir -p _site

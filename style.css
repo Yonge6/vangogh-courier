@@ -65,7 +65,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .toast {
   position: fixed; left: 50%; top: calc(22% + var(--safe-t)); transform: translate(-50%, -10px);
   background: rgba(10,20,55,.78); border: 1.5px solid var(--panel-edge); border-radius: 14px;
-  padding: 8px 16px; font-size: 17px; text-align: center; max-width: min(86vw, 520px);
+  padding: 8px 16px; font-size: 17px; text-align: center; width: max-content; max-width: min(86vw, 520px);
   opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; z-index: 6;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }

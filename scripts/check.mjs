@@ -202,6 +202,13 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (/shareText\(/.test(g)) report(`${gameFile} 还在调用旧的 shareText，请改用 chalShare。`);
 }
 
+// 启动失败必须落到「打不开 3D」的提示和 2D 入口，不能停在加载页；部件清单不能因为贴图缺失变成 null。
+{
+  const g = read(gameFile) ?? '';
+  if (!/\nboot\(\)\.catch\(/.test(g)) report(`${gameFile} 的 boot() 没有 .catch，启动出错会卡在加载页，请写成 boot().catch(... fatal(err) ...)。`);
+  if (/wood: [^,]*\? \[\] : null/.test(g)) report(`${gameFile} 有部件清单会因贴图缺失变成 null，请始终用空数组并给材质备用贴图。`);
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

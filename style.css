@@ -285,3 +285,81 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .chal { display: flex; gap: 10px; align-items: center; max-width: min(88vw, 420px); margin: 2px auto 4px; padding: 10px 14px; border-radius: 12px; background: rgba(255, 233, 168, .14); border: 1px solid rgba(255, 233, 168, .5); color: #fff6da; font-size: 14px; line-height: 1.5; text-align: left; }
 .chal-ic { font-size: 22px; }
 .chal-result { margin: 2px 0 6px; font-size: 15px; font-weight: 700; color: #ffe9a8; }
+
+/* ================================================================== the finish: one quiet, gallery-grade design language
+   Type: Cormorant Garamond for display (Latin), Noto Serif SC for Chinese, Inter for small UI text and numbers.
+   Surfaces: deep night-blue glass with a single gold hairline; one gold primary action per screen; everything else quiet. */
+:root {
+  --night: #0a1230; --glass: rgba(12, 20, 52, .72); --glass-2: rgba(12, 20, 52, .5);
+  --hair: rgba(233, 205, 140, .42); --hair-soft: rgba(233, 205, 140, .2);
+  --gold: #e8c877; --gold-hi: #f7e3a6; --gold-lo: #b98d3c; --ink: #f4efe2; --ink-dim: #b9c2dc;
+  --display: "Cormorant Garamond", "Noto Serif SC", "Songti SC", Georgia, serif;
+  --serif: "Noto Serif SC", "Songti SC", "Cormorant Garamond", Georgia, serif;
+  --ui: "Inter", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+}
+html, body { font-family: var(--serif); -webkit-font-smoothing: antialiased; font-feature-settings: "kern", "liga"; }
+html:lang(en) body { font-family: var(--display); }
+button, .btn, .chip, .pill, .muted, .best, .stats, .lore-count, .cdist, #energy, .npc-bubble { font-family: var(--ui); }
+
+/* menu */
+#menu { background: radial-gradient(ellipse at 50% 38%, rgba(10,18,48,0) 30%, rgba(6,10,30,.55) 100%), linear-gradient(180deg, rgba(6,10,30,.35), rgba(6,10,30,0) 30%, rgba(6,10,30,.6)); }
+.menu-body { gap: 14px; }
+.logo-zh { font-family: var(--serif); font-weight: 900; letter-spacing: .18em; background: linear-gradient(180deg, #fff8dc 0%, #f0d48a 48%, #c99a45 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 0 rgba(8,14,40,.85)) drop-shadow(0 10px 30px rgba(0,0,0,.45)); }
+html:lang(en) .logo-zh { font-family: var(--display); font-weight: 700; letter-spacing: .04em; }
+.logo-en { font-family: var(--display); font-style: italic; font-weight: 500; letter-spacing: .32em; color: #dfe6fb; opacity: .92; }
+.tagline { font-family: var(--serif); font-size: 15px; letter-spacing: .08em; color: var(--ink); opacity: .9; }
+html:lang(en) .tagline { font-family: var(--display); font-style: italic; font-size: 19px; letter-spacing: .02em; }
+.best { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); }
+.best b { color: var(--gold-hi); font-weight: 600; }
+.classic-link { font-family: var(--ui); font-size: 12px; letter-spacing: .06em; color: var(--ink-dim); border-bottom: 1px solid rgba(185,194,220,.35); opacity: .85; }
+
+/* buttons: one gold primary, quiet glass secondaries */
+.btn { border-radius: 999px; padding: 12px 24px; min-width: 132px; font-size: 15px; font-weight: 500; letter-spacing: .06em; background: var(--glass); border: 1px solid var(--hair); color: var(--ink); box-shadow: 0 6px 18px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: transform .12s ease, background .2s ease, border-color .2s ease; }
+.btn:hover { border-color: rgba(233,205,140,.7); background: rgba(18, 28, 66, .8); }
+.btn:active { transform: scale(.98); box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+.btn:focus-visible, .chip:focus-visible, .icon-btn:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+.btn.primary { min-width: 230px; padding: 14px 30px; font-size: 17px; font-weight: 600; letter-spacing: .1em; color: #23180a; border: 1px solid rgba(255,244,210,.9); background: linear-gradient(180deg, #fbeab8 0%, #ecc670 52%, #d6a64a 100%); box-shadow: 0 10px 28px rgba(201,150,60,.32), 0 2px 0 rgba(120,80,20,.35), inset 0 1px 0 rgba(255,255,255,.65); }
+.btn.primary:hover { filter: brightness(1.05); }
+.btn.ghost { background: transparent; border-color: rgba(255,255,255,.22); }
+.chip { font-family: var(--ui); font-size: 12px; letter-spacing: .08em; padding: 7px 14px; background: var(--glass-2); border: 1px solid var(--hair-soft); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+
+/* panels */
+.modal { background: rgba(4, 8, 24, .5); backdrop-filter: blur(6px) saturate(1.1); -webkit-backdrop-filter: blur(6px) saturate(1.1); }
+.card { background: linear-gradient(180deg, rgba(16, 26, 64, .9), rgba(10, 17, 44, .92)); border: 1px solid var(--hair); border-radius: 22px; padding: 26px 22px 22px; gap: 14px; box-shadow: 0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05); }
+.card h2 { font-family: var(--serif); font-weight: 700; font-size: 22px; letter-spacing: .14em; color: var(--gold-hi); }
+html:lang(en) .card h2 { font-family: var(--display); font-size: 28px; font-weight: 600; letter-spacing: .02em; }
+.card h2::after { content: ""; display: block; width: 36px; height: 1px; margin: 10px auto 0; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.muted { font-size: 12px; letter-spacing: .04em; }
+.big-score { font-family: var(--display); font-weight: 600; letter-spacing: .02em; color: var(--gold-hi); }
+.stats > div { background: rgba(255,255,255,.04); border: 1px solid var(--hair-soft); border-radius: 14px; }
+.stats b { font-family: var(--display); font-weight: 600; color: var(--ink); }
+.stats span { font-size: 11px; letter-spacing: .1em; color: var(--ink-dim); }
+.newbest { font-family: var(--ui); font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+.how-list { font-size: 14px; line-height: 1.7; }
+.how-list .ic { background: rgba(233,205,140,.12); border: 1px solid var(--hair-soft); }
+
+/* HUD: small, legible, out of the painting's way */
+.pill { font-family: var(--ui); font-weight: 500; letter-spacing: .02em; background: rgba(8, 14, 38, .42); border: 1px solid var(--hair-soft); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); }
+.pill.score { font-family: var(--display); font-weight: 600; font-size: 21px; color: var(--gold-hi); padding: 2px 12px; }
+.pill.small { font-size: 11px; letter-spacing: .06em; color: var(--ink-dim); }
+.icon-btn { background: rgba(8, 14, 38, .42); border: 1px solid var(--hair-soft); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.toast { font-family: var(--serif); font-size: 15px; letter-spacing: .04em; background: rgba(8, 14, 38, .72); border: 1px solid var(--hair-soft); border-radius: 999px; padding: 9px 20px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+html:lang(en) .toast { font-family: var(--display); font-size: 17px; font-style: italic; }
+.banner { background: linear-gradient(180deg, rgba(16, 26, 64, .88), rgba(10, 17, 44, .88)); border: 1px solid var(--hair); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.banner-k { font-family: var(--ui); font-size: 10px; letter-spacing: .32em; text-transform: uppercase; }
+html:lang(en) .banner-t, html:lang(en) .lore-text, html:lang(en) .intro-title { font-family: var(--display); }
+html:lang(en) .banner-t { font-size: 21px; font-style: italic; font-weight: 500; }
+.intro-kicker { font-family: var(--ui); font-size: 11px; letter-spacing: .4em; text-transform: uppercase; }
+.intro-title { font-weight: 700; letter-spacing: .08em; color: var(--gold-hi); }
+html:lang(en) .intro-title { font-size: 36px; letter-spacing: .01em; font-weight: 600; }
+.lore-kicker { font-family: var(--ui); font-size: 10px; letter-spacing: .32em; text-transform: uppercase; }
+.lore-text { font-size: 15px; line-height: 1.8; }
+html:lang(en) .lore-text { font-size: 18px; line-height: 1.55; }
+.shop-prompt { font-family: var(--ui); font-weight: 600; font-size: 14px; letter-spacing: .06em; background: linear-gradient(180deg, #fbeab8, #e3b85e); border: 1px solid rgba(255,244,210,.9); }
+#btnAct { font-family: var(--ui); }
+#btnAct .a1 { font-weight: 600; letter-spacing: .08em; }
+.npc-bubble { font-family: var(--serif); font-weight: 500; }
+html:lang(en) .npc-bubble { font-family: var(--display); font-style: italic; font-size: 16px; }
+.chal { font-family: var(--serif); border: 1px solid var(--hair); background: rgba(233,205,140,.1); }
+html:lang(en) .chal { font-family: var(--display); font-size: 17px; }
+@media (prefers-reduced-motion: reduce) { .shop-prompt { animation: none; } .banner, .toast { transition: opacity .2s; } }

@@ -22,55 +22,55 @@ const store = {
 // ------------------------------------------------------------------ i18n
 const T = {
   zh: {
-    tagline: '骑车、飞翔，穿进梵高的名画', start: '进入画中', gallery: '画册', how: '玩法', best: '最高分', galleryCount: '已入画',
+    tagline: '骑着自行车，走进梵高的画', start: '进入画中', gallery: '画册', how: '玩法', best: '最高分', galleryCount: '已入画',
     ok: '明白了', back: '返回', paused: '暂停', resume: '继续', menu: '主菜单', finish: '结束骑行', classic: '经典 2D 版 →',
     overTitle: '今夜的骑行结束了', newBest: '新纪录！', worlds: '穿过的画', painted: '点亮进度', houses: '点亮小屋',
     again: '再骑一次', share: '分享', save: '保存这张画', entering: '— 进入画作 —', loading: '正在调色…', energy: '飞行能量',
     joyHint: '左手拖摇杆：转向 / 加减速', act1: '跳', act2: '按住飞',
     galleryNote: '骑进画作解锁故事；点亮全部小屋后，穿金色画框进下一幅。',
     locked: '尚未入画', unlockedNew: '新解锁：',
-    how1: '左手拖摇杆转向、上推加速、下拉减速；电脑用 WASD 或方向键。',
-    how2: '右下大按钮点一下跳、按住飞（耗能量）；飞行时摇杆上下控升降，电脑用空格。',
-    how3: '收金色星光装进车篮（最多 12 颗），同时补飞行能量。',
-    how4: '骑到黑窗小屋旁自动点亮；连续点亮每次多加四分之一分数。',
-    how5: '飞过天上的金色光环，加分并回满飞行能量。',
-    how6: '点亮画中全部小屋后出现金色画框，穿过去进入下一幅画。',
-    how7: '左上角是小地图，顶部箭头指向下一处。麦田乌鸦会撞掉星光。',
+    how1: '左手推摇杆骑行：上推前进，下拉刹车或倒车；电脑按 WASD 或方向键。',
+    how2: '点右下按钮起跳，按住就能飞；飞起后用摇杆上下控制高低。电脑按空格。',
+    how3: '捡起金色星光，骑到黑窗小屋旁点亮它；全部点亮后，穿过金画框去下一幅画。',
+    how4: '找找画里的小画框，读读这幅画背后的故事；还有 4 处秘密等你发现。',
+    how5: '钻进天上的星涡，追着流星许个愿，再把高空的星星连成星座。',
+    how6: '镇上的人各过各的日子，有人想要一颗星光，送他会有小惊喜；停在店门口还能下车逛逛。',
+    how7: '骑完把成绩发给朋友下战书，看看谁的分更高。',
     goal: (n) => `点亮 ${n} 间小屋，打开下一幅画的金色画框`,
     full: '篮子满了！快去点亮小屋', lit: '已点亮！', allLit: '穿过金色画框，去下一幅画 →', alive: '小屋全亮了！',
     ring: '能量回满！', crow: '乌鸦撞掉星光了！', portalIn: '进入下一幅画…', noEnergy: '能量不足，快去收星光',
     copied: '链接已复制',
     cardLine: (p, n, s) => `点亮 ${n} 间小屋 · ${s} 分`, cardBy: '我骑进了这幅画',
     npcGreet: () => ['晚上好，文森特！', '今晚画什么呀？', '星星真亮！', '帽子真好看！', '给我也画一张吧！', '向日葵开了吗？'], npcOops: () => ['哎呀！', '慢点骑！', '小心！'], npcThanks: () => ['谢谢你的星光！', '好暖和！', '太美了！'], npcWish: '能给我一颗星光吗？', npcChat: () => ['♪', '☕', '🌻', '…', '哈哈', '★', '🥖', '🌙', '是吗？', '可不是嘛'],
-    chalText: (sc, se) => `你的朋友在《星月夜》里拿了 ${sc} 分，找到 ${se} 个秘密。敢来比一比吗？`, chalGo: '接受挑战', chalK: '挑战', chalBeat: '你超过朋友的分数了！', chalWin: (d) => `比朋友多 ${d} 分，赢了！`, chalLose: (d) => `离朋友还差 ${d} 分，再骑一次？`, chalSend: '发起挑战', chalShare: (sc, se) => `我骑着自行车进了梵高的《星月夜》，拿了 ${sc} 分，找到 ${se} 个秘密。你来试试能不能超过我？`, giftK: '朋友的礼物', giftT: '朋友送你一篮星光，快去点亮小屋吧',
-    secretFound: '发现秘密', secret_nest: '大柏树顶上，藏着一窝金色的蛋', secret_spire: '站上教堂尖塔，整个小镇都在脚下', secret_roofcat: '屋顶上的黑猫，正和你一起看星星', secret_easel: '田野里的画架：梵高悄悄画了一幅《向日葵》',
-    vortexRide: '乘上星涡！', vortexOut: '飞出星涡', meteorSeen: '抬头看，流星！飞进它的尾巴许个愿', wishK: '流星许愿', wishes: () => ['愿今晚的每扇窗都亮着', '愿画里的人都做个好梦', '愿星星永远这么近', '愿向日葵明天开得更大', '愿提奥收到我的信'], constK: '星座连成了', constT: '天上出现了一朵用星星画的向日葵 +120',
+    chalText: (sc, se) => `朋友骑进梵高的画走了一趟，拿下 ${sc} 分，一共找到 ${se} 个秘密，敢来接招吗？`, chalGo: '接受挑战', chalK: '挑战', chalBeat: '你超过朋友的分数了！', chalWin: (d) => `比朋友多 ${d} 分，赢了！`, chalLose: (d) => `离朋友还差 ${d} 分，再骑一次？`, chalSend: '发起挑战', chalShare: (sc, se) => `我骑车钻进了梵高的画，这一趟拿了 ${sc} 分，一共找到 ${se} 个秘密，来试试能不能超过我？`, giftK: '朋友的礼物', giftT: '朋友送来一篮星光，快骑去点亮小屋吧',
+    secretFound: '发现秘密', secret_nest: '大柏树梢上，藏着一窝金蛋', secret_spire: '爬上教堂尖塔，整座小镇都在脚下发光', secret_roofcat: '屋顶的黑猫，正陪你一起看星星呢', secret_easel: '田野画架上，梵高悄悄画下了《向日葵》',
+    vortexRide: '坐上星涡起飞！', vortexOut: '飞出星涡', meteorSeen: '快抬头，流星划过啦！飞进星尾许个愿', wishK: '流星许愿', wishes: () => ['愿今晚的每扇窗都亮着', '愿画里的人都做个好梦', '愿星星永远这么近', '愿向日葵明天开得更大', '愿提奥收到我的信'], constK: '星座连成了', constT: '天上出现了一朵用星星画的向日葵 +120',
     loreKicker: '画里的知识', loreCount: (n, t2) => `已收集 ${n} / ${t2}`, loreGoal: (n) => `找到画里的 ${n} 个小画框`, loreLocked: '还没找到，去画里找找看', loreGo: '继续骑行',
     shopEnter: '下车逛逛', shopBack: '回到街上', shopOpen: '在新窗口打开', shopEmpty: '这间店铺还空着，等一个好品牌入驻。', shopGallery: '墙上挂满了他的画。',
     streak: '连送', night: (n) => `第 ${n} 夜`, needStar: '先收星光，再骑到黑窗小屋旁', firstTip: '顺着箭头收星光，再去点亮小屋'
   },
   en: {
-    tagline: "Ride and fly into Van Gogh's paintings", start: 'Step into the painting', gallery: 'Gallery', how: 'How to play', best: 'Best', galleryCount: 'Paintings',
+    tagline: 'Cycle into the paintings of Van Gogh', start: 'Step into the painting', gallery: 'Gallery', how: 'How to play', best: 'Best', galleryCount: 'Paintings',
     ok: 'Got it', back: 'Back', paused: 'Paused', resume: 'Resume', menu: 'Menu', finish: 'End ride', classic: 'Classic 2D version →',
     overTitle: "Tonight's ride is over", newBest: 'New best!', worlds: 'Paintings crossed', painted: 'Lit so far', houses: 'Windows lit',
     again: 'Ride again', share: 'Share', save: 'Save this picture', entering: '— entering the painting —', loading: 'Mixing colours…', energy: 'Flight energy',
     joyHint: 'Left stick: steer / speed', act1: 'JUMP', act2: 'hold to fly',
     galleryNote: 'Ride into a painting to unlock its story; light all cottages to open the golden frame.',
     locked: 'Not reached yet', unlockedNew: 'Unlocked: ',
-    how1: 'Drag left stick to steer, push up to speed up, pull down to slow down; WASD or arrows on desktop.',
-    how2: 'Bottom-right button: tap to jump, hold to fly (uses energy); stick up/down to climb/dive; Space on desktop.',
-    how3: 'Gather starlight into your basket (up to 12) to refill flight energy too.',
-    how4: 'Ride near a dark-window cottage to light it; streaks add a quarter more points each time.',
-    how5: 'Fly through golden rings in the sky for points and full flight energy.',
-    how6: 'Light every cottage to open the golden frame, then ride through to the next painting.',
-    how7: 'Top-left is your map; the arrow points to what is next. Crows knock starlight loose.',
+    how1: 'Drag the left stick to ride: up to speed up, down to brake and reverse. WASD or arrow keys on desktop.',
+    how2: 'Tap the button at the bottom right to jump, hold it to fly; the stick climbs and dives. Space on desktop.',
+    how3: 'Gather golden starlight and ride up to a dark cottage to light it. Light them all, then ride through the golden frame into the next painting.',
+    how4: 'Find the little frames hidden in the painting to read the story behind it, and four secret places waiting to be found.',
+    how5: 'Fly into the turning star vortices, chase a shooting star to make a wish, and join the high stars into a constellation.',
+    how6: 'The townsfolk have lives of their own. Some would love a little starlight: give it and see. Ride up to a shop door to step inside.',
+    how7: 'When the ride is over, send your score to a friend as a challenge.',
     goal: (n) => `Light ${n} cottages to open the golden frame to the next painting`,
     full: 'Basket full! Go light a cottage', lit: 'Lit!', allLit: 'Ride through the golden frame to the next painting →', alive: 'Every cottage is lit!',
     ring: 'Energy full!', crow: 'Crows knocked starlight loose!', portalIn: 'Entering next painting…', noEnergy: 'Low energy—gather starlight',
     copied: 'Link copied',
     cardLine: (p, n, s) => `${n} cottage${n === 1 ? '' : 's'} lit · ${s} points`, cardBy: 'I rode into this painting',
     npcGreet: () => ['Bonsoir, Vincent!', 'What will you paint tonight?', 'The stars are bright!', 'Lovely hat!', 'Paint me next!', 'Are the sunflowers out?'], npcOops: () => ['Whoa!', 'Slow down!', 'Careful!'], npcThanks: () => ['Thank you for the starlight!', 'So warm!', 'Beautiful!'], npcWish: 'A little starlight for me?', npcChat: () => ['♪', '☕', '🌻', '…', 'Ha ha', '★', '🥖', '🌙', 'Really?', 'Indeed!'],
-    chalText: (sc, se) => `Your friend scored ${sc} in The Starry Night and found ${se} secrets. Can you beat that?`, chalGo: 'Take the challenge', chalK: 'Challenge', chalBeat: 'You passed your friend!', chalWin: (d) => `${d} points ahead of your friend. You win!`, chalLose: (d) => `${d} points behind your friend. Ride again?`, chalSend: 'Challenge a friend', chalShare: (sc, se) => `I rode a bicycle into Van Gogh's The Starry Night: ${sc} points and ${se} secrets found. Can you beat me?`, giftK: 'A gift from your friend', giftT: 'A basket of starlight from your friend: go light the cottages',
+    chalText: (sc, se) => `Your friend rode into Van Gogh's paintings, scored ${sc} in one ride and has found ${se} secrets in all. Can you beat that?`, chalGo: 'Take the challenge', chalK: 'Challenge', chalBeat: 'You passed your friend!', chalWin: (d) => `${d} points ahead of your friend. You win!`, chalLose: (d) => `${d} points behind your friend. Ride again?`, chalSend: 'Challenge a friend', chalShare: (sc, se) => `I rode a bicycle into Van Gogh's paintings: ${sc} points in one ride, ${se} secrets found in all. Can you beat me?`, giftK: 'A gift from your friend', giftT: 'A basket of starlight from your friend: go light the cottages',
     secretFound: 'Secret found', secret_nest: 'Golden eggs in a nest atop the great cypress', secret_spire: 'On top of the steeple, the whole town below you', secret_roofcat: 'A black cat on the roof, watching the stars with you', secret_easel: 'An easel in the fields: Vincent has been painting sunflowers',
     vortexRide: 'Riding the star vortex!', vortexOut: 'Out of the vortex', meteorSeen: 'Look up: a shooting star! Fly through its tail to make a wish', wishK: 'A wish on a falling star', wishes: () => ['May every window glow tonight', 'May everyone in the painting sleep well', 'May the stars stay this close', 'May the sunflowers bloom bigger tomorrow', 'May Theo get my letter'], constK: 'Constellation complete', constT: 'A sunflower drawn in stars appears in the sky +120',
     loreKicker: 'Inside the painting', loreCount: (n, t2) => `Collected ${n} / ${t2}`, loreGoal: (n) => `find the ${n} little frames`, loreLocked: 'Not found yet: look inside the painting', loreGo: 'Ride on',
@@ -577,7 +577,7 @@ function houseParts(o, P, H, Hw) {
   const rows = o.rows || (h > 7.4 ? [h * .3, h * .73] : [h * .56]), n = Math.max(2, Math.floor(w / 3.1));
   const flat = (x, y, z, ry) => put(P.wins, new THREE.PlaneGeometry(ww, wh), M4(x, y, z, 0, ry, 0), lit() ? [1, 1, 1] : [.2, .26, .5]);
   for (const y of rows) { for (let k = 0; k < n; k++) flat((k + .5) / n * w - w / 2, y, -F - .05, Math.PI); flat(w / 2 + .05, y, 0, Math.PI / 2); flat(-w / 2 - .05, y, 0, -Math.PI / 2); }
-  if (o.simple || !P.wood) { // a plain front (the church, or when the fine materials are missing)
+  if (o.simple) { // a plain front (the church)
     if (o.door !== false) put(P.walls, new THREE.PlaneGeometry(1.5, 2.7), M4(dx, 1.35, F + .05), hex3(o.doorC || '#3a2418'));
     for (const y of rows) for (let k = 0; k < n; k++) { const x = (k + .5) / n * w - w / 2; if (!(o.door !== false && y < 3.6 && Math.abs(x - dx) < 1.7)) flat(x, y, F + .05, 0); }
     return P;
@@ -945,7 +945,7 @@ function ribbonGeo(L, width, lift) {
 function townMats() { // the painted materials every house in every painting is built from
   const NS = (k) => new THREE.Vector2(k, k), lam = (map, nm, extra = {}) => new THREE.MeshLambertMaterial({ map, normalMap: nm || null, normalScale: NS(1.5), vertexColors: true, ...extra });
   const wallMat = lam(TX.stone || TX.plaster, TX.stoneN), roofMat = lam(TX.rooftile || TX.tiles, TX.rooftileN), plasterMat = lam(TX.plaster2 || TX.plaster, TX.plaster2N);
-  const woodMat = TX.wood ? lam(TX.wood, TX.woodN) : null, shutMat = lam(TX.louvre || TX.plaster, TX.louvreN), awnMat = lam(TX.stripe || TX.plaster, TX.stripeN, { side: THREE.DoubleSide });
+  const woodMat = lam(TX.wood || TX.bark || TX.plaster, TX.woodN), shutMat = lam(TX.louvre || TX.plaster, TX.louvreN), awnMat = lam(TX.stripe || TX.plaster, TX.stripeN, { side: THREE.DoubleSide });
   const winMat = new THREE.MeshBasicMaterial({ map: TX.window, vertexColors: true, color: new THREE.Color(2.0, 1.55, .85) }); winMat.userData.noLit = true;
   const lantMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.25, .5) }); lantMat.userData.noLit = true;
   return { wallMat, roofMat, plasterMat, woodMat, shutMat, awnMat, winMat, lantMat };
@@ -954,7 +954,7 @@ function buildVillage(w, G, V, addCypresses) {
   const I = new THREE.Matrix4();
   const { wallMat, roofMat, plasterMat, woodMat, shutMat, awnMat, winMat, lantMat } = townMats();
   w.villageMats = { wallMat, roofMat };
-  const P = { walls: [], plaster: [], roofs: [], wood: woodMat ? [] : null, shut: [], awn: [], wins: [], lant: [], flowers: [] };
+  const P = { walls: [], plaster: [], roofs: [], wood: [], shut: [], awn: [], wins: [], lant: [], flowers: [] };
   const put0 = (list, g, m) => { if (list) list.push([g, m, [1, 1, 1]]); };
   for (const h of V.houses) {
     w.colliders.push({ x: h.x, z: h.z, r: h.r, box: [Math.cos(h.yaw), Math.sin(h.yaw), h.w / 2 + 1.25, h.d / 2 + 1.25] });
@@ -1467,7 +1467,7 @@ function buildWorld(idx, night) {
   };
   if (village) village.light.forEach(addLightHouse);
   else { // the countryside paintings: farmhouses built the same way as the village's, each with its door lamp and flowers
-    const M = townMats(), Pc = { walls: [], plaster: [], roofs: [], wood: M.woodMat ? [] : null, shut: [], awn: [], wins: [], lant: [], flowers: [] };
+    const M = townMats(), Pc = { walls: [], plaster: [], roofs: [], wood: [], shut: [], awn: [], wins: [], lant: [], flowers: [] };
     for (const [x, z] of housePos) {
       const yaw = Math.atan2(-x, -z), h = { x, z, yaw, w: rr(12, 16), d: rr(8.5, 10.5), h: rr(5.8, 7), rh: rr(3, 4.2), plaster: rnd() < .65, wallC: pick(WALLS), roofC: pick(ROOFS), doorC: pick(DOORS), shutC: pick(['#4f9a8a', '#5a7fd0', '#c85a48', '#6a9a5a', '#3a6ab8']), doorX: 0, chx: rr(-.3, .3) };
       h.r = Math.max(h.w, h.d) * .52; h.winParts = [];
@@ -1839,10 +1839,11 @@ const playUI = ['hud', 'energy'].map((k) => el[k]).concat([joyZone, joyBase, btn
 function applyLang() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   document.querySelectorAll('[data-i]').forEach((n) => { const v = T[lang][n.dataset.i]; if (typeof v === 'string') n.textContent = v; });
-  const icons = ['🕹️', '🌀', '✨', '🏠', '💫', '🖼️', '🧭'];
+  const icons = ['🚲', '🕊️', '✨', '📖', '🌀', '🏘️', '🏆'];
   $('#howList').innerHTML = [1, 2, 3, 4, 5, 6, 7].map((i, k) => `<li><span class="ic">${icons[k]}</span><span>${t('how' + i)}</span></li>`).join('');
   const lb = lang === 'zh' ? '中 / EN' : 'EN / 中'; $('#btnLang').textContent = lb; $('#btnPauseLang').textContent = lb;
-  document.title = lang === 'zh' ? '星涡信使 · 骑进梵高的画' : 'Swirlstar Courier · Ride into Van Gogh';
+  document.title = lang === 'zh' ? '星涡信使 · 骑进梵高的画' : 'Swirlstar Courier · Cycle into Van Gogh';
+  $('.logo-zh').textContent = lang === 'zh' ? '星涡信使' : 'Swirlstar'; $('.logo-en').textContent = lang === 'zh' ? 'Swirlstar Courier' : 'Courier';
   refreshMenu(); buildGallery(); if (W) updateHUD(true);
 }
 function toggleLang() { lang = lang === 'zh' ? 'en' : 'zh'; store.set('lang', lang); applyLang(); }
@@ -1877,7 +1878,7 @@ function openDetail(i) {
     for (const lo of p.lore) { const row = document.createElement('div'); row.className = 'lore-row' + (got.includes(lo.id) ? '' : ' locked'); const b2 = document.createElement('b'); b2.textContent = got.includes(lo.id) ? lo.title[lang] : t('loreLocked'); row.appendChild(b2); if (got.includes(lo.id)) { const sp = document.createElement('span'); sp.textContent = lo.text[lang]; row.appendChild(sp); } box.appendChild(row); } }
   show(el.detail);
 }
-document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', (e) => { const sc = e.target.closest('.screen'); hide(sc); if (sc === el.how && state === 'paused') show(el.pause); }));
+document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', (e) => { const sc = e.target.closest('.screen'); hide(sc); if (sc === el.gallery && state === 'shop' && shopPhase === 'open') show($('#shop')); if (sc === el.how && state === 'paused') show(el.pause); }));
 
 function playIntro(i) {
   const p = PAINTINGS[i], rec = paintImgs[i];
@@ -1896,7 +1897,7 @@ function playIntro(i) {
 // ------------------------------------------------------------------ challenges between friends (all in the link: no accounts, nothing personal)
 // A shared link carries ?c=score.secrets.lore and a gift of starlight. Whoever opens it sees the friend's result,
 // rides to beat it, and can send a challenge back.
-const CHAL = (() => { try { const q = new URLSearchParams(location.search).get('c'); if (!q) return null; const [sc, se, lo] = q.split('.').map((v) => Math.max(0, Math.min(999999, parseInt(v, 10) || 0))); return { s: sc, se: Math.min(se, 9), lo: Math.min(lo, 99), key: q, beaten: false }; } catch (e) { return null; } })();
+const CHAL = (() => { try { const q = new URLSearchParams(location.search).get('c'); if (!q) return null; const parts = q.split('.'); if (parts.length !== 3 || !parts.every((v) => /^\d{1,6}$/.test(v))) return null; const [sc, se, lo] = parts.map((v) => parseInt(v, 10)); return { s: sc, se: Math.min(se, 9), lo: Math.min(lo, 99), key: q, beaten: false }; } catch (e) { return null; } })();
 function challengeLink(s) { const se = secretsGot().length, lo = Object.values(loreGot()).reduce((a, l) => a + l.length, 0); return `${location.origin}${location.pathname}?c=${Math.floor(s)}.${se}.${lo}`; }
 function showChallenge() {
   const box = $('#chal'); if (!CHAL) { hide(box); return; }
@@ -1905,6 +1906,7 @@ function showChallenge() {
 async function startGame() {
   AU.init();
   hide(el.menu); hide(el.over); hide(el.pause);
+  if (W && W.won) W.won.ride = null;
   score = 0; gifts = 0; delivered = 0; housesLit = 0; worldsCrossed = 0; newlyUnlocked = []; night = 1; worldIdx = 0; streak = 0; worldT = 0; rideId++;
   P.carry = 0; P.energy = .6; P.cap = 12;
   if (!W || W.idx !== 0) loadWorld(0); else placePlayerStart();
@@ -1951,7 +1953,7 @@ $('#btnShare').addEventListener('click', () => shareChallenge(Math.floor(score))
 $('#btnPauseShare').addEventListener('click', () => shareChallenge(Math.floor(score)));
 async function shareChallenge(s) {
   const text = t('chalShare')(s, secretsGot().length), url = challengeLink(s);
-  try { if (navigator.share) { const data = { title: '星涡信使 Swirlstar Courier', text, url }; if (cardFile && state === 'over' && navigator.canShare && navigator.canShare({ files: [cardFile] })) data.files = [cardFile]; await navigator.share(data); return; } } catch (e) { return; }
+  try { if (navigator.share) { const data = { title: '星涡信使 Swirlstar Courier', text, url }; if (cardFile && state === 'over' && navigator.canShare && navigator.canShare({ files: [cardFile] })) data.files = [cardFile]; await navigator.share(data); return; } } catch (e) { if (e && e.name === 'AbortError') return; } // cancelled: leave it; failed: copy instead
   try { await navigator.clipboard.writeText(text + ' ' + url); toast(t('copied'), 1800); } catch (e) { toast(url, 4000); }
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); if (AU.ac) AU.ac.suspend(); } else if (AU.ac && AU.on) AU.ac.resume(); });
@@ -2008,12 +2010,14 @@ function openShopPanel() {
   const d = shopNow.def, body = $('#shopBody'), open = $('#shopOpen');
   $('#shopIcon').textContent = d.icon || '★'; $('#shopName').textContent = d.name[lang] || d.name.zh; $('#shopTag').textContent = (d.tag && (d.tag[lang] || d.tag.zh)) || '';
   body.innerHTML = '';
+  const safeUrl = (u) => { try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; } };
+  if (d.url && !safeUrl(d.url)) d.url = '';
   if (d.url) { const f = document.createElement('iframe'); f.src = d.url; f.title = d.name[lang] || d.name.zh; f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups'); f.setAttribute('loading', 'lazy'); body.appendChild(f); open.href = d.url; show(open); }
   else {
     hide(open); const card = document.createElement('div'); card.className = 'shop-empty';
     if (d.poster) { const im = document.createElement('img'); im.src = d.poster; im.alt = ''; card.appendChild(im); }
     const p = document.createElement('p'); p.textContent = d.builtin === 'gallery' ? t('shopGallery') : t('shopEmpty'); card.appendChild(p);
-    if (d.builtin === 'gallery') { const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = t('gallery'); b.addEventListener('click', () => { buildGallery(); show(el.gallery); }); card.appendChild(b); }
+    if (d.builtin === 'gallery') { const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = t('gallery'); b.addEventListener('click', () => { buildGallery(); hide($('#shop')); show(el.gallery); }); card.appendChild(b); }
     body.appendChild(card);
   }
   show($('#shop'));
@@ -2518,5 +2522,5 @@ async function boot() {
   // preload remaining paintings quietly
   Promise.all(paintImgs.map((r) => r.p)).then(() => buildGallery());
 }
-boot();
+boot().catch((err) => { console.error(err); try { fatal(err); } catch (e) { /* the 2D link is now showing */ } });
 window.__swc = { THREE, paintable, renderer, scene, P, post, PAINT, input, pct: () => paintPct(), get time() { return worldT; }, camera, completeWorld, finishRide, get state() { return state; }, get W() { return W; }, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; } };

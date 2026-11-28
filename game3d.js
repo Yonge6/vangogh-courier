@@ -14,10 +14,24 @@ const rnd = () => { rs |= 0; rs = (rs + 0x6D2B79F5) | 0; let x = Math.imul(rs ^ 
 const rr = (a, b) => a + (b - a) * rnd();
 const pick = (a) => a[(rnd() * a.length) | 0];
 
+// progress lives in memory first; the browser's storage is a copy that every tab merges into (collections are unions, the best
+// score is the highest), so two tabs never wind each other's progress back
+const mergeSaved = (old, v) => {
+  if (old == null) return v;
+  if (typeof v === 'number' && typeof old === 'number') return Math.max(old, v);
+  if (Array.isArray(v) && Array.isArray(old)) return [...new Set([...old, ...v])];
+  if (v && old && typeof v === 'object' && typeof old === 'object' && !Array.isArray(v)) { const o = { ...old }; for (const k in v) o[k] = mergeSaved(old[k], v[k]); return o; }
+  return v;
+};
+const MERGED = new Set(['best', 'unlocked', 'secrets', 'lore']);
 const store = {
   mem: {}, warned: false,
   get(k, d) { if (k in this.mem) return this.mem[k]; try { const v = localStorage.getItem('swc3_' + k); if (v != null) { this.mem[k] = JSON.parse(v); return this.mem[k]; } } catch (e) {} return d; },
-  set(k, v) { this.mem[k] = v; try { localStorage.setItem('swc3_' + k, JSON.stringify(v)); } catch (e) { if (!this.warned) { this.warned = true; setTimeout(() => { try { toast(t('noSave'), 3200); } catch (e2) {} }, 0); } } }
+  set(k, v) {
+    try { if (MERGED.has(k)) { const cur = localStorage.getItem('swc3_' + k); if (cur != null) v = mergeSaved(JSON.parse(cur), v); } localStorage.setItem('swc3_' + k, JSON.stringify(v)); }
+    catch (e) { if (!this.warned) { this.warned = true; setTimeout(() => { try { toast(t('noSave'), 3200); } catch (e2) {} }, 0); } }
+    this.mem[k] = v;
+  }
 };
 
 // ------------------------------------------------------------------ i18n
@@ -44,7 +58,7 @@ const T = {
     cardLine: (p, n, s) => `点亮 ${n} 间小屋 · ${s} 分`, cardBy: '我骑进了这幅画',
     npcGreet: () => ['晚上好，文森特！', '今晚画什么呀？', '星星真亮！', '帽子真好看！', '给我也画一张吧！', '向日葵开了吗？'], npcOops: () => ['哎呀！', '慢点骑！', '小心！'], npcThanks: () => ['谢谢你的星光！', '好暖和！', '太美了！'], npcWish: '能给我一颗星光吗？', npcChat: () => ['♪', '☕', '🌻', '…', '哈哈', '★', '🥖', '🌙', '是吗？', '可不是嘛'],
     chalText: (sc, se) => `朋友骑进梵高的画走了一趟，拿下 ${sc} 分，一共找到 ${se} 个秘密，敢来接招吗？`, chalGo: '接受挑战', chalK: '挑战', chalBeat: '你超过朋友的分数了！', chalWin: (d) => `比朋友多 ${d} 分，赢了！`, chalLose: (d) => `离朋友还差 ${d} 分，再骑一次？`, chalSend: '发起挑战', chalShare: (sc, se) => `我骑车钻进了梵高的画，这一趟拿了 ${sc} 分，一共找到 ${se} 个秘密，来试试能不能超过我？`, giftK: '朋友的礼物', giftT: '朋友送来一篮星光，快骑去点亮小屋吧',
-    noSave: '浏览器不让保存进度，这次的发现只在本局有效', copyLink: '复制这个链接发给朋友：',
+    chalTie: '和朋友打成平手！', noSave: '浏览器不让保存进度，这次的发现只在本局有效', copyLink: '复制这个链接发给朋友：',
     secretFound: '发现秘密', secret_nest: '大柏树梢上，藏着一窝金蛋', secret_spire: '爬上教堂尖塔，整座小镇都在脚下发光', secret_roofcat: '屋顶的黑猫，正陪你一起看星星呢', secret_easel: '田野画架上，梵高悄悄画下了《向日葵》',
     vortexRide: '坐上星涡起飞！', vortexOut: '飞出星涡', meteorSeen: '快抬头，流星划过啦！飞进星尾许个愿', wishK: '流星许愿', wishes: () => ['愿今晚的每扇窗都亮着', '愿画里的人都做个好梦', '愿星星永远这么近', '愿向日葵明天开得更大', '愿提奥收到我的信'], constK: '星座连成了', constT: '天上出现了一朵用星星画的向日葵 +120',
     loreKicker: '画里的知识', loreCount: (n, t2) => `已收集 ${n} / ${t2}`, loreGoal: (n) => `找到画里的 ${n} 个小画框`, loreLocked: '还没找到，去画里找找看', loreGo: '继续骑行',
@@ -73,7 +87,7 @@ const T = {
     cardLine: (p, n, s) => `${n} cottage${n === 1 ? '' : 's'} lit · ${s} points`, cardBy: 'I rode into this painting',
     npcGreet: () => ['Bonsoir, Vincent!', 'What will you paint tonight?', 'The stars are bright!', 'Lovely hat!', 'Paint me next!', 'Are the sunflowers out?'], npcOops: () => ['Whoa!', 'Slow down!', 'Careful!'], npcThanks: () => ['Thank you for the starlight!', 'So warm!', 'Beautiful!'], npcWish: 'A little starlight for me?', npcChat: () => ['♪', '☕', '🌻', '…', 'Ha ha', '★', '🥖', '🌙', 'Really?', 'Indeed!'],
     chalText: (sc, se) => `Your friend rode into Van Gogh's paintings, scored ${sc} in one ride and has found ${se} secrets in all. Can you beat that?`, chalGo: 'Take the challenge', chalK: 'Challenge', chalBeat: 'You passed your friend!', chalWin: (d) => `${d} points ahead of your friend. You win!`, chalLose: (d) => `${d} points behind your friend. Ride again?`, chalSend: 'Challenge a friend', chalShare: (sc, se) => `I rode a bicycle into Van Gogh's paintings: ${sc} points in one ride, ${se} secrets found in all. Can you beat me?`, giftK: 'A gift from your friend', giftT: 'A basket of starlight from your friend: go light the cottages',
-    noSave: 'This browser will not save progress; your finds last for this visit only', copyLink: 'Copy this link for your friend:',
+    chalTie: 'A tie with your friend!', noSave: 'This browser will not save progress; your finds last for this visit only', copyLink: 'Copy this link for your friend:',
     secretFound: 'Secret found', secret_nest: 'Golden eggs in a nest atop the great cypress', secret_spire: 'On top of the steeple, the whole town below you', secret_roofcat: 'A black cat on the roof, watching the stars with you', secret_easel: 'An easel in the fields: Vincent has been painting sunflowers',
     vortexRide: 'Riding the star vortex!', vortexOut: 'Out of the vortex', meteorSeen: 'Look up: a shooting star! Fly through its tail to make a wish', wishK: 'A wish on a falling star', wishes: () => ['May every window glow tonight', 'May everyone in the painting sleep well', 'May the stars stay this close', 'May the sunflowers bloom bigger tomorrow', 'May Theo get my letter'], constK: 'Constellation complete', constT: 'A sunflower drawn in stars appears in the sky +120',
     loreKicker: 'Inside the painting', loreCount: (n, t2) => `Collected ${n} / ${t2}`, loreGoal: (n) => `find the ${n} little frames`, loreLocked: 'Not found yet: look inside the painting', loreGo: 'Ride on',
@@ -1260,7 +1274,8 @@ function buildSky(i) {
 
 // ------------------------------------------------------------------ world builder
 function disposeGroup(obj) {
-  obj.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { for (const k in m) { const v = m[k]; if (v && v.isTexture && !Object.values(TX).includes(v)) v.dispose(); } m.dispose(); }); } });
+  obj.traverse((o) => { if (o.isLight && o.dispose) o.dispose(); // frees the moon's large shadow map
+ if (o.geometry) o.geometry.dispose(); if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { for (const k in m) { const v = m[k]; if (v && v.isTexture && !Object.values(TX).includes(v)) v.dispose(); } m.dispose(); }); } });
 }
 
 function buildWorld(idx, night) {
@@ -1970,7 +1985,7 @@ function finishRide() {
   $('#oScore').textContent = s; $('#oWorlds').textContent = worldsCrossed; $('#oDelivered').textContent = paintPct() + '%'; $('#oHouses').textContent = housesLit; $('#oBest').textContent = Math.max(s, best);
   $('#oNewBest').classList.toggle('hidden', !nb);
   $('#oUnlocks').innerHTML = newlyUnlocked.map((n) => `<span class="u">🖼️ ${t('unlockedNew')}${n}</span>`).join('');
-  { const r = $('#oChal'); if (CHAL) { r.textContent = s > CHAL.s ? t('chalWin')(s - CHAL.s) : t('chalLose')(CHAL.s - s); show(r); } else hide(r); }
+  { const r = $('#oChal'); if (CHAL) { r.textContent = s > CHAL.s ? t('chalWin')(s - CHAL.s) : s === CHAL.s ? t('chalTie') : t('chalLose')(CHAL.s - s); show(r); } else hide(r); }
   $('#btnShare').textContent = t('chalSend');
   makeCard(s); show(el.over); buildGallery();
 }
@@ -2049,7 +2064,7 @@ function openShopPanel() {
   body.innerHTML = '';
   const safeUrl = (u) => { try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; } };
   if (d.url && !safeUrl(d.url)) d.url = '';
-  if (d.url) { const f = document.createElement('iframe'); f.src = d.url; f.title = d.name[lang] || d.name.zh; f.setAttribute('sandbox', d.builtin === 'classic' ? 'allow-scripts allow-same-origin' : 'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox'); f.setAttribute('loading', 'lazy'); body.appendChild(f); open.href = d.url; show(open); }
+  if (d.url) { const f = document.createElement('iframe'); f.src = d.url; f.title = d.name[lang] || d.name.zh; f.setAttribute('sandbox', d.builtin === 'classic' && d.url === 'classic/' ? 'allow-scripts allow-same-origin' : 'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox'); f.setAttribute('loading', 'lazy'); body.appendChild(f); open.href = d.url; show(open); }
   else {
     hide(open); const card = document.createElement('div'); card.className = 'shop-empty';
     if (d.poster) { const im = document.createElement('img'); im.src = d.poster; im.alt = ''; card.appendChild(im); }
@@ -2307,7 +2322,7 @@ function update(dt) {
     P.x = lerp(a[0], b[0], f); P.z = lerp(a[1], b[1], f); P.yaw = Math.atan2(lerp(b[0] - a[0], c[0] - b[0], f), lerp(b[1] - a[1], c[1] - b[1], f)); P.y = height(P.x, P.z); P.onGround = true; P.flying = false; P.vy = 0; P.speed = 9.4; P.roll = lerp(P.roll, .12, clamp(dt * 2, 0, 1));
     if (wrap) { camPos.set(P.x - Math.sin(P.yaw) * 7, P.y + 2.4, P.z - Math.cos(P.yaw) * 7); camLook.set(P.x, P.y + 3, P.z); }
   }
-  if (playing) { gameplay(dt); updateLore(); if (CHAL && !CHAL.beaten && score > CHAL.s) { CHAL.beaten = true; AU.play('wish'); banner(t('chalK'), t('chalBeat')); } }
+  if (playing) { gameplay(dt); updateLore(); if (CHAL && !CHAL.beaten && Math.floor(score) > CHAL.s) { CHAL.beaten = true; AU.play('wish'); banner(t('chalK'), t('chalBeat')); } }
   if (state === 'play' || state === 'menu') updateWonders(dt, time);
   updatePaint(dt);
   updateShops(dt);

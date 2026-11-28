@@ -217,6 +217,12 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   for (const v of sb) if (/allow-same-origin/.test(v) && !/builtin === 'classic'/.test(v)) report(`${gameFile} 店铺 iframe 对所有页面都开了 allow-same-origin，请只给 builtin: 'classic' 开。`);
 }
 
+// 存档必须跨标签页合并：最高分取大、收藏取并集，不能用本页缓存直接覆盖。
+{
+  const g = read(gameFile) ?? '';
+  if (!/const MERGED = new Set\(\[[^\]]*'best'[^\]]*'unlocked'[^\]]*'secrets'[^\]]*'lore'/.test(g) || !/mergeSaved\(JSON\.parse\(cur\), v\)/.test(g)) report(`${gameFile} 的 store.set 没有和已保存的进度合并（best / unlocked / secrets / lore），多个标签页会互相覆盖，请保留 mergeSaved。`);
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

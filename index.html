@@ -9,7 +9,7 @@
 <title>星涡信使 · 骑进梵高的画</title>
 <meta name="description" content="骑车、飞翔，穿进梵高的名画。A 3D ride and flight through Van Gogh's paintings.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23142a63'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23ffd84a'/%3E%3Cpath d='M32 10a22 22 0 1 1-22 22' stroke='%23f6e7a6' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=5">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
@@ -22,12 +22,15 @@
   <div class="hud-left">
     <div class="pill score"><span id="hScore">0</span></div>
     <div class="pill small" id="hWorld"></div>
+    <div class="easel"><canvas id="miniMap" width="128" height="128"></canvas><div class="pct" hidden><b id="hPct">0</b>%</div></div>
   </div>
   <div class="hud-mid">
     <div class="compass" id="compass"><div class="arrow" id="cArrow">➤</div><div class="cdist" id="cDist"></div></div>
   </div>
   <div class="hud-right">
     <div class="pill basket" id="hBasket"><i class="orb-ico"></i><span id="hCarry">0</span>/<span id="hCap">12</span></div>
+    <div class="pill small hidden" id="hSecBox"><span>✨</span> <span id="hSec">0/4</span></div>
+    <div class="pill small hidden" id="hLoreBox"><span>📖</span> <span id="hLore">0/0</span></div>
     <div class="pill small"><span>🏠</span> <span id="hLit">0</span>/<span id="hHouses">5</span></div>
     <button class="icon-btn" id="btnPause" aria-label="pause">❚❚</button>
   </div>
@@ -40,6 +43,9 @@
 <div id="joyHint" class="hidden" data-i="joyHint">左手拖动：转向 / 加速</div>
 <button id="btnAct" class="hidden"><span class="a1" data-i="act1">跳</span><span class="a2" data-i="act2">按住飞</span></button>
 
+<div id="bubbles"></div>
+<div id="banner" class="banner"><div class="banner-k" id="bannerK"></div><div class="banner-t" id="bannerT"></div></div>
+<button id="shopPrompt" class="shop-prompt hidden"></button>
 <div id="toast" class="toast"></div>
 
 <!-- Painting intro -->
@@ -63,6 +69,7 @@
       <div class="logo-en">Swirlstar Courier</div>
     </div>
     <p class="tagline" data-i="tagline">骑车、飞翔，穿进梵高的名画</p>
+    <div class="chal hidden" id="chal"><span class="chal-ic">🚲</span><span id="chalText"></span></div>
     <button class="btn primary" id="btnStart" data-i="start">进入画中</button>
     <div class="row">
       <button class="btn" id="btnGallery" data-i="gallery">画册</button>
@@ -99,7 +106,32 @@
     <h2 id="detailTitle"></h2>
     <div class="muted" id="detailMeta"></div>
     <p id="detailFact" class="fact"></p>
+    <div id="detailLore" class="detail-lore"></div>
     <button class="btn primary" data-close data-i="back">返回</button>
+  </div>
+</div>
+
+<!-- Shop -->
+<div id="shop" class="screen modal hidden">
+  <div class="card wide shop-card">
+    <div class="shop-head"><span class="shop-icon" id="shopIcon"></span><div><h2 id="shopName"></h2><div class="muted" id="shopTag"></div></div></div>
+    <div class="shop-body" id="shopBody"></div>
+    <div class="row">
+      <a class="btn hidden" id="shopOpen" target="_blank" rel="noopener" data-i="shopOpen">在新窗口打开</a>
+      <button class="btn primary" id="shopLeave" data-i="shopBack">回到街上</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lore -->
+<div id="lore" class="screen modal hidden">
+  <div class="card lore-card">
+    <div class="lore-kicker" id="loreKicker"></div>
+    <div class="lore-art"><img id="loreImg" alt=""></div>
+    <h2 id="loreTitle"></h2>
+    <p class="lore-text" id="loreText"></p>
+    <div class="lore-count" id="loreCount"></div>
+    <button class="btn primary" id="loreClose" data-i="loreGo">继续骑行</button>
   </div>
 </div>
 
@@ -116,6 +148,9 @@
       <button class="btn" id="btnPauseHow" data-i="how">玩法</button>
       <button class="btn ghost" id="btnFinish" data-i="finish">结束骑行</button>
     </div>
+    <div class="row">
+      <button class="btn" id="btnPauseShare" data-i="chalSend">发起挑战</button>
+    </div>
   </div>
 </div>
 
@@ -124,10 +159,12 @@
   <div class="card">
     <h2 data-i="overTitle">今夜的骑行结束了</h2>
     <div class="newbest hidden" id="oNewBest" data-i="newBest">新纪录！</div>
+    <div class="chal-result hidden" id="oChal"></div>
+    <img class="keepsake hidden" id="oCard" alt="">
     <div class="big-score" id="oScore">0</div>
     <div class="stats">
       <div><b id="oWorlds">0</b><span data-i="worlds">穿过的画</span></div>
-      <div><b id="oDelivered">0</b><span data-i="delivered">送达星光</span></div>
+      <div><b id="oDelivered">0%</b><span data-i="painted">点亮进度</span></div>
       <div><b id="oHouses">0</b><span data-i="houses">点亮小屋</span></div>
       <div><b id="oBest">0</b><span data-i="best">最高分</span></div>
     </div>
@@ -137,10 +174,12 @@
       <button class="btn" id="btnShare" data-i="share">分享</button>
       <button class="btn" id="btnOverMenu" data-i="menu">主菜单</button>
     </div>
+    <a class="save-link hidden" id="oSave" download="swirlstar-courier.jpg" data-i="save">保存这张画</a>
   </div>
 </div>
 
-<script src="paintings.js"></script>
-<script type="module" src="game3d.js"></script>
+<script src="paintings.js?v=5"></script>
+<script src="shops.js?v=5"></script>
+<script type="module" src="game3d.js?v=5"></script>
 </body>
 </html>

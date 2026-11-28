@@ -225,3 +225,63 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .loader .classic-link.late { opacity: 0; animation: fadeIn .4s 6s forwards; }
 .loader .classic-link.late.now { animation-delay: 0s; }
 @keyframes fadeIn { to { opacity: 1 } }
+
+/* progress canvas: the finished picture shows through where paint has landed */
+.easel { position: relative; width: 92px; height: 92px; margin-top: 4px; padding: 4px; border-radius: 8px; background: linear-gradient(135deg, #f6dc8a, #b98a2c 40%, #ffe9a8 62%, #a87a22); box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+.easel canvas { display: block; width: 100%; height: 100%; border-radius: 4px; background: #1a2140; }
+.easel .pct { position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%); padding: 1px 9px; border-radius: 999px; font-size: 13px; color: #1a1430; background: linear-gradient(#ffe9a8, #f2c84a); box-shadow: 0 2px 6px rgba(0,0,0,.4); white-space: nowrap; }
+.keepsake { display: block; width: min(100%, 250px); margin: 4px auto 6px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+.save-link { display: block; margin-top: 10px; text-align: center; font-size: 14px; color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 520px), (max-height: 520px) { .easel { width: 72px; height: 72px; } .keepsake { width: min(100%, 170px); } }
+
+.easel .pct[hidden] { display: none; }
+
+/* a lighter touch: the interface sits on the painting like pencil notes in the margin */
+.pill { background: rgba(8, 14, 40, .34); border: 1px solid rgba(255, 233, 168, .22); box-shadow: none; font-weight: 600; font-size: 15px; padding: 3px 11px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.pill.score { font-size: 19px; font-family: Georgia, "Songti SC", serif; }
+.pill.small { font-size: 12px; border-color: transparent; background: rgba(8, 14, 40, .22); }
+.icon-btn { background: rgba(8, 14, 40, .34); border: 1px solid rgba(255, 233, 168, .22); box-shadow: none; }
+.easel { width: 76px; height: 76px; padding: 3px; opacity: .92; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+.compass .arrow { background: rgba(8, 14, 40, .3); border: 1px solid rgba(255, 233, 168, .25); box-shadow: none; }
+#btnAct { width: 84px; height: 84px; background: radial-gradient(circle at 40% 35%, rgba(255,246,196,.5), rgba(242,180,58,.38)); border: 1.5px solid rgba(255,242,176,.7); color: #fff8dc; box-shadow: 0 4px 14px rgba(0,0,0,.3); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+#btnAct .a1 { font-size: 19px; font-weight: 700; } #btnAct .a2 { font-size: 11px; font-weight: 500; }
+#energy { opacity: .85; }
+@media (max-width: 520px), (max-height: 520px) { .easel { width: 62px; height: 62px; } }
+
+/* what the townsfolk say: paper tags pinned over their heads */
+#bubbles { position: fixed; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+.npc-bubble { position: absolute; left: 0; top: 0; display: none; padding: 4px 11px 5px; border-radius: 12px 12px 12px 3px; background: rgba(253, 246, 226, .94); color: #2a2244; font: 600 14px/1.2 Georgia, "Songti SC", "Noto Serif SC", serif; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,.35); transition: opacity .25s; will-change: transform; }
+@media (max-width: 520px) { .npc-bubble { font-size: 12px; padding: 3px 9px 4px; } }
+
+/* shops */
+.shop-prompt { position: fixed; left: 50%; bottom: calc(118px + var(--safe-b)); transform: translateX(-50%); z-index: 6; padding: 10px 20px; border-radius: 999px; border: 1.5px solid rgba(255, 242, 176, .8); background: linear-gradient(#ffe9a8, #f2c84a); color: #2a1a05; font: 700 16px/1.2 Georgia, "Songti SC", serif; box-shadow: 0 6px 18px rgba(0,0,0,.45); white-space: nowrap; animation: shopPulse 1.6s ease-in-out infinite; }
+@keyframes shopPulse { 50% { transform: translateX(-50%) scale(1.05); } }
+.shop-card { width: min(94vw, 760px); max-height: 92vh; display: flex; flex-direction: column; gap: 10px; }
+.shop-head { display: flex; align-items: center; gap: 12px; text-align: left; } .shop-head h2 { margin: 0; }
+.shop-icon { font-size: 40px; line-height: 1; }
+.shop-body { flex: 1; min-height: 46vh; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,.25); display: flex; }
+.shop-body iframe { flex: 1; width: 100%; min-height: 46vh; border: 0; background: #0b1838; }
+.shop-empty { margin: auto; padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center; } .shop-empty img { max-width: 100%; max-height: 40vh; border-radius: 8px; }
+
+/* lore cards: what the painting teaches */
+.lore-card { width: min(92vw, 440px); display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.lore-kicker { font-size: 12px; letter-spacing: 2px; color: var(--gold); text-align: center; }
+.lore-art { border-radius: 6px; overflow: hidden; padding: 5px; background: linear-gradient(135deg, #f6dc8a, #b98a2c 40%, #ffe9a8 62%, #a87a22); box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+.lore-art img { display: block; width: 100%; max-height: 34vh; object-fit: cover; border-radius: 3px; }
+.lore-card h2 { margin: 2px 0 0; text-align: center; }
+.lore-text { margin: 0; font-size: 15px; line-height: 1.7; color: var(--ink); }
+.lore-count { font-size: 13px; color: var(--ink-dim); text-align: center; }
+.detail-lore { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 10px; text-align: left; }
+.detail-lore .lore-head { font-size: 13px; color: var(--gold); }
+.lore-row { padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.06); font-size: 13px; line-height: 1.6; } .lore-row b { display: block; color: #ffe9a8; margin-bottom: 2px; } .lore-row.locked { opacity: .55; }
+
+/* discovery banner */
+.banner { position: fixed; left: 50%; top: 22%; transform: translate(-50%, -10px); z-index: 7; pointer-events: none; opacity: 0; transition: opacity .5s, transform .5s; text-align: center; padding: 12px 26px 14px; border-radius: 14px; background: radial-gradient(ellipse at center, rgba(14,26,66,.9), rgba(14,26,66,.65)); border: 1px solid rgba(255,233,168,.55); box-shadow: 0 10px 30px rgba(0,0,0,.45); max-width: 86vw; }
+.banner.show { opacity: 1; transform: translate(-50%, 0); }
+.banner-k { font-size: 12px; letter-spacing: 3px; color: var(--gold); }
+.banner-t { margin-top: 4px; font: 600 18px/1.4 Georgia, "Songti SC", "Noto Serif SC", serif; color: #fff6da; }
+
+/* a friend's challenge */
+.chal { display: flex; gap: 10px; align-items: center; max-width: min(88vw, 420px); margin: 2px auto 4px; padding: 10px 14px; border-radius: 12px; background: rgba(255, 233, 168, .14); border: 1px solid rgba(255, 233, 168, .5); color: #fff6da; font-size: 14px; line-height: 1.5; text-align: left; }
+.chal-ic { font-size: 22px; }
+.chal-result { margin: 2px 0 6px; font-size: 15px; font-weight: 700; color: #ffe9a8; }

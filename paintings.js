@@ -13,6 +13,27 @@ window.PAINTINGS = [
     },
     tip: { zh: '飞过天上的金色光环，飞行能量直接加满。', en: 'Fly through golden rings in the sky to refill flight energy.' },
     sky: [0, 0, 1, 0.66],
+    // things to learn inside the painting: each one waits at its place in the 3D village (at), with the part of the canvas it is about (crop: x0, y0, x1, y1)
+    lore: [
+      { id: 'impasto', at: 'start', crop: [0.40, 0.18, 0.66, 0.46],
+        title: { zh: '厚厚的颜料', en: 'Thick paint' },
+        text: { zh: '梵高常把很厚的颜料直接堆上画布，一笔一笔留下凸起的痕迹，这种画法叫“厚涂”。站在原画前，能看到颜料的起伏和刷子的方向。', en: 'Van Gogh often laid paint on thickly, so each stroke stands up from the canvas. This is called impasto: up close you can see the ridges and the direction of every brushstroke.' } },
+      { id: 'window', at: 'edge', crop: [0.34, 0.62, 1.0, 1.0],
+        title: { zh: '窗外的风景', en: 'The view from a window' },
+        text: { zh: '1889 年，梵高住在法国圣雷米的一家疗养院。画里的山丘和天空来自他房间朝东的窗外，山下这座小村庄则是他凭想象加进去的。', en: 'In 1889 Van Gogh was living in an asylum in Saint-Rémy, France. The hills and sky come from the view east of his bedroom window; the little village below is one he added from imagination.' } },
+      { id: 'steeple', at: 'church', crop: [0.46, 0.50, 0.66, 0.92],
+        title: { zh: '尖尖的教堂', en: 'The pointed steeple' },
+        text: { zh: '村子中间这座细高的尖塔，常被认为更像梵高家乡荷兰的教堂，而不太像普罗旺斯当地的样子。很多人觉得，他把对家乡的记忆悄悄画进了这里。', en: 'The tall, thin steeple is often said to look more like a church in Van Gogh’s native Netherlands than one from Provence. Many think he painted a memory of home into this French village.' } },
+      { id: 'cypress', at: 'cypress', crop: [0.02, 0.10, 0.36, 1.0],
+        title: { zh: '火焰般的柏树', en: 'The flame-like cypress' },
+        text: { zh: '画面左边这棵柏树离我们最近，像一团向上燃烧的火焰。在欧洲，柏树常种在墓地旁；梵高却很喜欢它，在信里说柏树的线条和比例美得像埃及方尖碑。', en: 'The cypress on the left is the closest thing to us, rising like a dark flame. In Europe cypresses often grow beside cemeteries, yet Van Gogh loved them and wrote that their lines and proportions were as beautiful as an Egyptian obelisk.' } },
+      { id: 'venus', at: 'venus', crop: [0.22, 0.30, 0.46, 0.62],
+        title: { zh: '最亮的那颗星', en: 'The brightest star' },
+        text: { zh: '柏树旁那颗最亮的星，一般认为是金星，也叫晨星。梵高在给弟弟提奥的信里写过：日出前，他从窗口望见了晨星，看起来非常大。', en: 'The brightest star beside the cypress is usually taken to be Venus, the morning star. In a letter to his brother Theo, Van Gogh wrote that before sunrise he saw the morning star from his window, looking very big.' } },
+      { id: 'swirl', at: 'sky', crop: [0.28, 0.0, 0.76, 0.46],
+        title: { zh: '翻滚的天空', en: 'A sky in motion' },
+        text: { zh: '天空中翻滚的旋涡是这幅画最有名的地方。有科学家研究发现，这些笔触明暗变化的规律，和真实流体中湍流的统计规律非常相似。', en: 'The rolling whirls are the most famous part of the painting. Scientists have found that the way light and dark change across these strokes follows patterns strikingly close to the statistics of real turbulence in fluids.' } }
+    ],
     // procedural palette
     pal: {
       sky: ['#0a1840', '#13286a', '#1f4296', '#3666b5', '#5b8ccc', '#8fb6e0'],

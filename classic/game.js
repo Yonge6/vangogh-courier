@@ -109,7 +109,7 @@ const paintImgs = PAINTINGS.map((p) => {
   img.onload = () => { rec.ok = true; zoneCache.forEach((z, k) => { if (k % NZ === PAINTINGS.indexOf(p)) zoneCache.delete(k); }); };
   img.onerror = () => { rec.ok = false; };
   img.decoding = 'async';
-  img.src = `assets/paintings/${p.id}.jpg`;
+  img.src = `../assets/paintings/${p.id}.jpg`;
   return rec;
 });
 

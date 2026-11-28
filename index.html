@@ -6,42 +6,53 @@
 <meta name="theme-color" content="#0b1838">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>星涡信使 · Swirlstar Courier</title>
-<meta name="description" content="骑车穿进梵高的名画，收集星光、点亮每一扇窗。A bike ride through Van Gogh's paintings.">
+<title>星涡信使 · 骑进梵高的画</title>
+<meta name="description" content="骑车、飞翔，穿进梵高的名画。A 3D ride and flight through Van Gogh's paintings.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23142a63'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23ffd84a'/%3E%3Cpath d='M32 10a22 22 0 1 1-22 22' stroke='%23f6e7a6' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
-<canvas id="game"></canvas>
+<div id="stage"></div>
 <div id="vignette"></div>
+<div id="flash"></div>
 
 <!-- HUD -->
 <div id="hud" class="hidden">
   <div class="hud-left">
     <div class="pill score"><span id="hScore">0</span></div>
-    <div class="pill small"><span id="hDist">0</span><span class="unit" data-i="m">m</span></div>
+    <div class="pill small" id="hWorld"></div>
   </div>
   <div class="hud-mid">
-    <div class="pill basket" id="hBasketPill"><i class="orb-ico"></i><span id="hCarry">0</span>/<span id="hCap">8</span></div>
-    <div class="pill combo hidden" id="hComboPill"><span data-i="combo">连送</span> ×<span id="hCombo">0</span></div>
+    <div class="compass" id="compass"><div class="arrow" id="cArrow">➤</div><div class="cdist" id="cDist"></div></div>
   </div>
   <div class="hud-right">
-    <div class="hearts" id="hHearts"></div>
-    <div class="powers" id="hPowers"></div>
+    <div class="pill basket" id="hBasket"><i class="orb-ico"></i><span id="hCarry">0</span>/<span id="hCap">12</span></div>
+    <div class="pill small"><span>🏠</span> <span id="hLit">0</span>/<span id="hHouses">5</span></div>
     <button class="icon-btn" id="btnPause" aria-label="pause">❚❚</button>
   </div>
 </div>
+<div id="energy" class="hidden"><div class="bar"><div class="fill" id="eFill"></div></div><span data-i="energy">飞行能量</span></div>
+
+<!-- touch controls -->
+<div id="joyZone" class="hidden"></div>
+<div id="joyBase" class="hidden"><div id="joyKnob"></div></div>
+<div id="joyHint" class="hidden" data-i="joyHint">左手拖动：转向 / 加速</div>
+<button id="btnAct" class="hidden"><span class="a1" data-i="act1">跳</span><span class="a2" data-i="act2">按住飞</span></button>
 
 <div id="toast" class="toast"></div>
 
 <!-- Painting intro -->
 <div id="intro" class="intro">
-  <div class="frame"><div class="frame-inner"><canvas id="introCanvas"></canvas><img id="introImg" alt=""></div></div>
-  <div class="intro-text"><div class="intro-kicker" data-i="entering">进入画作</div><div class="intro-title" id="introTitle"></div><div class="intro-year" id="introYear"></div></div>
+  <div class="frame"><div class="frame-inner"><img id="introImg" alt=""><canvas id="introCanvas"></canvas></div></div>
+  <div class="intro-text"><div class="intro-kicker" data-i="entering">— 进入画作 —</div><div class="intro-title" id="introTitle"></div><div class="intro-year" id="introYear"></div><div class="intro-goal" id="introGoal"></div></div>
 </div>
 
+<!-- Loading -->
+<div id="loading" class="screen"><div class="loader"><div class="spin"></div><div data-i="loading">正在调色…</div></div></div>
+
 <!-- Menu -->
-<div id="menu" class="screen">
+<div id="menu" class="screen hidden">
   <div class="topbar">
     <button class="chip" id="btnLang">中 / EN</button>
     <button class="chip" id="btnSound">♪</button>
@@ -51,13 +62,14 @@
       <div class="logo-zh">星涡信使</div>
       <div class="logo-en">Swirlstar Courier</div>
     </div>
-    <p class="tagline" data-i="tagline">骑车穿进梵高的名画，收集星光，点亮每一扇窗</p>
-    <button class="btn primary" id="btnStart" data-i="start">开始骑行</button>
+    <p class="tagline" data-i="tagline">骑车、飞翔，穿进梵高的名画</p>
+    <button class="btn primary" id="btnStart" data-i="start">进入画中</button>
     <div class="row">
       <button class="btn" id="btnGallery" data-i="gallery">画册</button>
       <button class="btn" id="btnHow" data-i="how">玩法</button>
     </div>
     <div class="best"><span data-i="best">最高分</span> <b id="mBest">0</b> · <span data-i="galleryCount">已入画</span> <b id="mUnlocked">0</b>/6</div>
+    <a class="classic-link" href="classic/" data-i="classic">经典 2D 版 →</a>
   </div>
 </div>
 
@@ -83,7 +95,7 @@
 <!-- Painting detail -->
 <div id="detail" class="screen modal hidden">
   <div class="card wide">
-    <div class="detail-art"><img id="detailImg" alt=""><canvas id="detailCanvas"></canvas></div>
+    <div class="detail-art"><img id="detailImg" alt=""></div>
     <h2 id="detailTitle"></h2>
     <div class="muted" id="detailMeta"></div>
     <p id="detailFact" class="fact"></p>
@@ -100,7 +112,10 @@
       <button class="btn" id="btnPauseLang">中 / EN</button>
       <button class="btn" id="btnPauseSound">♪</button>
     </div>
-    <button class="btn ghost" id="btnQuit" data-i="menu">主菜单</button>
+    <div class="row">
+      <button class="btn" id="btnPauseHow" data-i="how">玩法</button>
+      <button class="btn ghost" id="btnFinish" data-i="finish">结束骑行</button>
+    </div>
   </div>
 </div>
 
@@ -111,7 +126,7 @@
     <div class="newbest hidden" id="oNewBest" data-i="newBest">新纪录！</div>
     <div class="big-score" id="oScore">0</div>
     <div class="stats">
-      <div><b id="oDist">0</b><span data-i="dist">距离 (米)</span></div>
+      <div><b id="oWorlds">0</b><span data-i="worlds">穿过的画</span></div>
       <div><b id="oDelivered">0</b><span data-i="delivered">送达星光</span></div>
       <div><b id="oHouses">0</b><span data-i="houses">点亮小屋</span></div>
       <div><b id="oBest">0</b><span data-i="best">最高分</span></div>
@@ -125,8 +140,7 @@
   </div>
 </div>
 
-<div id="rotateTip" class="hidden"></div>
 <script src="paintings.js"></script>
-<script src="game.js"></script>
+<script type="module" src="game3d.js"></script>
 </body>
 </html>

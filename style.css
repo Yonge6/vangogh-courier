@@ -175,3 +175,49 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   .intro-text { margin-top: 8px; }
   .toast { top: calc(18% + var(--safe-t)); }
 }
+
+/* ---------- 3D version additions ---------- */
+#stage { position: fixed; inset: 0; touch-action: none; }
+#stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+#flash { position: fixed; inset: 0; background: #fff8dc; opacity: 0; pointer-events: none; z-index: 8; transition: opacity .5s; }
+#flash.on { opacity: 1; transition: opacity .35s; }
+.hud-right { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; max-width: 60vw; }
+.hud-mid { flex-direction: column; align-items: center; }
+.compass { pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.compass .arrow { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--gold);
+  background: rgba(10,20,55,.62); border: 1.5px solid rgba(246,215,90,.55); transform: rotate(-90deg); transition: transform .1s linear; }
+.compass .cdist { font-size: 12px; color: var(--ink-dim); text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+.compass.portal .arrow { color: #fff; background: rgba(200,140,30,.75); }
+#energy { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + var(--safe-b)); display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-dim); pointer-events: none; z-index: 5; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+#energy .bar { width: min(36vw, 200px); height: 9px; border-radius: 99px; background: rgba(10,20,55,.7); border: 1px solid rgba(207,227,255,.5); overflow: hidden; }
+#energy .fill { height: 100%; width: 50%; background: linear-gradient(90deg, #7fb2ff, #e8f2ff); border-radius: 99px; }
+#joyZone { position: fixed; left: 0; bottom: 0; width: 58vw; height: 70vh; z-index: 3; touch-action: none; }
+#joyBase { position: fixed; width: 128px; height: 128px; margin: -64px 0 0 -64px; border-radius: 50%; z-index: 4; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,.08), rgba(255,255,255,.03) 60%, rgba(255,255,255,0) 70%); border: 2px solid rgba(246,215,90,.45); opacity: .55; transition: opacity .2s; }
+#joyBase.active { opacity: 1; }
+#joyKnob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff6c4, #f2b43a); box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+#joyHint { position: fixed; left: calc(20px + var(--safe-l)); bottom: calc(150px + var(--safe-b)); font-size: 12px; color: var(--ink-dim); z-index: 4; pointer-events: none; text-shadow: 0 1px 4px rgba(0,0,0,.9); transition: opacity 1s; }
+#btnAct { position: fixed; right: calc(22px + var(--safe-r)); bottom: calc(34px + var(--safe-b)); width: 104px; height: 104px; border-radius: 50%; z-index: 5;
+  background: radial-gradient(circle at 40% 35%, rgba(255,246,196,.95), rgba(242,180,58,.92)); color: #2a1a05; border: 3px solid #fff2b0;
+  box-shadow: 0 6px 18px rgba(0,0,0,.45), 0 0 0 6px rgba(246,215,90,.18); display: flex; flex-direction: column; align-items: center; justify-content: center; touch-action: none; }
+#btnAct .a1 { font-size: 24px; font-weight: 900; line-height: 1; }
+#btnAct .a2 { font-size: 12px; margin-top: 4px; font-weight: 700; }
+#btnAct.on { transform: scale(.94); background: radial-gradient(circle at 40% 35%, #e8f2ff, #7fb2ff); border-color: #e8f2ff; }
+.intro-goal { margin-top: 10px; font-size: 14px; color: #fff3c0; max-width: 80vw; }
+.loader { display: flex; flex-direction: column; align-items: center; gap: 14px; color: var(--ink-dim); font-size: 15px; }
+.spin { width: 54px; height: 54px; border-radius: 50%; border: 4px solid rgba(246,215,90,.25); border-top-color: var(--gold); animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg) } }
+#loading { background: radial-gradient(circle at 50% 40%, #1f3f8a, #0b1838 70%); }
+#menu { background: linear-gradient(180deg, rgba(8,16,48,.35), rgba(8,16,48,.05) 40%, rgba(8,16,48,.6)); }
+.classic-link { color: var(--ink-dim); font-size: 13px; text-decoration: none; border-bottom: 1px dashed rgba(205,214,238,.5); }
+@media (max-height: 480px) and (orientation: landscape) {
+  #btnAct { width: 88px; height: 88px; right: calc(18px + var(--safe-r)); bottom: calc(20px + var(--safe-b)); }
+  #joyHint { bottom: calc(120px + var(--safe-b)); }
+  #joyZone { height: 80vh; width: 50vw; }
+}
+@media (max-width: 420px) {
+  .pill { font-size: 15px; padding: 3px 10px; }
+  .pill.score { font-size: 18px; }
+  .compass .arrow { width: 38px; height: 38px; font-size: 18px; }
+}

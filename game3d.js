@@ -69,7 +69,14 @@ const t = (k) => T[lang][k] ?? k;
 // ------------------------------------------------------------------ renderer
 const stage = $('#stage');
 const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && window.innerWidth < 1100);
-const renderer = new THREE.WebGLRenderer({ antialias: !isMobile || (window.devicePixelRatio || 1) < 2, powerPreference: 'high-performance' });
+function fatal(err) {
+  $('#fatal').classList.remove('hidden'); document.querySelector('#loading .spin').style.display = 'none';
+  document.querySelector('#loading [data-i="loading"]').style.display = 'none'; document.querySelector('#loading .classic-link').classList.add('now');
+  throw err;
+}
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: !isMobile || (window.devicePixelRatio || 1) < 2, powerPreference: 'high-performance' }); }
+catch (err) { fatal(err); }
 let pixelRatio = Math.min(window.devicePixelRatio || 1, isMobile ? 1.6 : 2);
 renderer.setPixelRatio(pixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -81,7 +88,9 @@ const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerH
 // so edges smear along stroke directions and every surface gets impasto ridges.
 const post = {
   on: true,
-  rt: new THREE.WebGLRenderTarget(4, 4, { samples: isMobile ? 0 : 4, type: THREE.HalfFloatType }),
+  // 8-bit sRGB target: colour-renderable on every WebGL2 device (no float extensions needed), and the
+  // sRGB encoding keeps dark night skies free of banding
+  rt: new THREE.WebGLRenderTarget(4, 4, { samples: isMobile ? 0 : 4, type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace }),
   scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), mat: null
 };
 function onResize() {
@@ -230,7 +239,7 @@ function buildSharedTextures() {
 // ------------------------------------------------------------------ painting images
 const paintImgs = PAINTINGS.map((p) => {
   const rec = { img: new Image(), ok: false, p: null };
-  rec.p = new Promise((res) => { rec.img.onload = () => { rec.ok = true; res(true); }; rec.img.onerror = () => res(false); });
+  rec.p = new Promise((res) => { rec.img.onload = () => { rec.ok = rec.done = true; res(true); }; rec.img.onerror = () => { rec.done = true; res(false); }; });
   rec.img.src = `assets/paintings/${p.id}.jpg`;
   return rec;
 });
@@ -803,7 +812,7 @@ const RIDER_SCALE = 1.45;
 const P = { x: 0, y: 0, z: 0, yaw: 0, speed: 0, vy: 0, onGround: true, flying: false, energy: .6, carry: 0, cap: 12, roll: 0, pitch: 0, crank: 0, wheel: 0, hitT: 0 };
 let rider = null;
 let score = 0, delivered = 0, housesLit = 0, worldsCrossed = 0, streak = 0, newlyUnlocked = [], night = 1, worldIdx = 0, worldT = 0;
-let transitioning = false;
+let transitioning = false, rideId = 0;
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 
 function placePlayerStart() {
@@ -853,13 +862,19 @@ function toggleLang() { lang = lang === 'zh' ? 'en' : 'zh'; store.set('lang', la
 function refreshSound() { const s = AU.on ? '♪ ON' : '♪ OFF'; $('#btnSound').textContent = s; $('#btnPauseSound').textContent = s; }
 function toggleSound() { AU.init(); AU.setOn(!AU.on); refreshSound(); }
 function refreshMenu() { $('#mBest').textContent = store.get('best', 0); $('#mUnlocked').textContent = store.get('unlocked', []).length; }
+const fallbackSrc = {};
+function paintSrc(i) { // the real painting once loaded, otherwise the game's own painterly stand-in
+  if (paintImgs[i].ok || !paintImgs[i].done) return paintImgs[i].img.src;
+  if (!fallbackSrc[i]) { const c = mkCanvas(320, 240); c.getContext('2d').drawImage(proceduralSkyCanvas(PAINTINGS[i], 3 + i), 0, 0, 320, 240); fallbackSrc[i] = c.toDataURL('image/jpeg', .8); }
+  return fallbackSrc[i];
+}
 function buildGallery() {
   const grid = $('#galleryGrid'); grid.innerHTML = ''; const un = store.get('unlocked', []);
   PAINTINGS.forEach((p, i) => {
     const locked = !un.includes(p.id);
     const item = document.createElement('button'); item.className = 'g-item' + (locked ? ' locked' : '');
     const th = document.createElement('div'); th.className = 'g-thumb';
-    const img = document.createElement('img'); img.src = paintImgs[i].img.src; img.alt = p.title[lang]; img.loading = 'lazy'; th.appendChild(img);
+    const img = document.createElement('img'); img.src = paintSrc(i); img.alt = p.title[lang]; img.loading = 'lazy'; th.appendChild(img);
     if (locked) { const l = document.createElement('div'); l.className = 'g-lock'; l.textContent = '🔒'; th.appendChild(l); }
     item.appendChild(th);
     const nm = document.createElement('div'); nm.className = 'g-name'; nm.textContent = locked ? t('locked') : p.title[lang]; item.appendChild(nm);
@@ -868,7 +883,7 @@ function buildGallery() {
     grid.appendChild(item);
   });
 }
-function openDetail(i) { const p = PAINTINGS[i]; $('#detailImg').src = paintImgs[i].img.src; $('#detailTitle').textContent = p.title[lang]; $('#detailMeta').textContent = `Vincent van Gogh · ${p.year} · ${p.place[lang]} · ${p.museum[lang]}`; $('#detailFact').textContent = p.fact[lang]; show(el.detail); }
+function openDetail(i) { const p = PAINTINGS[i]; $('#detailImg').src = paintSrc(i); $('#detailTitle').textContent = p.title[lang]; $('#detailMeta').textContent = `Vincent van Gogh · ${p.year} · ${p.place[lang]} · ${p.museum[lang]}`; $('#detailFact').textContent = p.fact[lang]; show(el.detail); }
 document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', (e) => hide(e.target.closest('.screen'))));
 
 function playIntro(i) {
@@ -888,7 +903,7 @@ function playIntro(i) {
 async function startGame() {
   AU.init();
   hide(el.menu); hide(el.over); hide(el.pause);
-  score = 0; delivered = 0; housesLit = 0; worldsCrossed = 0; newlyUnlocked = []; night = 1; worldIdx = 0;
+  score = 0; delivered = 0; housesLit = 0; worldsCrossed = 0; newlyUnlocked = []; night = 1; worldIdx = 0; streak = 0; worldT = 0; rideId++;
   P.carry = 0; P.energy = .6; P.cap = 12;
   if (!W || W.idx !== 0) loadWorld(0); else placePlayerStart();
   W.houses.forEach((h) => setHouseLit(h, false));
@@ -906,7 +921,7 @@ function resetWorldItems() {
 function pauseGame() { if (state !== 'play') return; state = 'paused'; show(el.pause); }
 function resumeGame() { if (state !== 'paused') return; state = 'play'; hide(el.pause); hide(el.how); clock.getDelta(); }
 function finishRide() {
-  state = 'over'; hide(el.pause); playUI.forEach(hide);
+  state = 'over'; rideId++; hide(el.pause); playUI.forEach(hide);
   const s = Math.floor(score), best = store.get('best', 0), nb = s > best; if (nb) store.set('best', s);
   $('#oScore').textContent = s; $('#oWorlds').textContent = worldsCrossed; $('#oDelivered').textContent = delivered; $('#oHouses').textContent = housesLit; $('#oBest').textContent = Math.max(s, best);
   $('#oNewBest').classList.toggle('hidden', !nb);
@@ -937,8 +952,10 @@ function enterPortal() {
   if (transitioning) return; transitioning = true;
   AU.play('portal'); toast(t('portalIn'), 1200);
   el.flash.classList.add('on');
-  score += 200 + Math.max(0, 240 - worldT) * 2;
+  const rid = rideId;
   setTimeout(() => {
+    if (rid !== rideId || state === 'over' || state === 'menu') { el.flash.classList.remove('on'); transitioning = false; return; }
+    score += 200 + Math.max(0, 240 - worldT) * 2;
     worldIdx++; worldsCrossed++;
     if (worldIdx % NZ === 0) night++;
     loadWorld(worldIdx);

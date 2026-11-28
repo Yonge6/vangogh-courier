@@ -221,3 +221,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   .pill.score { font-size: 18px; }
   .compass .arrow { width: 38px; height: 38px; font-size: 18px; }
 }
+.fatal { text-align: center; line-height: 1.6; color: var(--ink); margin: 0; }
+.loader .classic-link.late { opacity: 0; animation: fadeIn .4s 6s forwards; }
+.loader .classic-link.late.now { animation-delay: 0s; }
+@keyframes fadeIn { to { opacity: 1 } }

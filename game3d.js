@@ -38,7 +38,7 @@ const T = {
     goal: (n) => `点亮 ${n} 间小屋，打开下一幅画的金色画框`,
     hDeliver: '已点亮小屋！', full: '篮子满了！快去点亮小屋', lit: '已点亮！', allLit: '小屋全亮了！穿金色画框进下一幅 →',
     ring: '能量回满！', crow: '乌鸦撞掉星光了！', portalIn: '进入下一幅画…', noEnergy: '能量不足，快去收星光',
-    world: (n) => `第 ${n} 幅`, shareText: (s, w) => `我在《星涡信使》里骑车飞进了 ${w} 幅梵高的画，得了 ${s} 分！`, copied: '链接已复制',
+    world: (n) => `第 ${n} 幅`, shareText: (s, w) => w > 0 ? `我在《星涡信使》里骑车穿过了 ${w} 幅梵高的画，得了 ${s} 分！` : `我在《星涡信使》里骑车进了梵高的画，得了 ${s} 分！`, copied: '链接已复制',
     streak: '连送', night: (n) => `第 ${n} 夜`, needStar: '先收星光，再骑到黑窗小屋旁', firstTip: '顺着箭头收星光，再去点亮小屋'
   },
   en: {
@@ -59,7 +59,7 @@ const T = {
     goal: (n) => `Light ${n} cottages to open the golden frame to the next painting`,
     hDeliver: 'Cottage lit!', full: 'Basket full! Go light a cottage', lit: 'Lit!', allLit: 'All cottages lit! Ride through the golden frame →',
     ring: 'Energy full!', crow: 'Crows knocked starlight loose!', portalIn: 'Entering next painting…', noEnergy: 'Low energy—gather starlight',
-    world: (n) => `Painting ${n}`, shareText: (s, w) => `I rode and flew through ${w} Van Gogh paintings in Swirlstar Courier: ${s} points!`, copied: 'Link copied',
+    world: (n) => `Painting ${n}`, shareText: (s, w) => w > 0 ? `I rode and flew through ${w} Van Gogh painting${w === 1 ? '' : 's'} in Swirlstar Courier: ${s} points!` : `I rode into a Van Gogh painting in Swirlstar Courier: ${s} points!`, copied: 'Link copied',
     streak: 'Streak', night: (n) => `Night ${n}`, needStar: 'Gather starlight first, then ride to a dark cottage', firstTip: 'Follow the arrow for starlight, then light cottages'
   }
 };
@@ -797,7 +797,7 @@ const actEnd = () => { actUp(); btnAct.classList.remove('on'); };
 btnAct.addEventListener('pointerup', actEnd); btnAct.addEventListener('pointercancel', actEnd);
 window.addEventListener('keydown', (e) => {
   if (e.repeat) return; input.keys[e.code] = true;
-  if (e.code === 'Space') { e.preventDefault(); if (state === 'menu') startGame(); else actDown(); }
+  if (e.code === 'Space') { const tag = document.activeElement?.tagName; if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT') return; e.preventDefault(); if (state === 'menu') startGame(); else actDown(); }
   if (e.code === 'Escape' || e.code === 'KeyP') { if (state === 'play') pauseGame(); else if (state === 'paused') resumeGame(); }
 });
 window.addEventListener('keyup', (e) => { input.keys[e.code] = false; if (e.code === 'Space') actUp(); });
@@ -942,7 +942,7 @@ $('#btnPause').addEventListener('click', pauseGame);
 $('#btnResume').addEventListener('click', resumeGame);
 $('#btnFinish').addEventListener('click', finishRide);
 $('#btnOverMenu').addEventListener('click', toMenu);
-$('#btnShare').addEventListener('click', async () => { const text = T[lang].shareText(Math.floor(score), worldsCrossed + 1), url = location.origin + location.pathname; try { if (navigator.share) { await navigator.share({ title: '星涡信使 Swirlstar Courier', text, url }); return; } } catch (e) { return; } try { await navigator.clipboard.writeText(text + ' ' + url); toast(t('copied')); } catch (e) {} });
+$('#btnShare').addEventListener('click', async () => { const text = T[lang].shareText(Math.floor(score), worldsCrossed), url = location.origin + location.pathname; try { if (navigator.share) { await navigator.share({ title: '星涡信使 Swirlstar Courier', text, url }); return; } } catch (e) { return; } try { await navigator.clipboard.writeText(text + ' ' + url); toast(t('copied')); } catch (e) {} });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); if (AU.ac) AU.ac.suspend(); } else if (AU.ac && AU.on) AU.ac.resume(); });
 
 function setHouseLit(h, lit) {

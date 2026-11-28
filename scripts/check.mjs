@@ -195,6 +195,16 @@ const ids = paintings === undefined ? undefined : checkPaintings(paintings);
 checkIdTable(ids, game, /^const STYLE[ \t]*=[ \t]*\{([\s\S]*?)^\};/m, /^[ \t]+([\w$]+)[ \t]*:[ \t]*\{/gm, `${gameFile} 的 STYLE`);
 checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']([^"']+)["'][ \t]*:/gm, `${fetchFile} 的 PAINTINGS`);
 
+// 分享文案的画数必须和结算页「穿过的画」用同一个计数，否则分享会多算一幅。
+{
+  const g = read(gameFile) ?? '';
+  const calls = [...g.matchAll(/shareText\(([^;]*?)\)\s*,\s*url/g)];
+  if (!calls.length) report(`${gameFile} 找不到分享文案调用 shareText(...)，请确认分享按钮仍在调用它。`);
+  for (const [, args] of calls) {
+    if (!/,\s*worldsCrossed\s*$/.test(args)) report(`${gameFile} 分享文案的画数写成了「${args.split(',').slice(1).join(',').trim()}」，请直接传 worldsCrossed，和结算页 #oWorlds 保持一致。`);
+  }
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

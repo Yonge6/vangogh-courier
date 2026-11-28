@@ -173,7 +173,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   .stats { grid-template-columns: repeat(4, 1fr); }
   .frame-inner img, .frame-inner canvas { max-height: 52vh; }
   .intro-text { margin-top: 8px; }
-  .toast { top: calc(18% + var(--safe-t)); }
+  .toast { top: calc(30% + var(--safe-t)); font-size: 15px; }
 }
 
 /* ---------- 3D version additions ---------- */
@@ -188,7 +188,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   background: rgba(10,20,55,.62); border: 1.5px solid rgba(246,215,90,.55); transform: rotate(-90deg); transition: transform .1s linear; }
 .compass .cdist { font-size: 12px; color: var(--ink-dim); text-shadow: 0 1px 4px rgba(0,0,0,.8); }
 .compass.portal .arrow { color: #fff; background: rgba(200,140,30,.75); }
-#energy { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + var(--safe-b)); display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-dim); pointer-events: none; z-index: 5; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+#energy { white-space: nowrap; position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + var(--safe-b)); display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-dim); pointer-events: none; z-index: 5; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
 #energy .bar { width: min(36vw, 200px); height: 9px; border-radius: 99px; background: rgba(10,20,55,.7); border: 1px solid rgba(207,227,255,.5); overflow: hidden; }
 #energy .fill { height: 100%; width: 50%; background: linear-gradient(90deg, #7fb2ff, #e8f2ff); border-radius: 99px; }
 #joyZone { position: fixed; left: 0; bottom: 0; width: 58vw; height: 70vh; z-index: 3; touch-action: none; }

@@ -1,0 +1,200 @@
+import { readFileSync, statSync } from 'node:fs';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { runInNewContext } from 'node:vm';
+
+const gameFile = 'game3d.js';
+const htmlFile = 'index.html';
+const paintingsFile = 'paintings.js';
+const fetchFile = 'scripts/fetch_paintings.py';
+const languages = ['zh', 'en'];
+const problems = new Set();
+const report = (message) => { problems.add(message.replace(/[\r\n\u2028\u2029]+/g, ' ')); };
+const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+function read(file) {
+  try {
+    return readFileSync(file, 'utf8');
+  } catch (error) {
+    report(`${file} 无法读取，请恢复该文件并确认可读（${error.code}）。`);
+  }
+}
+
+function evaluate(source, file, key, context = {}) {
+  try {
+    return runInNewContext(source, context, { filename: file, timeout: 1000 });
+  } catch (error) {
+    report(`${file} 的 ${key} 无法求值，请修正语法或数据定义（${error.message}）。`);
+  }
+}
+
+function compareKeys(left, right, leftLabel, rightLabel) {
+  for (const key of left) {
+    if (!right.has(key)) report(`${rightLabel} 缺少键 ${key}，请按 ${leftLabel} 补齐。`);
+  }
+  for (const key of right) {
+    if (!left.has(key)) report(`${rightLabel} 多出键 ${key}，请与 ${leftLabel} 对齐。`);
+  }
+}
+
+function checkTranslations(game) {
+  const source = game.match(/^const T[ \t]*=[ \t]*(\{[\s\S]*?^\});[ \t]*\r?\n(?=let lang\b)/m)?.[1];
+  if (!source) return report(`${gameFile} 找不到 T 对象，请在 let lang 的上一行用 }; 结束 const T 对象。`);
+  const translations = evaluate(`(${source})`, gameFile, 'T');
+  if (!translations) return;
+  for (const lang of languages) {
+    const table = translations[lang];
+    if (!isObject(table)) {
+      report(`${gameFile} 的 T.${lang} 必须是文案对象，请补齐该语言。`);
+      continue;
+    }
+    for (const [key, value] of Object.entries(table)) {
+      if (!['string', 'function'].includes(typeof value)) report(`${gameFile} 的 T.${lang}.${key} 必须改为字符串或函数。`);
+    }
+  }
+  const { zh, en } = translations;
+  if (isObject(zh) && isObject(en)) {
+    compareKeys(new Set(Object.keys(zh)), new Set(Object.keys(en)), `${gameFile} 的 T.zh`, `${gameFile} 的 T.en`);
+    for (const key of Object.keys(zh)) {
+      if (Object.hasOwn(en, key) && typeof zh[key] !== typeof en[key]) {
+        report(`${gameFile} 的 T.zh.${key} 和 T.en.${key} 类型不同，请统一为字符串或函数。`);
+      }
+    }
+  }
+  if (isObject(zh)) checkHow(game, zh);
+  return translations;
+}
+
+function checkHow(game, zh) {
+  const count = Object.keys(zh).filter((key) => /^how\d+$/.test(key)).length;
+  for (let i = 1; i <= count; i++) {
+    if (!Object.hasOwn(zh, `how${i}`)) report(`${gameFile} 的 T.zh 缺少 how${i}，请从 how1 开始连续编号。`);
+  }
+  const applyLang = game.match(/^function applyLang\s*\(\)\s*\{([\s\S]*?)^\}/m)?.[1];
+  const array = applyLang?.match(/(\[[\d, \t]*\])[ \t]*\.[ \t]*map\s*\(/)?.[1];
+  if (array === undefined) return console.warn(`${gameFile} 的 applyLang 未找到数字数组的 .map 调用，已跳过 how 数量检查。`);
+  const length = evaluate(`${array}.length`, gameFile, 'applyLang 的 how 数组');
+  if (length !== undefined && length !== count) report(`${gameFile} 的 applyLang 数组有 ${length} 项，T.zh 有 ${count} 个 how 数字键，请统一数量。`);
+}
+
+function checkTranslationKey(translations, key, location, needsString = false) {
+  for (const lang of languages) {
+    const table = translations?.[lang];
+    if (!isObject(table)) continue;
+    const label = `${gameFile} 的 T.${lang}.${key}`;
+    if (!Object.hasOwn(table, key)) report(`${location} 缺少对应文案，请补齐 ${label}。`);
+    else if (needsString && typeof table[key] !== 'string') report(`${location} 需要字符串，请将 ${label} 改为字符串。`);
+  }
+}
+
+function checkCalls(game, translations) {
+  // 跳过注释与普通字符串，并继续识别模板插值中的调用。
+  const quoted = String.raw`'(?:\\[\s\S]|[^'\\\r\n])*'|"(?:\\[\s\S]|[^"\\\r\n])*"`;
+  const comment = String.raw`//[^\r\n]*|/\*[\s\S]*?\*/`;
+  const gap = String.raw`(?:\s|${comment})*`;
+  const call = String.raw`(?<![\w$.])t${gap}\(${gap}(${quoted})${gap}(?:,${gap})?\)`;
+  const code = new RegExp(String.raw`${call}|${quoted}|${comment}|[{}\x60]`, 'g');
+  const template = /\\[\s\S]|`|\$\{/g;
+  const stack = [];
+  let pattern = code;
+  for (let match; (match = pattern.exec(game));) {
+    const position = pattern.lastIndex;
+    const [token, literal] = match;
+    if (literal) {
+      const key = evaluate(`(${literal})`, gameFile, 't 调用的字面量');
+      if (typeof key === 'string') checkTranslationKey(translations, key, `${gameFile} 的 t(${JSON.stringify(key)})`);
+    }
+    if (token === '}' || (pattern === template && token === '`')) stack.pop();
+    else if (token === '{' || token === '${' || token === '`') stack.push(token);
+    pattern = stack.at(-1) === '`' ? template : code;
+    pattern.lastIndex = position;
+  }
+}
+
+function checkPaintings(source) {
+  const window = {};
+  evaluate(source, paintingsFile, 'window.PAINTINGS', { window });
+  if (!Array.isArray(window.PAINTINGS)) return report(`${paintingsFile} 的 window.PAINTINGS 必须定义为数组。`);
+  const ids = new Set();
+  for (const [index, painting] of window.PAINTINGS.entries()) {
+    const entry = `${paintingsFile} 的 PAINTINGS[${index}]`;
+    const id = painting?.id;
+    if (typeof id !== 'string' || !/^[a-z]+$/.test(id)) report(`${entry}.id 必须是只含小写英文字母的字符串。`);
+    else if (ids.has(id)) report(`${entry}.id（${id}）重复，请改成唯一 id 或删除重复条目。`);
+    else ids.add(id);
+    const label = typeof id === 'string' ? `${entry}（${id}）` : entry;
+    for (const field of ['title', 'place', 'museum', 'fact', 'tip']) {
+      for (const lang of languages) {
+        const value = painting?.[field]?.[lang];
+        if (typeof value !== 'string' || !value.trim()) report(`${label} 的 ${field}.${lang} 必须补为非空字符串。`);
+      }
+    }
+    if (typeof painting?.year !== 'string' || !/^\d{4}$/.test(painting.year)) report(`${label} 的 year 必须改为四位数字字符串。`);
+    if (!isObject(painting?.pal)) report(`${label} 的 pal 必须补为调色板对象。`);
+    if (!Array.isArray(painting?.music) || !painting.music.length || ![...painting.music].every(Number.isFinite)) {
+      report(`${label} 的 music 必须改为非空的有限数字数组。`);
+    }
+  }
+  return ids;
+}
+
+function checkIdTable(ids, source, block, keys, label) {
+  if (source === undefined) return;
+  const body = source.match(block)?.[1];
+  if (body === undefined) report(`${label} 缺少可识别的定义，请恢复逐行排列的画作键。`);
+  else if (ids) compareKeys(ids, new Set(Array.from(body.matchAll(keys), (match) => match[1])), `${paintingsFile} 的 PAINTINGS id`, label);
+}
+
+function checkResource(value, key) {
+  const isImport = key === 'importmap 的 three';
+  const external = /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(value);
+  if (!isImport && (!value || external)) return;
+  try {
+    const path = decodeURIComponent(value.split(/[?#]/, 1)[0]).replace(/^\/+/, '');
+    const file = relative('.', resolve(path));
+    const deployed = `assets${sep}paintings`;
+    if (!external && (file === deployed || file.startsWith(`${deployed}${sep}`))) return;
+    const inside = file !== '..' && !file.startsWith(`..${sep}`) && !isAbsolute(file);
+    const stat = !external && inside ? statSync(file || '.', { throwIfNoEntry: false }) : undefined;
+    if (isImport ? stat?.isFile() : file === 'classic' ? stat?.isDirectory() : stat) return;
+  } catch { /* 无法读取时使用同一条路径提示。 */ }
+  report(`${htmlFile} 的 ${key}（${value}）找不到对应本地资源，请修正路径或补齐资源。`);
+}
+
+function checkHtml(html, translations) {
+  const tags = /<!--[\s\S]*?-->|<([a-z][\w:-]*)\b((?:[^"'<>]|"[^"]*"|'[^']*')*)>/gi;
+  const attrs = /([^\s=/"'<>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/g;
+  let importMap;
+  for (const match of html.matchAll(tags)) {
+    const [, tag, attributes] = match;
+    if (!tag) continue;
+    for (const [, name, double, single, bare] of attributes.matchAll(attrs)) {
+      const key = name.toLowerCase();
+      const value = double ?? single ?? bare ?? '';
+      if (key === 'data-i') checkTranslationKey(translations, value, `${htmlFile} 的 data-i=${JSON.stringify(value)}`, true);
+      if (key === 'src' || key === 'href') checkResource(value.trim(), key);
+      if (key === 'type' && tag.toLowerCase() === 'script' && value.toLowerCase() === 'importmap') {
+        importMap = html.slice(match.index + match[0].length).match(/^([\s\S]*?)<\/script\s*>/i)?.[1] ?? '';
+      }
+    }
+  }
+  if (importMap === undefined) return report(`${htmlFile} 缺少 importmap，请添加指向 Three.js 本地文件的 imports.three。`);
+  try {
+    const three = JSON.parse(importMap)?.imports?.three;
+    if (typeof three === 'string' && three.trim()) checkResource(three.trim(), 'importmap 的 three');
+    else report(`${htmlFile} 的 importmap 缺少有效的 imports.three，请填入 Three.js 的本地文件路径。`);
+  } catch {
+    report(`${htmlFile} 的 importmap 无法读取，请修正 JSON 和 imports.three 的本地路径。`);
+  }
+}
+
+const [game, html, paintings, fetch] = [gameFile, htmlFile, paintingsFile, fetchFile].map(read);
+const translations = game === undefined ? undefined : checkTranslations(game);
+if (translations) checkCalls(game, translations);
+if (html !== undefined) checkHtml(html, translations);
+const ids = paintings === undefined ? undefined : checkPaintings(paintings);
+checkIdTable(ids, game, /^const STYLE[ \t]*=[ \t]*\{([\s\S]*?)^\};/m, /^[ \t]+([\w$]+)[ \t]*:[ \t]*\{/gm, `${gameFile} 的 STYLE`);
+checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']([^"']+)["'][ \t]*:/gm, `${fetchFile} 的 PAINTINGS`);
+
+for (const problem of problems) console.error(problem);
+if (problems.size) process.exitCode = 1;
+else console.log('check ok');

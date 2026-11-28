@@ -25,42 +25,42 @@ const T = {
     ok: '明白了', back: '返回', paused: '暂停', resume: '继续', menu: '主菜单', finish: '结束骑行', classic: '经典 2D 版 →',
     overTitle: '今夜的骑行结束了', newBest: '新纪录！', worlds: '穿过的画', delivered: '送达星光', houses: '点亮小屋',
     again: '再骑一次', share: '分享', entering: '— 进入画作 —', loading: '正在调色…', energy: '飞行能量',
-    joyHint: '左手拖动：转向 / 加速', act1: '跳', act2: '按住飞',
-    galleryNote: '骑进一幅画就能解锁它的故事。点亮一幅画里所有小屋，金色画框就会打开通往下一幅。',
+    joyHint: '左手拖摇杆：转向 / 加减速', act1: '跳', act2: '按住飞',
+    galleryNote: '骑进画作解锁故事；点亮全部小屋后，穿金色画框进下一幅。',
     locked: '尚未入画', unlockedNew: '新解锁：',
-    how1: '左手在屏幕左侧拖动：左右转向，往上推加速，往下拉刹车。电脑上用 WASD 或方向键。',
-    how2: '右下角大按钮：点一下跳起；按住不放就会飞起来（消耗飞行能量），飞行时摇杆上推爬升、下拉俯冲。电脑上用空格。',
-    how3: '收集金色星光，装进车篮，也会补充飞行能量。',
-    how4: '骑到黑着窗的小屋旁，星光会飞进窗户把它点亮。连续点亮有连送加成。',
-    how5: '飞过空中的星涡光环可以加分、回满能量。',
-    how6: '点亮这幅画里所有小屋后，金色画框出现，冲进画框就进入下一幅梵高名画。',
-    how7: '顶部的箭头会指向下一个目标。麦田里小心鸦群，被撞到会丢掉星光。',
-    goal: (n) => `点亮 ${n} 间小屋，打开通往下一幅画的画框`,
-    hDeliver: '星光送达！', full: '篮子满了！去点亮小屋吧', lit: '点亮！', allLit: '所有窗户都亮了！金色画框已打开 →',
-    ring: '星涡光环！', crow: '鸦群撞散了星光！', portalIn: '穿过画框…', noEnergy: '飞行能量不足，收集星光补充',
+    how1: '左手拖摇杆转向、上推加速、下拉减速；电脑用 WASD 或方向键。',
+    how2: '右下大按钮点一下跳、按住飞（耗能量）；飞行时摇杆上下控升降，电脑用空格。',
+    how3: '收金色星光装进车篮（最多 12 颗），同时补飞行能量。',
+    how4: '骑到黑窗小屋旁自动点亮；连续点亮每次多加四分之一分数。',
+    how5: '飞过天上的金色光环，加分并回满飞行能量。',
+    how6: '点亮画中全部小屋后出现金色画框，穿过去进入下一幅画。',
+    how7: '顶部箭头指路；麦田乌鸦会撞掉星光，飞高可躲开。',
+    goal: (n) => `点亮 ${n} 间小屋，打开下一幅画的金色画框`,
+    hDeliver: '已点亮小屋！', full: '篮子满了！快去点亮小屋', lit: '已点亮！', allLit: '小屋全亮了！穿金色画框进下一幅 →',
+    ring: '能量回满！', crow: '乌鸦撞掉星光了！', portalIn: '进入下一幅画…', noEnergy: '能量不足，快去收星光',
     world: (n) => `第 ${n} 幅`, shareText: (s, w) => `我在《星涡信使》里骑车飞进了 ${w} 幅梵高的画，得了 ${s} 分！`, copied: '链接已复制',
-    streak: '连送', night: (n) => `第 ${n} 夜`, needStar: '先去收集星光再来点亮小屋', firstTip: '跟着顶部箭头，先收集星光'
+    streak: '连送', night: (n) => `第 ${n} 夜`, needStar: '先收星光，再骑到黑窗小屋旁', firstTip: '顺着箭头收星光，再去点亮小屋'
   },
   en: {
     tagline: "Ride and fly into Van Gogh's paintings", start: 'Step into the painting', gallery: 'Gallery', how: 'How to play', best: 'Best', galleryCount: 'Paintings',
     ok: 'Got it', back: 'Back', paused: 'Paused', resume: 'Resume', menu: 'Menu', finish: 'End ride', classic: 'Classic 2D version →',
     overTitle: "Tonight's ride is over", newBest: 'New best!', worlds: 'Paintings crossed', delivered: 'Starlight delivered', houses: 'Windows lit',
     again: 'Ride again', share: 'Share', entering: '— entering the painting —', loading: 'Mixing colours…', energy: 'Flight energy',
-    joyHint: 'Drag on the left: steer / speed', act1: 'JUMP', act2: 'hold to fly',
-    galleryNote: 'Ride into a painting to unlock its story. Light every cottage in a painting to open the golden frame to the next one.',
+    joyHint: 'Left stick: steer / speed', act1: 'JUMP', act2: 'hold to fly',
+    galleryNote: 'Ride into a painting to unlock its story; light all cottages to open the golden frame.',
     locked: 'Not reached yet', unlockedNew: 'Unlocked: ',
-    how1: 'Drag on the left side of the screen to steer; push up to speed up, pull down to brake. On a computer use WASD or the arrow keys.',
-    how2: 'Big button bottom-right: tap to jump, hold to fly (uses flight energy). While flying, push up to climb and pull down to dive. Space on a computer.',
-    how3: 'Collect golden starlight into your basket. It also refills flight energy.',
-    how4: 'Ride up to a cottage with dark windows and your starlight flies in and lights it. Lighting cottages in a row builds a streak.',
-    how5: 'Fly through the swirling star rings in the sky for points and a full energy refill.',
-    how6: 'Light every cottage in the painting and a golden frame opens. Ride through it into the next Van Gogh painting.',
-    how7: 'The arrow at the top points to your next goal. Watch out for crows in the wheat: they knock starlight out of your basket.',
-    goal: (n) => `Light ${n} cottages to open the frame to the next painting`,
-    hDeliver: 'Starlight delivered!', full: 'Basket full! Go light a cottage', lit: 'Lit!', allLit: 'Every window glows! The golden frame is open →',
-    ring: 'Star ring!', crow: 'Crows scattered your starlight!', portalIn: 'Through the frame…', noEnergy: 'Out of flight energy: collect starlight',
+    how1: 'Drag left stick to steer, push up to speed up, pull down to slow down; WASD or arrows on desktop.',
+    how2: 'Bottom-right button: tap to jump, hold to fly (uses energy); stick up/down to climb/dive; Space on desktop.',
+    how3: 'Gather starlight into your basket (up to 12) to refill flight energy too.',
+    how4: 'Ride near a dark-window cottage to light it; streaks add a quarter more points each time.',
+    how5: 'Fly through golden rings in the sky for points and full flight energy.',
+    how6: 'Light every cottage to open the golden frame, then ride through to the next painting.',
+    how7: 'Top arrow shows your next goal; fly higher to dodge crows knocking starlight loose.',
+    goal: (n) => `Light ${n} cottages to open the golden frame to the next painting`,
+    hDeliver: 'Cottage lit!', full: 'Basket full! Go light a cottage', lit: 'Lit!', allLit: 'All cottages lit! Ride through the golden frame →',
+    ring: 'Energy full!', crow: 'Crows knocked starlight loose!', portalIn: 'Entering next painting…', noEnergy: 'Low energy—gather starlight',
     world: (n) => `Painting ${n}`, shareText: (s, w) => `I rode and flew through ${w} Van Gogh paintings in Swirlstar Courier: ${s} points!`, copied: 'Link copied',
-    streak: 'Streak', night: (n) => `Night ${n}`, needStar: 'Collect starlight first, then light cottages', firstTip: 'Follow the arrow and gather starlight'
+    streak: 'Streak', night: (n) => `Night ${n}`, needStar: 'Gather starlight first, then ride to a dark cottage', firstTip: 'Follow the arrow for starlight, then light cottages'
   }
 };
 let lang = store.get('lang', (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
@@ -77,12 +77,22 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 stage.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.3, 4000);
+// ---- painterly post pass: the whole frame is re-sampled through a field of brush strokes,
+// so edges smear along stroke directions and every surface gets impasto ridges.
+const post = {
+  on: true,
+  rt: new THREE.WebGLRenderTarget(4, 4, { samples: isMobile ? 0 : 4, type: THREE.HalfFloatType }),
+  scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), mat: null
+};
 function onResize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h);
   camera.aspect = w / h;
-  camera.fov = h > w ? 78 : 60;
+  camera.fov = h > w ? 74 : 58;
   camera.updateProjectionMatrix();
+  const pr = renderer.getPixelRatio();
+  post.rt.setSize(Math.round(w * pr), Math.round(h * pr));
+  if (post.mat) post.mat.uniforms.uRes.value.set(w * pr, h * pr);
 }
 window.addEventListener('resize', onResize);
 window.addEventListener('orientationchange', () => setTimeout(onResize, 250));
@@ -133,6 +143,62 @@ function singleStroke(cols, w = 64, h = 256, seed = 5) {
   return cv;
 }
 
+// brush field: R,G = stroke direction, B = ridge profile across the stroke, A = stroke id noise
+function brushFieldCanvas(size = 256) {
+  rs = 4242; const cv = mkCanvas(size, size), c = cv.getContext('2d'); c.lineCap = 'round';
+  c.fillStyle = 'rgb(255,128,128)'; c.fillRect(0, 0, size, size);
+  const flow = (x, y) => Math.sin(x / size * TAU * 2 + Math.cos(y / size * TAU * 2) * 1.6) * 1.1 + Math.cos(y / size * TAU) * .6;
+  for (let i = 0; i < 1500; i++) {
+    const x = rnd() * size, y = rnd() * size, a = flow(x, y) + rr(-.35, .35);
+    const len = rr(9, 22), wd = rr(3.5, 7), dx = Math.cos(a) * len / 2, dy = Math.sin(a) * len / 2;
+    const r = Math.round((Math.cos(a) * .5 + .5) * 255), g = Math.round((Math.sin(a) * .5 + .5) * 255);
+    for (let k = 3; k >= 1; k--) { // ridge: darker edges, lighter centre
+      const b = Math.round(70 + (3 - k) * 70 + rr(-20, 20));
+      c.strokeStyle = `rgb(${r},${g},${b})`; c.lineWidth = wd * k / 3;
+      for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
+        if (Math.abs(x + ox - size / 2) > size * .7 || Math.abs(y + oy - size / 2) > size * .7) continue;
+        c.beginPath(); c.moveTo(x + ox - dx, y + oy - dy); c.lineTo(x + ox + dx, y + oy + dy); c.stroke();
+      }
+    }
+  }
+  return cv;
+}
+function initPost() {
+  const bt = new THREE.CanvasTexture(brushFieldCanvas()); bt.wrapS = bt.wrapT = THREE.RepeatWrapping; bt.colorSpace = THREE.NoColorSpace; bt.generateMipmaps = false; bt.minFilter = THREE.LinearFilter;
+  post.mat = new THREE.ShaderMaterial({
+    uniforms: { tScene: { value: post.rt.texture }, tBrush: { value: bt }, uRes: { value: new THREE.Vector2(1, 1) }, uAmt: { value: 1 }, uSat: { value: 1.12 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `
+      uniform sampler2D tScene; uniform sampler2D tBrush; uniform vec2 uRes; uniform float uAmt; uniform float uSat;
+      varying vec2 vUv;
+      void main(){
+        float sc = max(uRes.x, uRes.y) / 1100.0;           // stroke size follows screen size
+        vec4 b = texture2D(tBrush, vUv * uRes / (256.0 * max(sc, 0.6)));
+        vec2 dir = (b.rg * 2.0 - 1.0);
+        vec2 px = 1.0 / uRes * max(sc, 0.6) * uAmt;
+        vec2 perp = vec2(-dir.y, dir.x) * (b.b - 0.5) * 2.2;
+        vec2 uv = vUv + perp * px;
+        vec3 c = texture2D(tScene, uv).rgb * 0.5
+               + texture2D(tScene, uv + dir * px * 1.7).rgb * 0.25
+               + texture2D(tScene, uv - dir * px * 1.7).rgb * 0.25;
+        c *= 0.86 + b.b * 0.28 * uAmt;                       // impasto ridges
+        float l = dot(c, vec3(0.299, 0.587, 0.114));
+        c = max(mix(vec3(l), c, uSat), 0.0);
+        gl_FragColor = vec4(c, 1.0);
+        #include <colorspace_fragment>
+      }`,
+    depthTest: false, depthWrite: false
+  });
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post.mat); q.frustumCulled = false; post.scene.add(q);
+  onResize();
+}
+function renderFrame() {
+  if (post.on && post.mat) {
+    renderer.setRenderTarget(post.rt); renderer.render(scene, camera);
+    renderer.setRenderTarget(null); renderer.render(post.scene, post.cam);
+  } else renderer.render(scene, camera);
+}
+
 const TX = {};
 function buildSharedTextures() {
   TX.glowY = texFrom(glowCanvas('255,214,90'));
@@ -146,6 +212,7 @@ function buildSharedTextures() {
   TX.crow = texFrom((() => { const cv = mkCanvas(128, 64), c = cv.getContext('2d'); c.fillStyle = '#10121f'; c.beginPath(); c.moveTo(64, 40); c.quadraticCurveTo(30, 0, 2, 22); c.quadraticCurveTo(34, 18, 60, 46); c.quadraticCurveTo(94, 18, 126, 22); c.quadraticCurveTo(98, 0, 64, 40); c.fill(); c.beginPath(); c.ellipse(64, 42, 10, 7, 0, 0, TAU); c.fill(); return cv; })());
   TX.beam = texFrom((() => { const cv = mkCanvas(64, 256), c = cv.getContext('2d'); const g = c.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, 'rgba(255,220,120,0)'); g.addColorStop(.5, 'rgba(255,236,170,1)'); g.addColorStop(1, 'rgba(255,220,120,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 256); const g2 = c.createLinearGradient(0, 0, 0, 256); g2.addColorStop(0, 'rgba(0,0,0,1)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); c.globalCompositeOperation = 'destination-out'; c.fillStyle = g2; c.fillRect(0, 0, 64, 256); return cv; })());
   TX.stroke = texFrom(singleStroke(['#ffffff', '#f0f0f0', '#dddddd']));
+  TX.detail = texFrom(strokeTile(['#e4e4e4', '#ffffff', '#cfcfcf', '#f4f4f4', '#bdbdbd'], 900, 256, -.3, .6, [16, 36], [5, 10], 77), 1);
   TX.wall = texFrom(strokeTile(['#e2d2a4', '#d6c290', '#efe0b8', '#c9b27c'], 500, 256, -Math.PI / 2, .3, [10, 22], [4, 7], 11), 1);
   TX.roof = texFrom(strokeTile(['#b8502e', '#c8643a', '#9a3e22', '#d47a4a'], 500, 256, 0, .3, [12, 26], [4, 8], 12), 1);
   TX.roofBlue = texFrom(strokeTile(['#34558f', '#3f66a6', '#2a4578', '#5a7fbf'], 500, 256, 0, .3, [12, 26], [4, 8], 13), 1);
@@ -235,6 +302,34 @@ function addWind(mat, amp = 0.25) {
   return mat;
 }
 
+// ground: a seamless tile of directional strokes in the painting's palette, flowing like Van Gogh's fields
+function groundCanvas(cols, seed, swirl, size = 1024) {
+  rs = seed; const cv = mkCanvas(size, size), c = cv.getContext('2d'); c.lineCap = 'round';
+  c.fillStyle = cols[0]; c.fillRect(0, 0, size, size);
+  const fl = (x, y) => { const u = x / size * TAU, v = y / size * TAU; return Math.sin(u * 2 + Math.cos(v) * 1.5) * (.5 + swirl) + Math.sin(v * 3 + u) * swirl * .8 + Math.cos(u + v * 2) * .3; };
+  const n = isMobile ? 6500 : 9000;
+  for (let i = 0; i < n; i++) {
+    const x = rnd() * size, y = rnd() * size, a = fl(x, y) + rr(-.25, .25), col = jitter(pick(cols), 30), l = rr(26, 58), w = rr(7, 14);
+    for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) if (Math.abs(x + ox - size / 2) < size * .56 && Math.abs(y + oy - size / 2) < size * .56) brush(c, x + ox, y + oy, a, l, w, col);
+  }
+  // thin light accents on top, like dry-brush highlights
+  for (let i = 0; i < n / 6; i++) { const x = rnd() * size, y = rnd() * size; brush(c, x, y, fl(x, y), rr(14, 30), rr(2, 4), 'rgba(255,255,240,.28)'); }
+  return cv;
+}
+function sampleSkyBottom(i) {
+  const p = PAINTINGS[i], rec = paintImgs[i];
+  try {
+    if (p.sky && rec.ok) {
+      const cv = mkCanvas(32, 4), c = cv.getContext('2d'), im = rec.img, [fx0, , fx1, fy1] = p.sky;
+      const sy = im.naturalHeight * fy1;
+      c.drawImage(im, im.naturalWidth * fx0, sy - im.naturalHeight * .06, im.naturalWidth * (fx1 - fx0), im.naturalHeight * .06, 0, 0, 32, 4);
+      const d = c.getImageData(0, 0, 32, 4).data; let r = 0, g = 0, b = 0; for (let k = 0; k < d.length; k += 4) { r += d[k]; g += d[k + 1]; b += d[k + 2]; }
+      const n = d.length / 4; return new THREE.Color(`rgb(${(r / n) | 0},${(g / n) | 0},${(b / n) | 0})`);
+    }
+  } catch (e) { /* tainted canvas etc: fall back */ }
+  return new THREE.Color(p.pal.sky[p.pal.sky.length - 1]);
+}
+
 // ------------------------------------------------------------------ sky
 function proceduralSkyCanvas(p, seed) {
   rs = seed;
@@ -258,13 +353,21 @@ function buildSky(i) {
   const geo = new THREE.CylinderGeometry(R, R, H, 64, 1, true);
   let mat;
   if (p.sky && rec.ok) {
-    const tx = new THREE.Texture(rec.img); tx.needsUpdate = true; tx.colorSpace = THREE.SRGBColorSpace;
-    tx.wrapS = THREE.MirroredRepeatWrapping; tx.wrapT = THREE.ClampToEdgeWrapping;
-    const [fx0, fy0, fx1, fy1] = p.sky;
-    const aspect = (rec.img.naturalWidth * (fx1 - fx0)) / (rec.img.naturalHeight * (fy1 - fy0));
-    const circ = TAU * R, panelW = H * aspect;
-    let rep = Math.max(2, Math.round(circ / panelW / 2) * 2);
-    tx.repeat.set(rep * (fx1 - fx0), fy1 - fy0); tx.offset.set(fx0, 1 - fy1);
+    // make the painting's sky band tile seamlessly: cross-fade its right edge into its left edge
+    const [fx0, fy0, fx1, fy1] = p.sky, im = rec.img;
+    const sw = im.naturalWidth * (fx1 - fx0), sh = im.naturalHeight * (fy1 - fy0), sc = Math.min(1, 2048 / sw);
+    const cw = Math.round(sw * sc), ch = Math.round(sh * sc), band = Math.round(cw * .14);
+    const cv = mkCanvas(cw - band, ch), c = cv.getContext('2d');
+    c.drawImage(im, im.naturalWidth * fx0, im.naturalHeight * fy0, sw, sh, 0, 0, cw, ch);
+    const tmp = mkCanvas(band, ch), tc = tmp.getContext('2d');
+    tc.drawImage(im, im.naturalWidth * fx0 + sw * (cw - band) / cw, im.naturalHeight * fy0, sw * band / cw, sh, 0, 0, band, ch);
+    tc.globalCompositeOperation = 'destination-in'; const gr = tc.createLinearGradient(0, 0, band, 0); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); tc.fillStyle = gr; tc.fillRect(0, 0, band, ch);
+    c.drawImage(tmp, 0, 0);
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+    tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.ClampToEdgeWrapping;
+    const aspect = cv.width / cv.height, circ = TAU * R, panelW = H * aspect;
+    const rep = Math.max(2, Math.round(circ / panelW));
+    tx.repeat.set(rep, 1);
     tx.anisotropy = 4; tx.generateMipmaps = true; tx.minFilter = THREE.LinearMipmapLinearFilter;
     mat = new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, fog: false, depthWrite: false });
   } else {
@@ -275,7 +378,14 @@ function buildSky(i) {
   const capCol = new THREE.Color(p.pal.sky[0]);
   const cap = new THREE.Mesh(new THREE.CircleGeometry(R, 48), new THREE.MeshBasicMaterial({ color: capCol, side: THREE.DoubleSide, fog: false, depthWrite: false }));
   cap.rotation.x = Math.PI / 2; cap.position.y = H - 262; cap.renderOrder = -10;
-  const g = new THREE.Group(); g.add(sky, cap); return g;
+  // horizon haze: blends the painted backdrop into the fogged far terrain so there is no seam
+  const hz = mkCanvas(4, 128), hc2 = hz.getContext('2d'), hg = hc2.createLinearGradient(0, 0, 0, 128);
+  hg.addColorStop(0, 'rgba(255,255,255,0)'); hg.addColorStop(.55, 'rgba(255,255,255,.55)'); hg.addColorStop(.8, 'rgba(255,255,255,.95)'); hg.addColorStop(1, 'rgba(255,255,255,1)');
+  hc2.fillStyle = hg; hc2.fillRect(0, 0, 4, 128);
+  const hzt = new THREE.CanvasTexture(hz);
+  const haze = new THREE.Mesh(new THREE.CylinderGeometry(R * .62, R * .62, 220, 48, 1, true), new THREE.MeshBasicMaterial({ map: hzt, color: scene.fog.color, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+  haze.position.y = 40; haze.renderOrder = -6;
+  const g = new THREE.Group(); g.add(sky, cap, haze); return g;
 }
 
 // ------------------------------------------------------------------ world builder
@@ -290,8 +400,10 @@ function buildWorld(idx, night) {
   W = w;
   const G = w.group;
   // lights & fog
-  scene.fog = new THREE.Fog(st.fog, st.fogNear, st.fogFar);
-  renderer.setClearColor(st.fog);
+  const fogC = new THREE.Color(st.fog).lerp(sampleSkyBottom(i), .7);
+  scene.fog = new THREE.Fog(fogC, st.fogNear, st.fogFar);
+  renderer.setClearColor(fogC);
+  w.trailCol = st.night ? [.7, .85, 1] : [1, .86, .5];
   const hemi = new THREE.HemisphereLight(st.hemi[0], st.hemi[1], st.hemi[2]); G.add(hemi);
   const sun = new THREE.DirectionalLight(st.sun[0], st.sun[1]); sun.position.set(...st.sun[2]).multiplyScalar(100); G.add(sun);
   G.add(buildSky(i));
@@ -300,16 +412,23 @@ function buildWorld(idx, night) {
   const SIZE = 1000, SEG = isMobile ? 120 : 160;
   const tg = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG); tg.rotateX(-Math.PI / 2);
   const pa = tg.attributes.position, cols = new Float32Array(pa.count * 3);
-  const gc = st.ground.map((h) => new THREE.Color(h));
+  const gc = st.ground.map((h) => new THREE.Color(h)), white = new THREE.Color(1, 1, 1);
   for (let k = 0; k < pa.count; k++) {
     const x = pa.getX(k), z = pa.getZ(k), y = height(x, z); pa.setY(k, y);
-    const n = vnoise(x / 18 + 50, z / 18), c = gc[Math.floor(n * gc.length) % gc.length].clone().lerp(gc[(Math.floor(n * gc.length) + 1) % gc.length], (n * gc.length) % 1);
-    const shade = 0.85 + vnoise(x / 6, z / 6) * 0.3;
-    cols[k * 3] = c.r * shade; cols[k * 3 + 1] = c.g * shade; cols[k * 3 + 2] = c.b * shade;
+    const n = vnoise(x / 30 + 50, z / 30), c = gc[Math.floor(n * gc.length) % gc.length].clone().lerp(gc[(Math.floor(n * gc.length) + 1) % gc.length], (n * gc.length) % 1);
+    c.lerp(white, .45);
+    const shade = 0.88 + vnoise(x / 9, z / 9) * 0.26;
+    cols[k * 3] = c.r * shade * 1.25; cols[k * 3 + 1] = c.g * shade * 1.25; cols[k * 3 + 2] = c.b * shade * 1.25;
   }
   tg.setAttribute('color', new THREE.BufferAttribute(cols, 3)); tg.computeVertexNormals();
-  const gtex = texFrom(strokeTile(['#ececec', '#ffffff', '#d4d4d4', '#f6f6f6', '#c8c8c8'], 900, 256, rr(-.6, .6), .5, [16, 36], [5, 10], 77 + i), 1); gtex.repeat.set(90, 90);
-  const terrain = new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ map: gtex, vertexColors: true }));
+  const gtex = texFrom(groundCanvas(st.ground.concat(st.grass.slice(0, 2)), 77 + i, st.night ? .9 : .5), 1); gtex.repeat.set(9, 9); gtex.anisotropy = 8;
+  const gmat = new THREE.MeshLambertMaterial({ map: gtex, vertexColors: true });
+  gmat.onBeforeCompile = (sh) => {
+    sh.uniforms.tDetail = { value: TX.detail };
+    sh.fragmentShader = 'uniform sampler2D tDetail;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      diffuseColor.rgb *= mix(1.0, texture2D(tDetail, vMapUv * 14.0).r * 1.22, 0.6);`);
+  };
+  const terrain = new THREE.Mesh(tg, gmat);
   G.add(terrain);
 
   // water
@@ -336,7 +455,7 @@ function buildWorld(idx, night) {
   // ---- brush grass (instanced)
   {
     const N = isMobile ? 2600 : 4200;
-    const geo = new THREE.PlaneGeometry(.7, 1.7); geo.translate(0, .85, 0);
+    const geo = new THREE.PlaneGeometry(.45, 1.3); geo.translate(0, .65, 0);
     const mat = addWind(new THREE.MeshLambertMaterial({ map: TX.stroke, alphaTest: .45, side: THREE.DoubleSide }), .2);
     const im = new THREE.InstancedMesh(geo, mat, N); const m = new THREE.Matrix4(), c = new THREE.Color();
     for (let k = 0; k < N; k++) {
@@ -575,7 +694,7 @@ function buildWorld(idx, night) {
 // ------------------------------------------------------------------ rider
 function buildRider() {
   const g = new THREE.Group(), body = new THREE.Group();
-  const toon = (c) => new THREE.MeshToonMaterial({ color: c });
+  const toon = (c) => new THREE.MeshToonMaterial({ color: c, emissive: c, emissiveIntensity: .28 });
   const ink = toon('#16203f');
   const wheel = (z) => { const wg = new THREE.Group(); const tire = new THREE.Mesh(new THREE.TorusGeometry(.62, .07, 6, 24), ink); wg.add(tire); const rim = new THREE.Mesh(new THREE.TorusGeometry(.52, .025, 4, 20), toon('#f2d470')); wg.add(rim); for (let k = 0; k < 3; k++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, 1.04, 3), toon('#cfd6e8')); s.rotation.z = k / 3 * Math.PI; wg.add(s); } wg.rotation.y = Math.PI / 2; wg.position.set(0, .62, z); return wg; };
   const wb = wheel(-.85), wf = wheel(.85); g.add(wb, wf);
@@ -612,11 +731,13 @@ function buildRider() {
   const sh = new THREE.Mesh(new THREE.CircleGeometry(1.1, 20), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: .3, depthWrite: false }));
   sh.rotation.x = -Math.PI / 2; scene.add(sh);
   // flight swirl trail
-  const trailN = 40, trailPos = new Float32Array(trailN * 3);
-  const trailG = new THREE.BufferGeometry(); trailG.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
-  const trail = new THREE.Points(trailG, new THREE.PointsMaterial({ map: TX.glowB, size: 1.2, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  scene.add(trail);
-  return { g, body, wb, wf, legs, scarf, bglow, sh, trail, trailPos, trailN, trailI: 0 };
+  const trailN = 48, trailPos = new Float32Array(trailN * 3), trailCol = new Float32Array(trailN * 3), trailAge = new Float32Array(trailN).fill(9);
+  for (let k = 0; k < trailN; k++) trailPos[k * 3 + 1] = -999;
+  const trailG = new THREE.BufferGeometry(); trailG.setAttribute('position', new THREE.BufferAttribute(trailPos, 3)); trailG.setAttribute('color', new THREE.BufferAttribute(trailCol, 3));
+  const trail = new THREE.Points(trailG, new THREE.PointsMaterial({ map: TX.glowW, size: .75, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  trail.frustumCulled = false; scene.add(trail);
+  g.scale.setScalar(RIDER_SCALE);
+  return { g, body, wb, wf, legs, scarf, bglow, sh, trail, trailPos, trailCol, trailAge, trailN, trailI: 0 };
 }
 
 // ------------------------------------------------------------------ audio (procedural)
@@ -678,6 +799,7 @@ function actUp() { input.act = false; }
 
 // ------------------------------------------------------------------ game state
 let state = 'loading';
+const RIDER_SCALE = 1.45;
 const P = { x: 0, y: 0, z: 0, yaw: 0, speed: 0, vy: 0, onGround: true, flying: false, energy: .6, carry: 0, cap: 12, roll: 0, pitch: 0, crank: 0, wheel: 0, hitT: 0 };
 let rider = null;
 let score = 0, delivered = 0, housesLit = 0, worldsCrossed = 0, streak = 0, newlyUnlocked = [], night = 1, worldIdx = 0, worldT = 0;
@@ -896,7 +1018,7 @@ function update(dt) {
 }
 
 function gameplay(dt) {
-  const rx = P.x, ry = P.y + 1.4, rz = P.z;
+  const rx = P.x, ry = P.y + 1.9, rz = P.z;
   // stars
   const pa = W.stars.geometry.attributes.position;
   for (let k = 0; k < W.starData.length; k++) {
@@ -1045,23 +1167,32 @@ function updateRider(dt) {
   // basket glow
   const bs = P.carry > 0 ? .8 + Math.min(P.carry, 12) * .12 : 0; r.bglow.scale.set(bs, bs, 1);
   // shadow
-  const gy = height(P.x, P.z); r.sh.position.set(P.x, gy + .08, P.z); const hgt = P.y - gy; const ss = clamp(1 - hgt / 40, .2, 1); r.sh.scale.setScalar(ss); r.sh.material.opacity = .3 * ss;
+  const gy = height(P.x, P.z); r.sh.position.set(P.x, gy + .08, P.z); const hgt = P.y - gy; const ss = clamp(1 - hgt / 40, .2, 1); r.sh.scale.setScalar(ss * RIDER_SCALE); r.sh.material.opacity = .3 * ss;
   // trail while flying
-  const i = r.trailI++ % r.trailN;
-  if (P.flying) { tmpV.set(rr(-.4, .4), .6 + rr(-.3, .3), -1.2).applyEuler(r.g.rotation).add(r.g.position); r.trailPos[i * 3] = tmpV.x; r.trailPos[i * 3 + 1] = tmpV.y; r.trailPos[i * 3 + 2] = tmpV.z; }
-  else r.trailPos[i * 3 + 1] = -999;
-  r.trail.geometry.attributes.position.needsUpdate = true;
+  // swirl trail: two ribbons of sparks spiralling off the wheels, fading with age
+  for (let k = 0; k < r.trailN; k++) r.trailAge[k] += dt;
+  r.trailT = (r.trailT || 0) + dt;
+  if (P.flying && r.trailT > .03) for (let n = 0; n < 2; n++) {
+    r.trailT = 0;
+    const i = r.trailI++ % r.trailN, sw = time * 7 + n * Math.PI;
+    tmpV.set(Math.cos(sw) * .75, .8 + Math.sin(sw) * .6, -1.2).multiplyScalar(RIDER_SCALE).applyEuler(r.g.rotation).add(r.g.position);
+    r.trailPos[i * 3] = tmpV.x; r.trailPos[i * 3 + 1] = tmpV.y; r.trailPos[i * 3 + 2] = tmpV.z; r.trailAge[i] = 0;
+  }
+  const tc = W.trailCol || [1, .9, .55];
+  for (let k = 0; k < r.trailN; k++) { const f = Math.max(0, 1 - r.trailAge[k] / .55) * .8; r.trailCol[k * 3] = tc[0] * f; r.trailCol[k * 3 + 1] = tc[1] * f; r.trailCol[k * 3 + 2] = tc[2] * f; }
+  r.trail.geometry.attributes.position.needsUpdate = true; r.trail.geometry.attributes.color.needsUpdate = true;
 }
 
 function updateCamera(dt) {
   const fl = !P.onGround;
-  const back = P.flying ? 12 : 8.5 + P.speed * .08, up = P.flying ? 4.5 : 3.4;
+  const portrait = window.innerHeight > window.innerWidth;
+  const back = (P.flying ? 9.5 : 6.6 + P.speed * .06) * (portrait ? 1.08 : 1), up = P.flying ? 3.8 : 3.0;
   const tx = P.x - Math.sin(P.yaw) * back, tz = P.z - Math.cos(P.yaw) * back;
   let ty = P.y + up - (P.flying ? P.pitch * 6 : 0);
   ty = Math.max(ty, height(tx, tz) + 1.5);
   const k = clamp(dt * (fl ? 3 : 4.5), 0, 1);
   camPos.x = lerp(camPos.x, tx, k); camPos.z = lerp(camPos.z, tz, k); camPos.y = lerp(camPos.y, ty, clamp(dt * 3, 0, 1));
-  camLook.lerp(tmpV.set(P.x + Math.sin(P.yaw) * 6, P.y + 1.8, P.z + Math.cos(P.yaw) * 6), clamp(dt * 6, 0, 1));
+  camLook.lerp(tmpV.set(P.x + Math.sin(P.yaw) * 7, P.y + 2.3, P.z + Math.cos(P.yaw) * 7), clamp(dt * 6, 0, 1));
   camera.position.copy(camPos); camera.lookAt(camLook);
   if (W) { const sky = W.group.children.find((c) => c.isGroup); if (sky) { sky.position.x = P.x; sky.position.z = P.z; } }
 }
@@ -1071,13 +1202,17 @@ let fAcc = 0, fN = 0, checked = 0;
 function loop() {
   const dt = Math.min(clock.getDelta(), .05);
   if (state !== 'paused' && state !== 'loading') update(dt);
-  renderer.render(scene, camera);
+  renderFrame();
   if (W && (state === 'play' || state === 'menu')) AU.tick(W.p, state === 'play');
   if (state === 'play') {
     fAcc += dt; fN++;
-    if (fAcc > 3 && checked < 2) {
+    if (fAcc > 3 && checked < 3) {
       const avg = fAcc / fN; fAcc = 0; fN = 0; checked++;
-      if (avg > 1 / 38 && pixelRatio > .8) { pixelRatio = Math.max(.75, pixelRatio * .75); renderer.setPixelRatio(pixelRatio); onResize(); }
+      if (avg > 1 / 38) {
+        if (pixelRatio > 1.05) { pixelRatio = Math.max(1, pixelRatio * .75); renderer.setPixelRatio(pixelRatio); onResize(); }
+        else if (post.on) post.on = false;
+        else if (pixelRatio > .8) { pixelRatio = .75; renderer.setPixelRatio(pixelRatio); onResize(); }
+      }
     }
   }
   requestAnimationFrame(loop);
@@ -1086,7 +1221,7 @@ function loop() {
 // ------------------------------------------------------------------ boot
 async function boot() {
   applyLang(); refreshSound();
-  buildSharedTextures(); initBurst(); initFlyers();
+  buildSharedTextures(); initPost(); initBurst(); initFlyers();
   await Promise.race([paintImgs[0].p, new Promise((r) => setTimeout(r, 4000))]);
   loadWorld(0);
   state = 'menu'; hide(el.loading); show(el.menu);
@@ -1095,4 +1230,4 @@ async function boot() {
   Promise.all(paintImgs.map((r) => r.p)).then(() => buildGallery());
 }
 boot();
-window.__swc = { P, get state() { return state; }, get W() { return W; }, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; } };
+window.__swc = { P, post, get state() { return state; }, get W() { return W; }, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; } };

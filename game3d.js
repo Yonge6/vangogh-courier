@@ -15,8 +15,9 @@ const rr = (a, b) => a + (b - a) * rnd();
 const pick = (a) => a[(rnd() * a.length) | 0];
 
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('swc3_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('swc3_' + k, JSON.stringify(v)); } catch (e) {} }
+  mem: {}, warned: false,
+  get(k, d) { if (k in this.mem) return this.mem[k]; try { const v = localStorage.getItem('swc3_' + k); if (v != null) { this.mem[k] = JSON.parse(v); return this.mem[k]; } } catch (e) {} return d; },
+  set(k, v) { this.mem[k] = v; try { localStorage.setItem('swc3_' + k, JSON.stringify(v)); } catch (e) { if (!this.warned) { this.warned = true; setTimeout(() => { try { toast(t('noSave'), 3200); } catch (e2) {} }, 0); } } }
 };
 
 // ------------------------------------------------------------------ i18n
@@ -43,6 +44,7 @@ const T = {
     cardLine: (p, n, s) => `点亮 ${n} 间小屋 · ${s} 分`, cardBy: '我骑进了这幅画',
     npcGreet: () => ['晚上好，文森特！', '今晚画什么呀？', '星星真亮！', '帽子真好看！', '给我也画一张吧！', '向日葵开了吗？'], npcOops: () => ['哎呀！', '慢点骑！', '小心！'], npcThanks: () => ['谢谢你的星光！', '好暖和！', '太美了！'], npcWish: '能给我一颗星光吗？', npcChat: () => ['♪', '☕', '🌻', '…', '哈哈', '★', '🥖', '🌙', '是吗？', '可不是嘛'],
     chalText: (sc, se) => `朋友骑进梵高的画走了一趟，拿下 ${sc} 分，一共找到 ${se} 个秘密，敢来接招吗？`, chalGo: '接受挑战', chalK: '挑战', chalBeat: '你超过朋友的分数了！', chalWin: (d) => `比朋友多 ${d} 分，赢了！`, chalLose: (d) => `离朋友还差 ${d} 分，再骑一次？`, chalSend: '发起挑战', chalShare: (sc, se) => `我骑车钻进了梵高的画，这一趟拿了 ${sc} 分，一共找到 ${se} 个秘密，来试试能不能超过我？`, giftK: '朋友的礼物', giftT: '朋友送来一篮星光，快骑去点亮小屋吧',
+    noSave: '浏览器不让保存进度，这次的发现只在本局有效', copyLink: '复制这个链接发给朋友：',
     secretFound: '发现秘密', secret_nest: '大柏树梢上，藏着一窝金蛋', secret_spire: '爬上教堂尖塔，整座小镇都在脚下发光', secret_roofcat: '屋顶的黑猫，正陪你一起看星星呢', secret_easel: '田野画架上，梵高悄悄画下了《向日葵》',
     vortexRide: '坐上星涡起飞！', vortexOut: '飞出星涡', meteorSeen: '快抬头，流星划过啦！飞进星尾许个愿', wishK: '流星许愿', wishes: () => ['愿今晚的每扇窗都亮着', '愿画里的人都做个好梦', '愿星星永远这么近', '愿向日葵明天开得更大', '愿提奥收到我的信'], constK: '星座连成了', constT: '天上出现了一朵用星星画的向日葵 +120',
     loreKicker: '画里的知识', loreCount: (n, t2) => `已收集 ${n} / ${t2}`, loreGoal: (n) => `找到画里的 ${n} 个小画框`, loreLocked: '还没找到，去画里找找看', loreGo: '继续骑行',
@@ -71,6 +73,7 @@ const T = {
     cardLine: (p, n, s) => `${n} cottage${n === 1 ? '' : 's'} lit · ${s} points`, cardBy: 'I rode into this painting',
     npcGreet: () => ['Bonsoir, Vincent!', 'What will you paint tonight?', 'The stars are bright!', 'Lovely hat!', 'Paint me next!', 'Are the sunflowers out?'], npcOops: () => ['Whoa!', 'Slow down!', 'Careful!'], npcThanks: () => ['Thank you for the starlight!', 'So warm!', 'Beautiful!'], npcWish: 'A little starlight for me?', npcChat: () => ['♪', '☕', '🌻', '…', 'Ha ha', '★', '🥖', '🌙', 'Really?', 'Indeed!'],
     chalText: (sc, se) => `Your friend rode into Van Gogh's paintings, scored ${sc} in one ride and has found ${se} secrets in all. Can you beat that?`, chalGo: 'Take the challenge', chalK: 'Challenge', chalBeat: 'You passed your friend!', chalWin: (d) => `${d} points ahead of your friend. You win!`, chalLose: (d) => `${d} points behind your friend. Ride again?`, chalSend: 'Challenge a friend', chalShare: (sc, se) => `I rode a bicycle into Van Gogh's paintings: ${sc} points in one ride, ${se} secrets found in all. Can you beat me?`, giftK: 'A gift from your friend', giftT: 'A basket of starlight from your friend: go light the cottages',
+    noSave: 'This browser will not save progress; your finds last for this visit only', copyLink: 'Copy this link for your friend:',
     secretFound: 'Secret found', secret_nest: 'Golden eggs in a nest atop the great cypress', secret_spire: 'On top of the steeple, the whole town below you', secret_roofcat: 'A black cat on the roof, watching the stars with you', secret_easel: 'An easel in the fields: Vincent has been painting sunflowers',
     vortexRide: 'Riding the star vortex!', vortexOut: 'Out of the vortex', meteorSeen: 'Look up: a shooting star! Fly through its tail to make a wish', wishK: 'A wish on a falling star', wishes: () => ['May every window glow tonight', 'May everyone in the painting sleep well', 'May the stars stay this close', 'May the sunflowers bloom bigger tomorrow', 'May Theo get my letter'], constK: 'Constellation complete', constT: 'A sunflower drawn in stars appears in the sky +120',
     loreKicker: 'Inside the painting', loreCount: (n, t2) => `Collected ${n} / ${t2}`, loreGoal: (n) => `find the ${n} little frames`, loreLocked: 'Not found yet: look inside the painting', loreGo: 'Ride on',
@@ -105,7 +108,11 @@ const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerH
 // corners, dark blue contour lines where depth breaks, far edges broken up by the brush, a filmic curve, vignette.
 const hdrOK = (() => { try { return renderer.capabilities.isWebGL2 && (renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float')); } catch (e) { return false; } })();
 const BLOOM_N = isMobile ? 4 : 5;
-const mkRT = (depth) => { const rt = new THREE.WebGLRenderTarget(4, 4, { type: hdrOK ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: !!depth, samples: depth && !isMobile ? 4 : 0 }); if (depth) { rt.depthTexture = new THREE.DepthTexture(4, 4); rt.depthTexture.type = THREE.UnsignedIntType; } return rt; };
+const msaa = (() => { // how many samples the scene's colour format can really take (some GPUs allow 4x in general but not for half-float)
+  if (isMobile) return 0;
+  try { const gl = renderer.getContext(); if (!renderer.capabilities.isWebGL2) return 0; const f = hdrOK ? gl.RGBA16F : gl.RGBA8, sm = gl.getInternalformatParameter(gl.RENDERBUFFER, f, gl.SAMPLES); const list = sm ? Array.from(sm) : []; return list.includes(4) ? 4 : list.includes(2) ? 2 : 0; } catch (e) { return 0; }
+})();
+const mkRT = (depth) => { const rt = new THREE.WebGLRenderTarget(4, 4, { type: hdrOK ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: !!depth, samples: depth ? msaa : 0 }); if (depth) { rt.depthTexture = new THREE.DepthTexture(4, 4); rt.depthTexture.type = THREE.UnsignedIntType; } return rt; };
 const post = { on: true, rt: mkRT(true), down: [], up: [], scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad: null, mat: null, mDown: null, mUp: null };
 for (let i = 0; i < BLOOM_N; i++) { post.down.push(mkRT(false)); post.up.push(mkRT(false)); }
 function onResize() {
@@ -207,7 +214,7 @@ function initPost() {
       c += (texture2D(tSrc, vUv + uTexel * vec2(1.5, 0.0)).rgb + texture2D(tSrc, vUv - uTexel * vec2(1.5, 0.0)).rgb + texture2D(tSrc, vUv + uTexel * vec2(0.0, 1.5)).rgb + texture2D(tSrc, vUv - uTexel * vec2(0.0, 1.5)).rgb) * 0.1875;
       gl_FragColor = vec4(c * 0.72 + texture2D(tAdd, vUv).rgb, 1.0);
     }`);
-  post.mat = mk({ tScene: { value: post.rt.texture }, tDepth: { value: post.rt.depthTexture }, tBloom: { value: post.up[0].texture }, tBrush: { value: bt }, uRes: { value: new THREE.Vector2(1, 1) }, uNear: { value: camera.near }, uFar: { value: camera.far }, uProj: { value: 1 }, uExposure: { value: .98 }, uBloom: { value: .32 }, uOutline: { value: .62 }, uAO: { value: .75 }, uSat: { value: 1.04 }, uVig: { value: .5 }, uDab: { value: 1 } }, `
+  post.mat = mk({ tScene: { value: post.rt.texture }, tDepth: { value: post.rt.depthTexture }, tBloom: { value: post.up[0].texture }, tBrush: { value: bt }, uRes: { value: new THREE.Vector2(1, 1) }, uNear: { value: camera.near }, uFar: { value: camera.far }, uProj: { value: 1 }, uExposure: { value: .98 }, uBloom: { value: .27 }, uOutline: { value: .62 }, uAO: { value: .75 }, uSat: { value: 1.04 }, uVig: { value: .5 }, uDab: { value: 1 } }, `
     #define AO_N ${isMobile ? 6 : 10}
     uniform sampler2D tScene; uniform sampler2D tDepth; uniform sampler2D tBloom; uniform sampler2D tBrush;
     uniform vec2 uRes; uniform float uNear; uniform float uFar; uniform float uProj; uniform float uExposure; uniform float uBloom; uniform float uOutline; uniform float uAO; uniform float uSat; uniform float uVig; uniform float uDab;
@@ -242,6 +249,8 @@ function initPost() {
       col = mix(col * (aces(vec3(m)).r / max(m, 1e-5)), aces(col), 0.55);
       float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
       col = max(mix(vec3(l), col, uSat), 0.0);
+      col += vec3(0.020, 0.030, 0.070) * pow(1.0 - smoothstep(0.0, 0.32, l), 2.0);                 // the darks are deep ultramarine, never dead black
+      col = mix(col, col * vec3(1.04, 1.0, 0.94), smoothstep(0.55, 1.0, l));                  // and the lights lean warm
       vec2 vv = vUv - 0.5; col *= 1.0 - uVig * smoothstep(0.25, 0.85, dot(vv, vv) * 2.0);
       gl_FragColor = vec4(col, 1.0);
       #include <colorspace_fragment>
@@ -255,7 +264,7 @@ function renderFrame() {
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.setRenderTarget(post.rt); renderer.render(scene, camera);
   let src = post.rt;
-  for (let i = 0; i < BLOOM_N; i++) { const u = post.mDown.uniforms; u.tSrc.value = src.texture; u.uTexel.value.set(.5 / src.width, .5 / src.height); u.uThr.value = i === 0 ? 1.0 : 0; fsPass(post.mDown, post.down[i]); src = post.down[i]; }
+  for (let i = 0; i < BLOOM_N; i++) { const u = post.mDown.uniforms; u.tSrc.value = src.texture; u.uTexel.value.set(.5 / src.width, .5 / src.height); u.uThr.value = i === 0 ? 1.15 : 0; fsPass(post.mDown, post.down[i]); src = post.down[i]; }
   for (let i = BLOOM_N - 2; i >= 0; i--) { const u = post.mUp.uniforms, lower = i === BLOOM_N - 2 ? post.down[i + 1] : post.up[i + 1]; u.tSrc.value = lower.texture; u.tAdd.value = post.down[i].texture; u.uTexel.value.set(1 / lower.width, 1 / lower.height); fsPass(post.mUp, post.up[i]); }
   post.mat.uniforms.uProj.value = .5 / Math.tan(camera.fov * Math.PI / 360);
   fsPass(post.mat, null);
@@ -327,7 +336,11 @@ function spriteGeo(name, h, single) {
 function spriteField(G, name, h, list, tint = '#ffffff', single = false) { // list of [x, y, z, scale(, yaw)]
   if (!list.length || !SPR[name]) return;
   const mat = new THREE.MeshBasicMaterial({ map: SPR[name].tex, alphaTest: .5, side: THREE.DoubleSide, color: new THREE.Color(tint).multiplyScalar(.5) });
-  mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n  if (1.0 / gl_FragCoord.w < 3.6) discard; // a plant never fills the lens'); }; mat.customProgramCacheKey = () => 'plant';
+  const amp = name === 'cypress' ? .5 : name === 'boat' ? 0 : name === 'almondtree' || name === 'olive' ? .25 : .14;
+  mat.onBeforeCompile = (sh) => { sh.uniforms.uTime = windUniform; sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]); float hy = clamp(position.y / ${(h || 1).toFixed(2)}, 0.0, 1.0);
+      float sw = (sin(uTime * 1.1 + ip.x * 0.09 + ip.z * 0.07) * 0.7 + sin(uTime * 2.3 + ip.z * 0.2) * 0.3) * ${amp.toFixed(2)} * hy * hy;
+      transformed.x += sw; transformed.z += sw * 0.5;`); sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n  if (1.0 / gl_FragCoord.w < 3.6) discard; // a plant never fills the lens'); }; mat.customProgramCacheKey = () => 'plant' + name;
   const im = new THREE.InstancedMesh(spriteGeo(name, h, single), mat, list.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   list.forEach(([x, y, z, sc, yaw], k) => { m.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(0, yaw ?? rr(0, TAU), 0)), new THREE.Vector3(sc, sc * rr(.9, 1.12), sc)); im.setMatrixAt(k, m); });
   G.add(im);
@@ -948,6 +961,7 @@ function townMats() { // the painted materials every house in every painting is 
   const woodMat = lam(TX.wood || TX.bark || TX.plaster, TX.woodN), shutMat = lam(TX.louvre || TX.plaster, TX.louvreN), awnMat = lam(TX.stripe || TX.plaster, TX.stripeN, { side: THREE.DoubleSide });
   const winMat = new THREE.MeshBasicMaterial({ map: TX.window, vertexColors: true, color: new THREE.Color(2.0, 1.55, .85) }); winMat.userData.noLit = true;
   const lantMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.25, .5) }); lantMat.userData.noLit = true;
+  winMat.onBeforeCompile = (sh) => { sh.uniforms.uTime = windUniform; sh.vertexShader = 'varying vec3 vWw;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWw = (modelMatrix * vec4(transformed, 1.0)).xyz;'); sh.fragmentShader = 'uniform float uTime; varying vec3 vWw;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n gl_FragColor.rgb *= 0.95 + 0.06 * sin(uTime * (0.8 + fract(vWw.x * 0.13) * 0.7) + vWw.z * 0.3); // a lamp-lit room is never perfectly steady'); }; winMat.customProgramCacheKey = () => 'windowBreath';
   return { wallMat, roofMat, plasterMat, woodMat, shutMat, awnMat, winMat, lantMat };
 }
 function buildVillage(w, G, V, addCypresses) {
@@ -1133,20 +1147,42 @@ function sampleSkyBottom(i) {
 
 // ------------------------------------------------------------------ sky
 // the sky gains its colour as the painting below comes alive, and once alive its strokes begin to drift
-function skyAlive(mat) {
+// The whorls of The Starry Night, in pixels of the 1100 x 871 canvas: x, y, radius, turn (+ anticlockwise).
+const STARRY_WHIRLS = [[545, 280, 125, 1], [770, 410, 78, -1], [1000, 150, 92, .7], [390, 455, 72, .9], [120, 40, 46, 1.2], [255, 25, 32, -1.2], [380, 35, 42, 1.1], [455, 58, 34, -1.1], [670, 72, 50, 1], [258, 148, 44, -1], [775, 200, 50, 1], [355, 282, 32, -1.2], [140, 410, 42, 1.1], [50, 390, 28, -1]];
+// each whorl turns: the paint flows round its centre (two offset samples cross-fade, so the strokes keep circling without ever winding up),
+// and the stars at their hearts breathe. map(x, y) -> texture uv; ar = width/height of one uv unit; rs = pixels per uv unit vertically.
+function whirlUniforms(map, ar, rs) {
+  const list = STARRY_WHIRLS.map(([x, y, r, t]) => { const [u, v] = map(x / 1100, y / 871); return new THREE.Vector4(u, v, r / rs, t); });
+  while (list.length < 16) list.push(new THREE.Vector4(-9, -9, .001, 0));
+  return { uWh: { value: list }, uAr: { value: ar } };
+}
+function skyAlive(mat, whirls) {
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = windUniform;
-    sh.fragmentShader = 'uniform float uTime;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+    if (whirls) Object.assign(sh.uniforms, whirls);
+    sh.fragmentShader = 'uniform float uTime;\n' + (whirls ? 'uniform vec4 uWh[16]; uniform float uAr;\n' : '') + sh.fragmentShader.replace('#include <map_fragment>', `
       vec2 suv = vMapUv;
-      suv += vec2(sin(suv.y * 9.0 + uTime * 0.22), cos(suv.x * 7.0 - uTime * 0.18)) * 0.012;                 // slow swell of the whole sky
-      suv += vec2(sin(suv.y * 31.0 + uTime * 0.6 + suv.x * 8.0), cos(suv.x * 26.0 - uTime * 0.5 + suv.y * 6.0)) * 0.006; // strokes sliding along the whorls
-      suv.x += uTime * 0.0016;                                                                                // and the heavens wheel, very slowly
-      vec4 sampledDiffuseColor = texture2D(map, suv);
+      suv += vec2(sin(suv.y * 9.0 + uTime * 0.22), cos(suv.x * 7.0 - uTime * 0.18)) * 0.006;                 // slow swell of the whole sky
+      suv.x += uTime * 0.0012;                                                                                // and the heavens wheel, very slowly
+      ${whirls ? `
+      vec2 lu = vec2(fract(suv.x), suv.y), flow = vec2(0.0); float glow = 0.0;
+      for (int i = 0; i < 16; i++) {
+        vec4 w = uWh[i]; vec2 d = vec2((lu.x - w.x) * uAr, lu.y - w.y); float r = length(d) / w.z;
+        float k = smoothstep(1.3, 0.0, r);
+        flow += vec2(-d.y / uAr, d.x) * k * w.w;                                                              // tangent: the paint runs round the centre
+        glow += smoothstep(0.55, 0.0, r) * (0.5 + 0.5 * sin(uTime * (1.3 + float(i) * 0.17) + float(i) * 2.1)) * step(w.z, 0.09);
+      }
+      float ph0 = fract(uTime * 0.09), ph1 = fract(uTime * 0.09 + 0.5), mixw = abs((0.5 - ph0) / 0.5), S = 0.55;
+      vec4 c0 = texture2D(map, suv - flow * ph0 * S), c1 = texture2D(map, suv - flow * ph1 * S);
+      vec4 sampledDiffuseColor = mix(c0, c1, mixw);
+      sampledDiffuseColor.rgb *= 1.0 + glow * 0.28;` : `
+      suv += vec2(sin(suv.y * 31.0 + uTime * 0.6 + suv.x * 8.0), cos(suv.x * 26.0 - uTime * 0.5 + suv.y * 6.0)) * 0.006;
+      vec4 sampledDiffuseColor = texture2D(map, suv);`}
       float sl = dot(sampledDiffuseColor.rgb, vec3(0.299, 0.587, 0.114));
       sampledDiffuseColor.rgb *= 0.78 + 1.9 * smoothstep(0.42, 0.9, sl) * smoothstep(0.0, 0.25, sampledDiffuseColor.r - sampledDiffuseColor.b + 0.12);
       diffuseColor *= sampledDiffuseColor;`);
   };
-  mat.customProgramCacheKey = () => 'skyAlive';
+  mat.customProgramCacheKey = () => 'skyAlive' + (whirls ? 'W' : '');
   return mat;
 }
 function proceduralSkyCanvas(p, seed) {
@@ -1188,7 +1224,8 @@ function buildSky(i) {
     const rep = Math.max(2, Math.round(circ / panelW));
     tx.repeat.set(rep, 1);
     tx.anisotropy = 4; tx.generateMipmaps = true; tx.minFilter = THREE.LinearMipmapLinearFilter;
-    mat = skyAlive(new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, fog: false, depthWrite: false }));
+    const wh = p.id === 'starry' ? whirlUniforms((x, y) => [x < .86 ? x / .86 : (x - .86) / .86, 1 - y / (fy1 - fy0)], (.86 * 1100) / ((fy1 - fy0) * 871), (fy1 - fy0) * 871) : null; // the band shows 86% of the width, its last 14% faded onto the left edge
+    mat = skyAlive(new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, fog: false, depthWrite: false }), wh);
   } else {
     const tx = texFrom(proceduralSkyCanvas(p, 500 + i * 13)); tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.MirroredRepeatWrapping; tx.repeat.set(3, 1);
     mat = skyAlive(new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, fog: false, depthWrite: false }));
@@ -1213,7 +1250,7 @@ function buildSky(i) {
     const cg = new THREE.SphereGeometry(R * .985, 64, 12, 0, TAU, 0, Math.PI / 2 - .55), cp = cg.attributes.position, cu = cg.attributes.uv, al = new Float32Array(cp.count);
     for (let k = 0; k < cp.count; k++) { const x = cp.getX(k), y = cp.getY(k), z = cp.getZ(k), el = Math.asin(clamp(y / (R * .985), -1, 1)); cu.setXY(k, x / (R * 1.7) + .5, z / (R * 1.7) + .5); al[k] = smooth(.6, .82, el); }
     cg.setAttribute('alpha', new THREE.BufferAttribute(al, 1));
-    const zm = skyAlive(new THREE.MeshBasicMaterial({ map: zt, side: THREE.BackSide, fog: false, depthWrite: false, transparent: true }));
+    const zm = skyAlive(new THREE.MeshBasicMaterial({ map: zt, side: THREE.BackSide, fog: false, depthWrite: false, transparent: true }), p.id === 'starry' ? whirlUniforms((x, y) => [(x - .4) / .56, 1 - y / .42], (.56 * 1100) / (.42 * 871), .42 * 871) : null);
     const pre = zm.onBeforeCompile; zm.onBeforeCompile = (sh) => { pre(sh); sh.vertexShader = 'attribute float alpha; varying float vA;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vA = alpha;'); sh.fragmentShader = 'varying float vA;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n gl_FragColor.a *= vA;'); };
     zm.customProgramCacheKey = () => 'skyZenith';
     zen = new THREE.Mesh(cg, zm); zen.position.y = -40; zen.renderOrder = -9;
@@ -1909,7 +1946,7 @@ async function startGame() {
   if (W && W.won) W.won.ride = null;
   score = 0; gifts = 0; delivered = 0; housesLit = 0; worldsCrossed = 0; newlyUnlocked = []; night = 1; worldIdx = 0; streak = 0; worldT = 0; rideId++;
   P.carry = 0; P.energy = .6; P.cap = 12;
-  if (!W || W.idx !== 0) loadWorld(0); else placePlayerStart();
+  loadWorld(0); // a fresh world each ride: townsfolk, constellation and gifts all start over (collected cards and secrets are kept)
   swingT = -2.4;
   resetPaint(false); paintAt(P.x, P.z, 13);
   W.houses.forEach((h) => setHouseLit(h, false));
@@ -1954,7 +1991,7 @@ $('#btnPauseShare').addEventListener('click', () => shareChallenge(Math.floor(sc
 async function shareChallenge(s) {
   const text = t('chalShare')(s, secretsGot().length), url = challengeLink(s);
   try { if (navigator.share) { const data = { title: '星涡信使 Swirlstar Courier', text, url }; if (cardFile && state === 'over' && navigator.canShare && navigator.canShare({ files: [cardFile] })) data.files = [cardFile]; await navigator.share(data); return; } } catch (e) { if (e && e.name === 'AbortError') return; } // cancelled: leave it; failed: copy instead
-  try { await navigator.clipboard.writeText(text + ' ' + url); toast(t('copied'), 1800); } catch (e) { toast(url, 4000); }
+  try { await navigator.clipboard.writeText(text + ' ' + url); toast(t('copied'), 1800); } catch (e) { window.prompt(t('copyLink'), url); }
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); if (AU.ac) AU.ac.suspend(); } else if (AU.ac && AU.on) AU.ac.resume(); });
 
@@ -2012,7 +2049,7 @@ function openShopPanel() {
   body.innerHTML = '';
   const safeUrl = (u) => { try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; } };
   if (d.url && !safeUrl(d.url)) d.url = '';
-  if (d.url) { const f = document.createElement('iframe'); f.src = d.url; f.title = d.name[lang] || d.name.zh; f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups'); f.setAttribute('loading', 'lazy'); body.appendChild(f); open.href = d.url; show(open); }
+  if (d.url) { const f = document.createElement('iframe'); f.src = d.url; f.title = d.name[lang] || d.name.zh; f.setAttribute('sandbox', d.builtin === 'classic' ? 'allow-scripts allow-same-origin' : 'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox'); f.setAttribute('loading', 'lazy'); body.appendChild(f); open.href = d.url; show(open); }
   else {
     hide(open); const card = document.createElement('div'); card.className = 'shop-empty';
     if (d.poster) { const im = document.createElement('img'); im.src = d.poster; im.alt = ''; card.appendChild(im); }
@@ -2486,6 +2523,8 @@ function updateCamera(dt) {
   camPos.x = lerp(camPos.x, tx, k); camPos.z = lerp(camPos.z, tz, k); camPos.y = lerp(camPos.y, ty, clamp(dt * 3, 0, 1));
   camLook.lerp(tmpV.set(P.x + Math.sin(P.yaw) * 7, P.y + (P.flying ? 2.3 : 3.5), P.z + Math.cos(P.yaw) * 7), clamp(dt * 6, 0, 1));
   camera.position.copy(camPos); camera.lookAt(camLook);
+  { const base = window.innerHeight > window.innerWidth ? 74 : 58, f = base + clamp(Math.abs(P.speed) / 24, 0, 1) * (P.flying ? 6 : 4); if (Math.abs(camera.fov - f) > .05) { camera.fov = lerp(camera.fov, f, clamp(dt * 2.2, 0, 1)); camera.updateProjectionMatrix(); }
+    camera.rotateZ(-P.roll * .09); }
   if (W) { W.sky.position.x = P.x; W.sky.position.z = P.z; }
 }
 

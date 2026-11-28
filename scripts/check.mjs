@@ -209,6 +209,14 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (/wood: [^,]*\? \[\] : null/.test(g)) report(`${gameFile} 有部件清单会因贴图缺失变成 null，请始终用空数组并给材质备用贴图。`);
 }
 
+// 外部店铺不能拿到游戏同源权限：沙箱里的 allow-same-origin 只允许给内置的 2D 版。
+{
+  const g = read(gameFile) ?? '';
+  const sb = [...g.matchAll(/setAttribute\('sandbox', ([^)]*)\)/g)].map((m) => m[1]);
+  if (!sb.length) report(`${gameFile} 的店铺 iframe 没有设置 sandbox，请加上并且不要给外部页面 allow-same-origin。`);
+  for (const v of sb) if (/allow-same-origin/.test(v) && !/builtin === 'classic'/.test(v)) report(`${gameFile} 店铺 iframe 对所有页面都开了 allow-same-origin，请只给 builtin: 'classic' 开。`);
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

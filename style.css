@@ -363,3 +363,13 @@ html:lang(en) .npc-bubble { font-family: var(--display); font-style: italic; fon
 .chal { font-family: var(--serif); border: 1px solid var(--hair); background: rgba(233,205,140,.1); }
 html:lang(en) .chal { font-family: var(--display); font-size: 17px; }
 @media (prefers-reduced-motion: reduce) { .shop-prompt { animation: none; } .banner, .toast { transition: opacity .2s; } }
+
+/* motion: panels arrive quickly and settle; nothing bounces */
+@keyframes cardIn { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal:not(.hidden) { animation: fadeIn .22s ease-out; }
+.modal:not(.hidden) .card { animation: cardIn .28s cubic-bezier(.2, .8, .2, 1); }
+#menu:not(.hidden) .menu-body > * { animation: cardIn .6s cubic-bezier(.2, .8, .2, 1) both; }
+#menu:not(.hidden) .menu-body > *:nth-child(2) { animation-delay: .08s; } #menu:not(.hidden) .menu-body > *:nth-child(3) { animation-delay: .16s; } #menu:not(.hidden) .menu-body > *:nth-child(4) { animation-delay: .24s; } #menu:not(.hidden) .menu-body > *:nth-child(5) { animation-delay: .3s; } #menu:not(.hidden) .menu-body > *:nth-child(n+6) { animation-delay: .36s; }
+.btn, .chip, .icon-btn { transition: transform .1s ease, background .2s ease, border-color .2s ease, filter .2s ease; }
+@media (prefers-reduced-motion: reduce) { .modal:not(.hidden), .modal:not(.hidden) .card, #menu:not(.hidden) .menu-body > * { animation: none; } }

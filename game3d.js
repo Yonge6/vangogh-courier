@@ -770,6 +770,7 @@ const AU = {
   },
   tick(p, playing) {
     if (!this.ac || !this.on) return; const ac = this.ac, spb = 60 / 88 / 2;
+    if (this.next < ac.currentTime - .3) this.next = ac.currentTime + .05; // after a pause or mute, don't replay missed notes
     while (this.next < ac.currentTime + .25) {
       const roots = p.music, bar = Math.floor(this.step / 8) % roots.length, root = roots[bar], pos = this.step % 8, when = this.next;
       const minor = root === 57 || root === 59, ch = minor ? [0, 3, 7, 12, 15] : [0, 4, 7, 12, 16];
@@ -801,6 +802,7 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => { input.keys[e.code] = false; if (e.code === 'Space') actUp(); });
 document.addEventListener('gesturestart', (e) => e.preventDefault());
+window.addEventListener('blur', () => { input.keys = {}; input.steer = 0; input.throttle = 0; input.act = false; joyId = null; joyRest(); btnAct.classList.remove('on'); });
 renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
 
 function actDown() { if (state !== 'play') return; input.act = true; input.actT = 0; if (P.onGround) { P.vy = 12; P.onGround = false; AU.play('jump'); } }
@@ -884,7 +886,7 @@ function buildGallery() {
   });
 }
 function openDetail(i) { const p = PAINTINGS[i]; $('#detailImg').src = paintSrc(i); $('#detailTitle').textContent = p.title[lang]; $('#detailMeta').textContent = `Vincent van Gogh · ${p.year} · ${p.place[lang]} · ${p.museum[lang]}`; $('#detailFact').textContent = p.fact[lang]; show(el.detail); }
-document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', (e) => hide(e.target.closest('.screen'))));
+document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', (e) => { const sc = e.target.closest('.screen'); hide(sc); if (sc === el.how && state === 'paused') show(el.pause); }));
 
 function playIntro(i) {
   const p = PAINTINGS[i], rec = paintImgs[i];
@@ -933,14 +935,14 @@ $('#btnStart').addEventListener('click', startGame);
 $('#btnAgain').addEventListener('click', startGame);
 $('#btnGallery').addEventListener('click', () => { buildGallery(); show(el.gallery); });
 $('#btnHow').addEventListener('click', () => show(el.how));
-$('#btnPauseHow').addEventListener('click', () => show(el.how));
+$('#btnPauseHow').addEventListener('click', () => { hide(el.pause); show(el.how); });
 $('#btnLang').addEventListener('click', toggleLang); $('#btnPauseLang').addEventListener('click', toggleLang);
 $('#btnSound').addEventListener('click', toggleSound); $('#btnPauseSound').addEventListener('click', toggleSound);
 $('#btnPause').addEventListener('click', pauseGame);
 $('#btnResume').addEventListener('click', resumeGame);
 $('#btnFinish').addEventListener('click', finishRide);
 $('#btnOverMenu').addEventListener('click', toMenu);
-$('#btnShare').addEventListener('click', async () => { const text = T[lang].shareText(Math.floor(score), worldsCrossed + 1), url = location.href.split('#')[0]; try { if (navigator.share) { await navigator.share({ title: '星涡信使 Swirlstar Courier', text, url }); return; } } catch (e) { return; } try { await navigator.clipboard.writeText(text + ' ' + url); toast(t('copied')); } catch (e) {} });
+$('#btnShare').addEventListener('click', async () => { const text = T[lang].shareText(Math.floor(score), worldsCrossed + 1), url = location.origin + location.pathname; try { if (navigator.share) { await navigator.share({ title: '星涡信使 Swirlstar Courier', text, url }); return; } } catch (e) { return; } try { await navigator.clipboard.writeText(text + ' ' + url); toast(t('copied')); } catch (e) {} });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); if (AU.ac) AU.ac.suspend(); } else if (AU.ac && AU.on) AU.ac.resume(); });
 
 function setHouseLit(h, lit) {
@@ -953,8 +955,9 @@ function enterPortal() {
   AU.play('portal'); toast(t('portalIn'), 1200);
   el.flash.classList.add('on');
   const rid = rideId;
-  setTimeout(() => {
+  const go = () => {
     if (rid !== rideId || state === 'over' || state === 'menu') { el.flash.classList.remove('on'); transitioning = false; return; }
+    if (state === 'paused') { setTimeout(go, 200); return; } // the switch waits for the ride to resume
     score += 200 + Math.max(0, 240 - worldT) * 2;
     worldIdx++; worldsCrossed++;
     if (worldIdx % NZ === 0) night++;
@@ -963,7 +966,8 @@ function enterPortal() {
     playIntro(W.i);
     el.flash.classList.remove('on');
     transitioning = false;
-  }, 450);
+  };
+  setTimeout(go, 450);
 }
 
 // ------------------------------------------------------------------ update
@@ -1049,6 +1053,14 @@ function gameplay(dt) {
       else { score += 2; if (!hc.fullT || time - hc.fullT > 6) { hc.fullT = time; toast(t('full'), 1500); } }
       AU.play('orb', P.carry); burst(s.x, y, s.z, '#ffe27a');
     } else pa.setY(k, y);
+  }
+  // never strand the player: if cottages still need light but no starlight is left on the ground, it grows back
+  if (P.carry === 0 && time - (W.reseedT || 0) > 2) {
+    W.reseedT = time;
+    const ground = (s) => s.by - height(s.x, s.z) < 5;
+    if (W.houses.some((h) => !h.lit) && !W.starData.some((s) => s.alive && ground(s))) {
+      W.starData.forEach((s, k) => { if (!s.alive && ground(s)) { s.alive = true; pa.setXYZ(k, s.x, s.by, s.z); burst(s.x, s.by, s.z, '#ffe27a', 3); } });
+    }
   }
   pa.needsUpdate = true;
   // rings

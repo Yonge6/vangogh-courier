@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Build site to gh-pages
 
 on:
   push:
@@ -6,9 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
@@ -27,20 +25,14 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p _site
-          cp index.html style.css game.js paintings.js _site/
+          cp index.html style.css game.js paintings.js README.md _site/
           cp -r assets _site/ 2>/dev/null || true
           touch _site/.nojekyll
           ls -la _site _site/assets/paintings || true
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: Publish to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: _site
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./_site
+          publish_branch: gh-pages
+          force_orphan: true

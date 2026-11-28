@@ -411,7 +411,7 @@ function buildSharedTextures() {
 // ------------------------------------------------------------------ painting images
 const paintImgs = PAINTINGS.map((p) => {
   const rec = { img: new Image(), ok: false, p: null };
-  rec.p = new Promise((res) => { rec.img.onload = () => { rec.ok = rec.done = true; res(true); }; rec.img.onerror = () => { rec.done = true; res(false); }; });
+  rec.p = new Promise((res) => { rec.img.onload = () => { rec.ok = rec.done = true; res(true); }; rec.img.onerror = () => { rec.done = true; res(false); try { if (state === 'menu') buildLevels(); } catch (e) {} }; });
   rec.img.src = `assets/paintings/${p.id}.jpg`;
   return rec;
 });
@@ -1998,8 +1998,9 @@ const coach = {
     if (shopNear) this.seen.add('shop'); else if (this.t > 20) for (const sh of W.shops) if ((sh.stand.x - P.x) ** 2 + (sh.stand.z - P.z) ** 2 < 24 * 24) { this.say('shop', t('coachShop'), 3600); break; }
   }
 };
+let rideFrom = 0; // the painting this ride started from, so 再骑一次 starts there again
 async function startGame(from = 0) {
-  from = PAINTINGS[from] && (from === 0 || store.get('unlocked', []).includes(PAINTINGS[from].id)) ? from : 0;
+  from = Number.isInteger(from) && PAINTINGS[from] && (from === 0 || store.get('unlocked', []).includes(PAINTINGS[from].id)) ? from : 0; rideFrom = from;
   AU.init();
   hide(el.menu); hide(el.over); hide(el.pause);
   if (W && W.won) W.won.ride = null;
@@ -2034,7 +2035,7 @@ function finishRide() {
 }
 function toMenu() { state = 'menu'; resetPaint(true); hide(el.over); hide(el.pause); playUI.forEach(hide); refreshMenu(); show(el.menu); }
 $('#btnStart').addEventListener('click', () => startGame(0));
-$('#btnAgain').addEventListener('click', startGame);
+$('#btnAgain').addEventListener('click', () => startGame(rideFrom));
 $('#btnGallery').addEventListener('click', () => { buildGallery(); show(el.gallery); });
 $('#btnHow').addEventListener('click', () => show(el.how));
 $('#btnPauseHow').addEventListener('click', () => { hide(el.pause); show(el.how); });

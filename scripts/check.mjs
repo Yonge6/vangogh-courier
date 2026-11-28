@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { runInNewContext } from 'node:vm';
 
@@ -202,25 +202,43 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (/shareText\(/.test(g)) report(`${gameFile} 还在调用旧的 shareText，请改用 chalShare。`);
 }
 
-// 启动失败必须落到「打不开 3D」的提示和 2D 入口，不能停在加载页；部件清单不能因为贴图缺失变成 null。
+// 启动失败必须落到「打不开 3D」的提示，不能停在加载页；部件清单不能因为贴图缺失变成 null。
 {
   const g = read(gameFile) ?? '';
   if (!/\nboot\(\)\.catch\(/.test(g)) report(`${gameFile} 的 boot() 没有 .catch，启动出错会卡在加载页，请写成 boot().catch(... fatal(err) ...)。`);
   if (/wood: [^,]*\? \[\] : null/.test(g)) report(`${gameFile} 有部件清单会因贴图缺失变成 null，请始终用空数组并给材质备用贴图。`);
 }
 
-// 外部店铺不能拿到游戏同源权限：沙箱里的 allow-same-origin 只允许给内置的 2D 版。
+// 店铺页面不能拿到游戏同源权限：allow-same-origin 只能在「网址不是本站」时加上。
 {
   const g = read(gameFile) ?? '';
   const sb = [...g.matchAll(/setAttribute\('sandbox', ([^)]*)\)/g)].map((m) => m[1]);
   if (!sb.length) report(`${gameFile} 的店铺 iframe 没有设置 sandbox，请加上并且不要给外部页面 allow-same-origin。`);
-  for (const v of sb) if (/allow-same-origin/.test(v) && !/builtin === 'classic'/.test(v)) report(`${gameFile} 店铺 iframe 对所有页面都开了 allow-same-origin，请只给 builtin: 'classic' 开。`);
+  for (const v of sb) if (/allow-same-origin/.test(v) && !/u\.origin !== location\.origin \? ' allow-same-origin'/.test(v)) report(`${gameFile} 店铺 iframe 对本站页面也开了 allow-same-origin，请只在 u.origin !== location.origin 时加。`);
 }
 
 // 存档必须跨标签页合并：最高分取大、收藏取并集，不能用本页缓存直接覆盖。
 {
   const g = read(gameFile) ?? '';
   if (!/const MERGED = new Set\(\[[^\]]*'best'[^\]]*'unlocked'[^\]]*'secrets'[^\]]*'lore'/.test(g) || !/mergeSaved\(JSON\.parse\(cur\), v\)/.test(g)) report(`${gameFile} 的 store.set 没有和已保存的进度合并（best / unlocked / secrets / lore），多个标签页会互相覆盖，请保留 mergeSaved。`);
+}
+
+
+// 不再有 2D 版入口；街上每间店都要有内容：网页、内置画室，或者招租卡。
+{
+  for (const f of ['index.html', gameFile]) if (/classic\//.test(read(f) ?? '')) report(`${f} 里还有指向 classic/ 的 2D 版入口，请删掉。`);
+  const src = read('shops.js') ?? '';
+  const shops = [...src.matchAll(/\{ id: '([^']+)'([^\n]*)/g)];
+  if (!shops.length) report('shops.js 里没有店铺。');
+  for (const [, id, rest] of shops) if (!/url: 'https:\/\/[^']+'|builtin: 'gallery'|rent: true/.test(rest)) report(`shops.js 的店铺 ${id} 是空的：请填 https 网址，或标成 rent: true 显示招租卡。`);
+  for (const [, , rest] of shops) { const m = rest.match(/img: '([^']+)'/); if (m && !existsSync(m[1])) report(`shops.js 的店招图标 ${m[1]} 不存在。`); }
+}
+
+// 界面只用一套字体：Noto Sans SC / Noto Serif SC / Playfair Display / Manrope（星夜电影方向），旧字体不许回来。
+{
+  for (const f of ['index.html', 'style.css']) { const src = read(f) ?? ''; for (const old of ['Cormorant', 'family=Inter', '"Inter"']) if (src.includes(old)) report(`${f} 里还在用旧字体 ${old}，请换成 style.css 顶部定义的 --sans / --serif / --display / --label。`); }
+  const html = read('index.html') ?? '';
+  for (const fam of ['Noto+Sans+SC', 'Noto+Serif+SC', 'Playfair+Display', 'Manrope']) if (!html.includes(fam)) report(`index.html 没有加载字体 ${fam}，界面会退回系统字体。`);
 }
 
 for (const problem of problems) console.error(problem);

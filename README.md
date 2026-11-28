@@ -6,7 +6,7 @@
 
 Cycle into the paintings of Van Gogh. Ride as Vincent, easel on his back, through a living Starry Night village: gather starlight, light the dark cottages, then ride through a golden frame into the next painting. Ride the star vortices, wish on shooting stars, find the stories hidden in each painting and the secret places only explorers reach.
 
-**Play:** https://yonge6.github.io/vangogh-courier/ （旧版 2D 在 `/classic/`）
+**Play:** https://yonge6.github.io/vangogh-courier/
 
 ## 玩法 How to play
 - 左手拖动摇杆骑行：上推加速，下拉刹车、倒车；电脑用 WASD 或方向键。

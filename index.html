@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0b1838">
+<meta name="theme-color" content="#050816">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>星涡信使 · 骑进梵高的画</title>
@@ -11,8 +11,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23142a63'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23ffd84a'/%3E%3Cpath d='M32 10a22 22 0 1 1-22 22' stroke='%23f6e7a6' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&family=Noto+Serif+SC:wght@500;700;900&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css?v=12">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
@@ -23,19 +23,20 @@
 <!-- HUD -->
 <div id="hud" class="hidden">
   <div class="hud-left">
-    <div class="pill score"><span id="hScore">0</span></div>
-    <div class="pill small" id="hWorld"></div>
+    <div class="stat score"><small data-i="hudScore">得分</small><b id="hScore">0</b></div>
+    <div class="hud-world" id="hWorld"></div>
     <div class="easel"><canvas id="miniMap" width="128" height="128"></canvas><div class="pct" hidden><b id="hPct">0</b>%</div></div>
   </div>
   <div class="hud-mid">
-    <div class="compass" id="compass"><div class="arrow" id="cArrow">➤</div><div class="cdist" id="cDist"></div></div>
+    <div class="compass" id="compass"><div class="arrow" id="cArrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17"/><path d="M14 6l6 6-6 6"/></svg></div><div class="cdist" id="cDist"></div></div>
+    <div class="goal-line" id="goalLine"></div>
   </div>
   <div class="hud-right">
-    <div class="pill basket" id="hBasket"><i class="orb-ico"></i><span id="hCarry">0</span>/<span id="hCap">12</span></div>
-    <div class="pill small hidden" id="hSecBox"><span>✨</span> <span id="hSec">0/4</span></div>
-    <div class="pill small hidden" id="hLoreBox"><span>📖</span> <span id="hLore">0/0</span></div>
-    <div class="pill small"><span>🏠</span> <span id="hLit">0</span>/<span id="hHouses">5</span></div>
-    <button class="icon-btn" id="btnPause" aria-label="pause">❚❚</button>
+    <div class="stat basket" id="hBasket"><small data-i="hudStar">星光</small><b><span id="hCarry">0</span><i>/</i><span id="hCap">12</span></b></div>
+    <div class="stat"><small data-i="hudHouse">小屋</small><b><span id="hLit">0</span><i>/</i><span id="hHouses">5</span></b></div>
+    <div class="stat hidden" id="hLoreBox"><small data-i="hudLore">知识卡</small><b id="hLore">0/0</b></div>
+    <div class="stat hidden" id="hSecBox"><small data-i="hudSec">秘密</small><b id="hSec">0/4</b></div>
+    <button class="icon-btn" id="btnPause" aria-label="pause"><span></span><span></span></button>
   </div>
 </div>
 <div id="energy" class="hidden"><div class="bar"><div class="fill" id="eFill"></div></div><span data-i="energy">飞行能量</span></div>
@@ -50,6 +51,7 @@
 <div id="banner" class="banner"><div class="banner-k" id="bannerK"></div><div class="banner-t" id="bannerT"></div></div>
 <button id="shopPrompt" class="shop-prompt hidden"></button>
 <div id="toast" class="toast"></div>
+<div id="coach" class="coach" role="status" aria-live="polite"><span class="coach-dot"></span><span id="coachT"></span></div>
 
 <!-- Painting intro -->
 <div id="intro" class="intro">
@@ -58,28 +60,30 @@
 </div>
 
 <!-- Loading -->
-<div id="loading" class="screen"><div class="loader"><div class="spin"></div><div data-i="loading">正在调色…</div><p class="fatal hidden" id="fatal">这台设备的浏览器打不开 3D 画面。<br>This browser cannot show the 3D version.</p><a class="classic-link late" href="classic/">经典 2D 版 / Classic 2D version →</a></div></div>
+<div id="loading" class="screen"><div class="loader"><div class="spin"></div><div data-i="loading">正在调色…</div><p class="fatal hidden" id="fatal">这台设备的浏览器打不开 3D 画面，换个浏览器试试。<br>This browser cannot show the 3D scene. Please try another browser.</p></div></div>
 
 <!-- Menu -->
 <div id="menu" class="screen hidden">
-  <div class="topbar">
-    <button class="chip" id="btnLang">中 / EN</button>
-    <button class="chip" id="btnSound">♪</button>
-  </div>
+  <nav class="topbar">
+    <button class="nav" id="btnGallery" data-i="gallery">画册</button>
+    <button class="nav" id="btnHow" data-i="how">玩法</button>
+    <button class="nav" id="btnSound">♪</button>
+    <button class="nav" id="btnLang">中 / EN</button>
+  </nav>
   <div class="menu-body">
+    <div class="menu-k">VINCENT VAN GOGH · 1888—1890</div>
     <div class="logo">
       <div class="logo-zh">星涡信使</div>
       <div class="logo-en">Swirlstar Courier</div>
     </div>
     <p class="tagline" data-i="tagline">骑着自行车，走进梵高的画</p>
-    <div class="chal hidden" id="chal"><span class="chal-ic">🚲</span><span id="chalText"></span></div>
-    <button class="btn primary" id="btnStart" data-i="start">进入画中</button>
-    <div class="row">
-      <button class="btn" id="btnGallery" data-i="gallery">画册</button>
-      <button class="btn" id="btnHow" data-i="how">玩法</button>
-    </div>
+    <div class="chal hidden" id="chal"><span class="chal-ic"></span><span id="chalText"></span></div>
+    <button class="btn primary cta" id="btnStart" data-i="start">进入画中</button>
     <div class="best"><span data-i="best">最高分</span> <b id="mBest">0</b> · <span data-i="galleryCount">已入画</span> <b id="mUnlocked">0</b>/6</div>
-    <a class="classic-link" href="classic/" data-i="classic">经典 2D 版 →</a>
+  </div>
+  <div class="menu-levels">
+    <div class="levels-k" data-i="lvK">六幅画 · 选择从哪一幅出发</div>
+    <div class="levels" id="levels"></div>
   </div>
 </div>
 
@@ -120,22 +124,18 @@
     <div class="shop-head"><span class="shop-icon" id="shopIcon"></span><div><h2 id="shopName"></h2><div class="muted" id="shopTag"></div></div></div>
     <div class="shop-body" id="shopBody"></div>
     <div class="row">
+      <a class="btn hidden" id="shopGet" target="_blank" rel="noopener" data-i="shopGet">App Store 下载</a>
       <a class="btn hidden" id="shopOpen" target="_blank" rel="noopener" data-i="shopOpen">在新窗口打开</a>
       <button class="btn primary" id="shopLeave" data-i="shopBack">回到街上</button>
     </div>
   </div>
 </div>
 
-<!-- Lore -->
-<div id="lore" class="screen modal hidden">
-  <div class="card lore-card">
-    <div class="lore-kicker" id="loreKicker"></div>
-    <div class="lore-art"><img id="loreImg" alt=""></div>
-    <h2 id="loreTitle"></h2>
-    <p class="lore-text" id="loreText"></p>
-    <div class="lore-count" id="loreCount"></div>
-    <button class="btn primary" id="loreClose" data-i="loreGo">继续骑行</button>
-  </div>
+<!-- Lore: a card beside the road, the ride goes on -->
+<div id="loreToast" class="lore-toast" role="status" aria-live="polite">
+  <div class="lt-art"><img id="ltImg" alt=""></div>
+  <div class="lt-body"><div class="lt-k" id="ltKicker"></div><div class="lt-t" id="ltTitle"></div><p class="lt-x" id="ltText"></p></div>
+  <div class="lt-bar"></div>
 </div>
 
 <!-- Pause -->
@@ -181,8 +181,8 @@
   </div>
 </div>
 
-<script src="paintings.js?v=9"></script>
-<script src="shops.js?v=9"></script>
-<script type="module" src="game3d.js?v=9"></script>
+<script src="paintings.js?v=12"></script>
+<script src="shops.js?v=12"></script>
+<script type="module" src="game3d.js?v=12"></script>
 </body>
 </html>

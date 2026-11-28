@@ -38,7 +38,7 @@ const store = {
 const T = {
   zh: {
     tagline: '骑着自行车，走进梵高的画', start: '进入画中', gallery: '画册', how: '玩法', best: '最高分', galleryCount: '已入画',
-    ok: '明白了', back: '返回', paused: '暂停', resume: '继续', menu: '主菜单', finish: '结束骑行', classic: '经典 2D 版 →',
+    ok: '明白了', back: '返回', paused: '暂停', resume: '继续', menu: '主菜单', finish: '结束骑行',
     overTitle: '今夜的骑行结束了', newBest: '新纪录！', worlds: '穿过的画', painted: '点亮进度', houses: '点亮小屋',
     again: '再骑一次', share: '分享', save: '保存这张画', entering: '— 进入画作 —', loading: '正在调色…', energy: '飞行能量',
     joyHint: '左手拖摇杆：转向 / 加减速', act1: '跳', act2: '按住飞',
@@ -62,12 +62,15 @@ const T = {
     secretFound: '发现秘密', secret_nest: '大柏树梢上，藏着一窝金蛋', secret_spire: '爬上教堂尖塔，整座小镇都在脚下发光', secret_roofcat: '屋顶的黑猫，正陪你一起看星星呢', secret_easel: '田野画架上，梵高悄悄画下了《向日葵》',
     vortexRide: '坐上星涡起飞！', vortexOut: '飞出星涡', meteorSeen: '快抬头，流星划过啦！飞进星尾许个愿', wishK: '流星许愿', wishes: () => ['愿今晚的每扇窗都亮着', '愿画里的人都做个好梦', '愿星星永远这么近', '愿向日葵明天开得更大', '愿提奥收到我的信'], constK: '星座连成了', constT: '天上出现了一朵用星星画的向日葵 +120',
     loreKicker: '画里的知识', loreCount: (n, t2) => `已收集 ${n} / ${t2}`, loreGoal: (n) => `找到画里的 ${n} 个小画框`, loreLocked: '还没找到，去画里找找看', loreGo: '继续骑行',
-    shopEnter: '下车逛逛', shopBack: '回到街上', shopOpen: '在新窗口打开', shopEmpty: '这间店铺还空着，等一个好品牌入驻。', shopGallery: '墙上挂满了他的画。',
+    shopEnter: '下车逛逛', shopBack: '回到街上', shopOpen: '在新窗口打开', shopEmpty: '这间店铺还空着，等一个好品牌入驻。', shopGallery: '墙上挂满了他的画。', shopLoading: '正在开门…', shopGet: 'App Store 下载', rentK: '招租中', rentT: '这间店铺虚位以待', rentText: '长街上的好位置，每位骑过的玩家都会经过门口。', rentList: () => ['店招、橱窗和店内页面都能换成你的品牌', '店里可以直接打开你的网页或小程序', '适合新品发布、联名活动和 App 推广'],
+    lvK: '六幅画 · 选择从哪一幅出发', hudScore: '得分', hudStar: '星光', hudHouse: '小屋', hudLore: '知识卡', hudSec: '秘密', soundOn: '声音 开', soundOff: '声音 关', lvLore: '知识', lvLocked: '骑到这里解锁', lvHow: '点亮前一幅画的小屋，穿过金色画框就能来到这里',
+    goalStar: '跟着箭头，收集金色星光', goalHouse: (n) => `把星光送到黑窗小屋 · 还剩 ${n} 间`, goalPortal: '穿过金色画框，去下一幅画', goalFull: '篮子满了，去点亮小屋',
+    coachMove: '推左边的摇杆，往前骑', coachMoveKey: '按 W 或 ↑ 往前骑，A D 转弯', coachStar: '篮子里有星光了：骑到黑窗小屋旁，它就会亮起来', coachFly: '星光也是飞行能量：按住右下按钮飞起来', coachFlyKey: '星光也是飞行能量：按住空格飞起来', coachLore: '附近藏着一幅小画框，骑过去读读它的故事', coachShop: '路边的店铺可以停车进去逛逛', coachStuck: '卡住了？往后拉摇杆倒车，再转个弯', coachStuckKey: '卡住了？按 S 或 ↓ 倒车，再转个弯',
     streak: '连送', night: (n) => `第 ${n} 夜`, needStar: '先收星光，再骑到黑窗小屋旁', firstTip: '顺着箭头收星光，再去点亮小屋'
   },
   en: {
     tagline: 'Cycle into the paintings of Van Gogh', start: 'Step into the painting', gallery: 'Gallery', how: 'How to play', best: 'Best', galleryCount: 'Paintings',
-    ok: 'Got it', back: 'Back', paused: 'Paused', resume: 'Resume', menu: 'Menu', finish: 'End ride', classic: 'Classic 2D version →',
+    ok: 'Got it', back: 'Back', paused: 'Paused', resume: 'Resume', menu: 'Menu', finish: 'End ride',
     overTitle: "Tonight's ride is over", newBest: 'New best!', worlds: 'Paintings crossed', painted: 'Lit so far', houses: 'Windows lit',
     again: 'Ride again', share: 'Share', save: 'Save this picture', entering: '— entering the painting —', loading: 'Mixing colours…', energy: 'Flight energy',
     joyHint: 'Left stick: steer / speed', act1: 'JUMP', act2: 'hold to fly',
@@ -91,7 +94,10 @@ const T = {
     secretFound: 'Secret found', secret_nest: 'Golden eggs in a nest atop the great cypress', secret_spire: 'On top of the steeple, the whole town below you', secret_roofcat: 'A black cat on the roof, watching the stars with you', secret_easel: 'An easel in the fields: Vincent has been painting sunflowers',
     vortexRide: 'Riding the star vortex!', vortexOut: 'Out of the vortex', meteorSeen: 'Look up: a shooting star! Fly through its tail to make a wish', wishK: 'A wish on a falling star', wishes: () => ['May every window glow tonight', 'May everyone in the painting sleep well', 'May the stars stay this close', 'May the sunflowers bloom bigger tomorrow', 'May Theo get my letter'], constK: 'Constellation complete', constT: 'A sunflower drawn in stars appears in the sky +120',
     loreKicker: 'Inside the painting', loreCount: (n, t2) => `Collected ${n} / ${t2}`, loreGoal: (n) => `find the ${n} little frames`, loreLocked: 'Not found yet: look inside the painting', loreGo: 'Ride on',
-    shopEnter: 'Step inside', shopBack: 'Back to the street', shopOpen: 'Open in a new tab', shopEmpty: 'This shop is still empty, waiting for a good brand to move in.', shopGallery: 'His paintings cover the walls.',
+    shopEnter: 'Step inside', shopBack: 'Back to the street', shopOpen: 'Open in a new tab', shopEmpty: 'This shop is still empty, waiting for a good brand to move in.', shopGallery: 'His paintings cover the walls.', shopLoading: 'Opening the door…', shopGet: 'Get on the App Store', rentK: 'To let', rentT: 'This shop is waiting for you', rentText: 'A prime spot on the long street: every rider passes the door.', rentList: () => ['Your brand on the sign, the window and inside', 'Open your own web page right in the shop', 'Made for launches, collaborations and app promotion'],
+    lvK: 'Six paintings · choose where to start', hudScore: 'Score', hudStar: 'Starlight', hudHouse: 'Cottages', hudLore: 'Stories', hudSec: 'Secrets', soundOn: 'Sound on', soundOff: 'Sound off', lvLore: 'Stories', lvLocked: 'Ride here to unlock', lvHow: 'Light the cottages of the painting before it and ride through its golden frame',
+    goalStar: 'Follow the arrow to gather starlight', goalHouse: (n) => `Take starlight to the dark cottages · ${n} to go`, goalPortal: 'Ride through the golden frame', goalFull: 'Basket full: go light a cottage',
+    coachMove: 'Push the left stick to ride', coachMoveKey: 'Press W or ↑ to ride, A and D to turn', coachStar: 'Starlight in your basket: ride up to a dark cottage to light it', coachFly: 'Starlight is also flight energy: hold the bottom-right button to fly', coachFlyKey: 'Starlight is also flight energy: hold Space to fly', coachLore: 'A little frame is hidden nearby: ride over to read its story', coachShop: 'Shops along the street: stop at a door to step inside', coachStuck: 'Stuck? Pull the stick back to reverse, then turn', coachStuckKey: 'Stuck? Press S or ↓ to reverse, then turn',
     streak: 'Streak', night: (n) => `Night ${n}`, needStar: 'Gather starlight first, then ride to a dark cottage', firstTip: 'Follow the arrow for starlight, then light cottages'
   }
 };
@@ -103,7 +109,7 @@ const stage = $('#stage');
 const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && window.innerWidth < 1100);
 function fatal(err) {
   $('#fatal').classList.remove('hidden'); document.querySelector('#loading .spin').style.display = 'none';
-  document.querySelector('#loading [data-i="loading"]').style.display = 'none'; document.querySelector('#loading .classic-link').classList.add('now');
+  document.querySelector('#loading [data-i="loading"]').style.display = 'none';
   throw err;
 }
 let renderer;
@@ -652,9 +658,12 @@ function shopSign(def) { // painted name-board and a round hanging sign with the
   const col = def.color || '#2f6fd0', band = mkCanvas(640, 128), c = band.getContext('2d');
   c.fillStyle = col; c.fillRect(0, 0, 640, 128); c.strokeStyle = '#f6dc8a'; c.lineWidth = 8; c.strokeRect(8, 8, 624, 112);
   rs = 91; c.lineCap = 'round'; for (let k = 0; k < 90; k++) brush(c, rr(12, 628), rr(12, 116), rr(-.3, .3), rr(20, 50), rr(4, 8), 'rgba(255,255,255,.07)');
-  c.fillStyle = '#fff6da'; c.textAlign = 'center'; c.textBaseline = 'middle'; const nm = def.name[lang] || def.name.zh; let fs = 70; c.font = `700 ${fs}px "Songti SC", "Noto Serif SC", Georgia, serif`; while (c.measureText(nm).width > 560 && fs > 30) { fs -= 4; c.font = `700 ${fs}px "Songti SC", "Noto Serif SC", Georgia, serif`; } c.fillText(nm, 320, 68);
+  c.fillStyle = '#fff6da'; c.textAlign = 'center'; c.textBaseline = 'middle'; const nm = def.name[lang] || def.name.zh; let fs = 70; c.font = `700 ${fs}px "Songti SC", "Noto Serif SC", Georgia, serif`; while (c.measureText(nm).width > (def.rent ? 470 : 560) && fs > 30) { fs -= 4; c.font = `700 ${fs}px "Songti SC", "Noto Serif SC", Georgia, serif`; } c.fillText(nm, def.rent ? 290 : 320, 68);
+  if (def.rent) { c.save(); c.translate(578, 64); c.fillStyle = '#b8302a'; c.beginPath(); c.arc(0, 0, 46, 0, TAU); c.fill(); c.strokeStyle = '#f6dc8a'; c.lineWidth = 4; c.stroke(); c.rotate(-.18); c.fillStyle = '#fff6da'; c.font = `700 ${lang === 'zh' ? 30 : 22}px "Songti SC", "Noto Serif SC", Georgia, serif`; c.fillText(lang === 'zh' ? '招租' : 'TO LET', 0, 2); c.restore(); }
   const ic = mkCanvas(128, 128), d = ic.getContext('2d'); d.fillStyle = '#fff6da'; d.fillRect(0, 0, 128, 128); d.strokeStyle = col; d.lineWidth = 10; d.strokeRect(5, 5, 118, 118); d.font = '76px serif'; d.textAlign = 'center'; d.textBaseline = 'middle'; d.fillText(def.icon || '★', 64, 70);
-  return { band: texFrom(band), icon: texFrom(ic) };
+  const out = { band: texFrom(band), icon: texFrom(ic) };
+  if (def.img) { const im = new Image(); im.onload = () => { d.fillStyle = '#fff6da'; d.fillRect(0, 0, 128, 128); d.save(); d.beginPath(); d.roundRect(14, 14, 100, 100, 22); d.clip(); d.drawImage(im, 14, 14, 100, 100); d.restore(); d.strokeStyle = col; d.lineWidth = 10; d.strokeRect(5, 5, 118, 118); out.icon.needsUpdate = true; }; im.src = def.img; }
+  return out;
 }
 function planVillage() {
   const lanes = [], mk = (n, f) => { const a = []; for (let k = 0; k <= n; k++) a.push(f(k / n)); return a; };
@@ -1786,7 +1795,6 @@ btnAct.addEventListener('pointerup', actEnd); btnAct.addEventListener('pointerca
 window.addEventListener('keydown', (e) => {
   if (e.repeat) return; input.keys[e.code] = true;
   if (e.code === 'Space') { const tag = document.activeElement?.tagName; if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT') return; e.preventDefault(); if (state === 'menu') startGame(); else actDown(); }
-  if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') && state === 'lore') { e.preventDefault(); closeLore(); return; }
   if ((e.code === 'KeyE' || e.code === 'Enter') && state === 'play' && shopNear) { e.preventDefault(); enterShop(); }
   if (e.code === 'Escape' || e.code === 'KeyP') { if (state === 'shop') leaveShop(); else if (state === 'play') pauseGame(); else if (state === 'paused') resumeGame(); }
 });
@@ -1800,7 +1808,7 @@ function actUp() { input.act = false; }
 
 // ------------------------------------------------------------------ game state
 let state = 'loading';
-const RIDER_SCALE = 1.2; // seated on the bicycle his head sits a little below a standing townsperson's, as it would
+const RIDER_SCALE = 1.06; // seated on the bicycle his head sits a little below a standing townsperson's, as it would
 const P = { x: 0, y: 0, z: 0, yaw: 0, speed: 0, vy: 0, onGround: true, flying: false, energy: .6, carry: 0, cap: 12, roll: 0, pitch: 0, crank: 0, wheel: 0, hitT: 0 };
 let rider = null;
 let gifts = 0;
@@ -1820,7 +1828,7 @@ function placePlayerStart() {
 
 function loadWorld(idx) {
   if (W) { scene.remove(W.group); disposeGroup(W.group); }
-  shopNear = null; hide($('#shopPrompt')); hide($('#banner'));
+  shopNear = null; hide($('#shopPrompt')); hide($('#banner')); closeLore(); coach.hide(); hc.goal = null;
   buildWorld(idx); resetPaint(state !== 'play'); if (state === 'play') paintAt(0, 0, 13);
   if (!rider) { rider = buildRider(); scene.add(rider.g); }
   setRiderCanvas(W.i);
@@ -1891,17 +1899,32 @@ const playUI = ['hud', 'energy'].map((k) => el[k]).concat([joyZone, joyBase, btn
 function applyLang() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   document.querySelectorAll('[data-i]').forEach((n) => { const v = T[lang][n.dataset.i]; if (typeof v === 'string') n.textContent = v; });
-  const icons = ['🚲', '🕊️', '✨', '📖', '🌀', '🏘️', '🏆'];
-  $('#howList').innerHTML = [1, 2, 3, 4, 5, 6, 7].map((i, k) => `<li><span class="ic">${icons[k]}</span><span>${t('how' + i)}</span></li>`).join('');
+  $('#howList').innerHTML = [1, 2, 3, 4, 5, 6, 7].map((i) => `<li><span class="ic">0${i}</span><span>${t('how' + i)}</span></li>`).join('');
   const lb = lang === 'zh' ? '中 / EN' : 'EN / 中'; $('#btnLang').textContent = lb; $('#btnPauseLang').textContent = lb;
   document.title = lang === 'zh' ? '星涡信使 · 骑进梵高的画' : 'Swirlstar Courier · Cycle into Van Gogh';
-  $('.logo-zh').textContent = lang === 'zh' ? '星涡信使' : 'Swirlstar'; $('.logo-en').textContent = lang === 'zh' ? 'Swirlstar Courier' : 'Courier';
+  $('.logo-zh').textContent = lang === 'zh' ? '星涡信使' : 'Swirlstar Courier'; $('.logo-en').textContent = lang === 'zh' ? 'Swirlstar Courier' : '星涡信使';
   refreshMenu(); buildGallery(); if (W) updateHUD(true);
 }
-function toggleLang() { lang = lang === 'zh' ? 'en' : 'zh'; store.set('lang', lang); applyLang(); }
-function refreshSound() { const s = AU.on ? '♪ ON' : '♪ OFF'; $('#btnSound').textContent = s; $('#btnPauseSound').textContent = s; }
+function toggleLang() { lang = lang === 'zh' ? 'en' : 'zh'; store.set('lang', lang); applyLang(); refreshSound(); }
+function refreshSound() { const s = t(AU.on ? 'soundOn' : 'soundOff'); $('#btnSound').textContent = s; $('#btnPauseSound').textContent = s; }
 function toggleSound() { AU.init(); AU.setOn(!AU.on); refreshSound(); }
-function refreshMenu() { $('#mBest').textContent = store.get('best', 0); $('#mUnlocked').textContent = store.get('unlocked', []).length; showChallenge(); }
+function refreshMenu() { $('#mBest').textContent = store.get('best', 0); $('#mUnlocked').textContent = store.get('unlocked', []).length; showChallenge(); buildLevels(); }
+function buildLevels() { // the six paintings as a row of framed cards: ridden ones can be started straight away
+  const box = $('#levels'); if (!box) return; box.innerHTML = ''; const un = store.get('unlocked', []);
+  PAINTINGS.forEach((p, i) => {
+    const open = i === 0 || un.includes(p.id), b = document.createElement('button'); b.className = 'lv' + (open ? '' : ' locked'); b.type = 'button';
+    const th = document.createElement('div'); th.className = 'lv-art'; const im = document.createElement('img'); im.src = paintSrc(i); im.alt = ''; im.loading = 'lazy'; th.appendChild(im); b.appendChild(th);
+    const no = document.createElement('div'); no.className = 'lv-no'; no.textContent = String(i + 1).padStart(2, '0'); b.appendChild(no);
+    const nm = document.createElement('div'); nm.className = 'lv-name'; nm.textContent = p.title[lang]; b.appendChild(nm);
+    const meta = document.createElement('div'); meta.className = 'lv-meta'; const [n, tt] = loreCount(p.id);
+    meta.textContent = open ? (tt ? `${p.year} · ${t('lvLore')} ${n}/${tt}` : p.year) : t('lvLocked'); b.appendChild(meta);
+    if (!open) { const lk = document.createElement('div'); lk.className = 'lv-lock'; lk.innerHTML = LOCK_SVG; b.appendChild(lk); }
+    b.setAttribute('aria-label', `${i + 1}. ${p.title[lang]}${open ? '' : ' · ' + t('lvLocked')}`);
+    b.addEventListener('click', () => { if (open) startGame(i); else toast(t('lvHow'), 2200); });
+    box.appendChild(b);
+  });
+}
+const LOCK_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const fallbackSrc = {};
 function paintSrc(i) { // the real painting once loaded, otherwise the game's own painterly stand-in
   if (paintImgs[i].ok || !paintImgs[i].done) return paintImgs[i].img.src;
@@ -1915,7 +1938,7 @@ function buildGallery() {
     const item = document.createElement('button'); item.className = 'g-item' + (locked ? ' locked' : '');
     const th = document.createElement('div'); th.className = 'g-thumb';
     const img = document.createElement('img'); img.src = paintSrc(i); img.alt = p.title[lang]; img.loading = 'lazy'; th.appendChild(img);
-    if (locked) { const l = document.createElement('div'); l.className = 'g-lock'; l.textContent = '🔒'; th.appendChild(l); }
+    if (locked) { const l = document.createElement('div'); l.className = 'g-lock'; l.innerHTML = LOCK_SVG; th.appendChild(l); }
     item.appendChild(th);
     const nm = document.createElement('div'); nm.className = 'g-name'; nm.textContent = locked ? t('locked') : p.title[lang]; item.appendChild(nm);
     const yr = document.createElement('div'); yr.className = 'g-year'; yr.textContent = locked ? '?' : p.year; item.appendChild(yr);
@@ -1955,13 +1978,34 @@ function showChallenge() {
   const box = $('#chal'); if (!CHAL) { hide(box); return; }
   $('#chalText').textContent = t('chalText')(CHAL.s, CHAL.se); $('#btnStart').textContent = t('chalGo'); show(box);
 }
-async function startGame() {
+// ------------------------------------------------------------------ coach: one short hint at the moment it is useful, each once a ride
+const coach = {
+  seen: new Set(), t: 0, still: 0, lastCarry: 0, flyAt: 0, el: null,
+  reset(from) { this.seen.clear(); this.t = 0; this.still = 0; this.lastCarry = 0; this.flyAt = 0; if (from > 0) this.seen.add('move'); },
+  say(id, text, ms = 4200) { if (this.seen.has(id)) return false; this.seen.add(id); const e = $('#coach'); $('#coachT').textContent = text; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(this.timer); this.timer = setTimeout(() => e.classList.remove('on'), ms); return true; },
+  hide() { clearTimeout(this.timer); $('#coach').classList.remove('on'); },
+  update(dt) {
+    if (state !== 'play' || transitioning) return;
+    this.t += dt; const key = !isMobile;
+    if (Math.abs(P.speed) > 2) { this.still = 0; if (this.seen.has('move') && !this.seen.has('moved')) { this.seen.add('moved'); this.hide(); } } else this.still += dt;
+    if (this.t > 3.2 && this.still > 2.6) this.say('move', t(key ? 'coachMoveKey' : 'coachMove'), 6000);
+    if (P.carry > this.lastCarry && this.lastCarry === 0 && W.houses.some((h) => !h.lit)) this.say('star', t('coachStar'), 5200);
+    this.lastCarry = P.carry;
+    if (P.unstick > 0) this.say('stuck', t(key ? 'coachStuckKey' : 'coachStuck'), 4200);
+    if (this.seen.has('star') && P.energy > .45 && !P.flying) { this.flyAt += dt; if (this.flyAt > 40) this.say('fly', t(key ? 'coachFlyKey' : 'coachFly'), 5200); }
+    if (P.flying) this.seen.add('fly');
+    for (const k of W.lore) if (!k.got && !k.air && k.lo.at !== 'sky' && (k.x - P.x) ** 2 + (k.z - P.z) ** 2 < 26 * 26) { this.say('lore', t('coachLore'), 4200); break; }
+    if (shopNear) this.seen.add('shop'); else if (this.t > 20) for (const sh of W.shops) if ((sh.stand.x - P.x) ** 2 + (sh.stand.z - P.z) ** 2 < 24 * 24) { this.say('shop', t('coachShop'), 3600); break; }
+  }
+};
+async function startGame(from = 0) {
+  from = PAINTINGS[from] && (from === 0 || store.get('unlocked', []).includes(PAINTINGS[from].id)) ? from : 0;
   AU.init();
   hide(el.menu); hide(el.over); hide(el.pause);
   if (W && W.won) W.won.ride = null;
-  score = 0; gifts = 0; delivered = 0; housesLit = 0; worldsCrossed = 0; newlyUnlocked = []; night = 1; worldIdx = 0; streak = 0; worldT = 0; rideId++;
+  score = 0; gifts = 0; delivered = 0; housesLit = 0; worldsCrossed = 0; newlyUnlocked = []; night = 1; worldIdx = from; streak = 0; worldT = 0; rideId++; coach.reset(from);
   P.carry = 0; P.energy = .6; P.cap = 12;
-  loadWorld(0); // a fresh world each ride: townsfolk, constellation and gifts all start over (collected cards and secrets are kept)
+  loadWorld(from); // a fresh world each ride: townsfolk, constellation and gifts all start over (collected cards and secrets are kept)
   swingT = -2.4;
   resetPaint(false); paintAt(P.x, P.z, 13);
   W.houses.forEach((h) => setHouseLit(h, false));
@@ -1969,7 +2013,6 @@ async function startGame() {
   state = 'play'; playUI.forEach(show); joyRest(); $('#joyHint').style.opacity = 1;
   playIntro(W.i); AU.play('portal');
   if (CHAL) { CHAL.beaten = false; const gk = 'gift_' + CHAL.key; if (!store.get(gk, false)) { store.set(gk, true); P.carry = 6; setTimeout(() => { if (state === 'play') banner(t('giftK'), t('giftT')); }, 5200); } }
-  setTimeout(() => { if (state === 'play') toast(t('firstTip'), 2400); }, 6800);
 }
 function resetWorldItems() {
   const pa = W.stars.geometry.attributes.position;
@@ -1984,13 +2027,13 @@ function finishRide() {
   const s = Math.floor(score), best = store.get('best', 0), nb = s > best; if (nb) store.set('best', s);
   $('#oScore').textContent = s; $('#oWorlds').textContent = worldsCrossed; $('#oDelivered').textContent = paintPct() + '%'; $('#oHouses').textContent = housesLit; $('#oBest').textContent = Math.max(s, best);
   $('#oNewBest').classList.toggle('hidden', !nb);
-  $('#oUnlocks').innerHTML = newlyUnlocked.map((n) => `<span class="u">🖼️ ${t('unlockedNew')}${n}</span>`).join('');
+  $('#oUnlocks').innerHTML = newlyUnlocked.map((n) => `<span class="u">${t('unlockedNew')}${n}</span>`).join('');
   { const r = $('#oChal'); if (CHAL) { r.textContent = s > CHAL.s ? t('chalWin')(s - CHAL.s) : s === CHAL.s ? t('chalTie') : t('chalLose')(CHAL.s - s); show(r); } else hide(r); }
   $('#btnShare').textContent = t('chalSend');
   makeCard(s); show(el.over); buildGallery();
 }
 function toMenu() { state = 'menu'; resetPaint(true); hide(el.over); hide(el.pause); playUI.forEach(hide); refreshMenu(); show(el.menu); }
-$('#btnStart').addEventListener('click', startGame);
+$('#btnStart').addEventListener('click', () => startGame(0));
 $('#btnAgain').addEventListener('click', startGame);
 $('#btnGallery').addEventListener('click', () => { buildGallery(); show(el.gallery); });
 $('#btnHow').addEventListener('click', () => show(el.how));
@@ -2020,19 +2063,21 @@ function makeCard(s) {
     camera.position.set(ux * cr, 0, uz * cr); camera.position.y = Math.max(height(camera.position.x, camera.position.z), P.y) + 34; camera.lookAt(0, 20, 0);
     renderFrame();
     const src = renderer.domElement, Wc = 900, Hc = 1120, cv = mkCanvas(Wc, Hc), c = cv.getContext('2d');
-    const bg = c.createLinearGradient(0, 0, 0, Hc); bg.addColorStop(0, '#0b1838'); bg.addColorStop(1, '#16265c'); c.fillStyle = bg; c.fillRect(0, 0, Wc, Hc);
+    const bg = c.createLinearGradient(0, 0, 0, Hc); bg.addColorStop(0, '#0a0e22'); bg.addColorStop(1, '#050816'); c.fillStyle = bg; c.fillRect(0, 0, Wc, Hc);
     const ix = 70, iy = 80, iw = 760, ih = 570, ar = iw / ih, sa = src.width / src.height;
     const sw = sa > ar ? src.height * ar : src.width, sh = sa > ar ? src.height : src.width / ar;
-    const fr = c.createLinearGradient(ix - 26, iy - 26, ix + iw + 26, iy + ih + 26); fr.addColorStop(0, '#f6dc8a'); fr.addColorStop(.35, '#b98a2c'); fr.addColorStop(.6, '#ffe9a8'); fr.addColorStop(1, '#a87a22');
-    c.fillStyle = fr; c.fillRect(ix - 26, iy - 26, iw + 52, ih + 52); c.fillStyle = '#3a2a0c'; c.fillRect(ix - 6, iy - 6, iw + 12, ih + 12);
     c.drawImage(src, (src.width - sw) / 2, (src.height - sh) * .42, sw, sh, ix, iy, iw, ih);
+    c.strokeStyle = 'rgba(240,212,138,.75)'; c.lineWidth = 1.5; c.strokeRect(ix - 14.5, iy - 14.5, iw + 29, ih + 29); // one gold hairline, like the game's panels
     camera.position.copy(keepP); camera.quaternion.copy(keepQ);
     const p = PAINTINGS[W.i]; c.textAlign = 'center';
-    c.fillStyle = '#ffe9a8'; c.font = '600 58px "Songti SC", "Noto Serif SC", Georgia, serif'; c.fillText(p.title[lang], Wc / 2, 780);
-    c.fillStyle = '#b9c6ee'; c.font = '26px Georgia, "Songti SC", serif'; c.fillText(`${t('cardBy')} · Vincent van Gogh, ${p.year}`, Wc / 2, 828);
-    c.fillStyle = '#ffffff'; c.font = '600 34px "PingFang SC", "Helvetica Neue", Arial, sans-serif'; c.fillText(t('cardLine')(paintPct(), W.houses.filter((h) => h.lit).length, s), Wc / 2, 920);
-    c.fillStyle = '#f2cf5a'; c.font = '600 30px "Songti SC", Georgia, serif'; c.fillText('星涡信使 · Swirlstar Courier', Wc / 2, 1020);
-    c.fillStyle = '#8fa0d8'; c.font = '22px Arial, sans-serif'; c.fillText(location.host + location.pathname.replace(/\/$/, ''), Wc / 2, 1060);
+    const spaced = (txt, x, y, sp) => { if ('letterSpacing' in c) { c.letterSpacing = sp + 'px'; c.fillText(txt, x + sp / 2, y); c.letterSpacing = '0px'; } else c.fillText(txt, x, y); };
+    c.fillStyle = '#ffffff'; c.font = `${lang === 'zh' ? 300 : 500} 56px ${lang === 'zh' ? '"Noto Sans SC", "PingFang SC"' : '"Playfair Display", Georgia'}, sans-serif`; spaced(p.title[lang], Wc / 2, 778, lang === 'zh' ? 18 : 1);
+    c.fillStyle = '#f0d48a'; c.font = 'italic 500 26px "Playfair Display", Georgia, serif'; c.fillText(`${t('cardBy')} · Vincent van Gogh, ${p.year}`, Wc / 2, 830);
+    c.fillStyle = 'rgba(240,212,138,.7)'; c.fillRect(Wc / 2 - 24, 868, 48, 1.5);
+    c.fillStyle = '#f4efe2'; c.font = '300 32px "Noto Sans SC", "PingFang SC", "Helvetica Neue", Arial, sans-serif'; spaced(t('cardLine')(paintPct(), W.houses.filter((h) => h.lit).length, s), Wc / 2, 930, 4);
+    c.fillStyle = '#ffffff'; c.font = '300 28px "Noto Sans SC", "PingFang SC", sans-serif'; spaced('星涡信使', Wc / 2 - 120, 1020, 12);
+    c.fillStyle = '#f0d48a'; c.font = 'italic 500 28px "Playfair Display", Georgia, serif'; c.fillText('Swirlstar Courier', Wc / 2 + 110, 1020);
+    c.fillStyle = 'rgba(244,239,226,.5)'; c.font = '500 18px Manrope, "Helvetica Neue", Arial, sans-serif'; spaced(location.host + location.pathname.replace(/\/$/, ''), Wc / 2, 1064, 3);
     const url = cv.toDataURL('image/jpeg', .88); img.src = url; save.href = url; show(img); show(save);
     cv.toBlob((b) => { if (b) try { cardFile = new File([b], 'swirlstar-courier.jpg', { type: 'image/jpeg' }); } catch (e) {} }, 'image/jpeg', .88);
   } catch (e) { hide(img); hide(save); }
@@ -2041,7 +2086,7 @@ function makeCard(s) {
 let shopNear = null, shopNow = null, shopPhase = '', shopT = 0, vincent = null, shopFrom = null;
 function buildVincentOnFoot() {
   const mat = paintable(Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true }), { userData: { rim: true } })), p = npcParts('man', true), g = new THREE.Group();
-  g.add(new THREE.Mesh(p.body, mat)); g.scale.setScalar(NPC_S);
+  g.add(new THREE.Mesh(p.body, mat)); g.scale.setScalar(NPC_S * .94);
   const { arms, legs } = rigFigure(g, p, mat, 'man');
   addFace(g, FACE.smile); g.visible = false; scene.add(g); return { g, arms, legs };
 }
@@ -2059,16 +2104,28 @@ function enterShop() {
   shopFrom = [P.x + Math.cos(P.yaw) * 1.6, P.z - Math.sin(P.yaw) * 1.6]; riderOnBike(false); vincent.g.visible = true; AU.play('jump');
 }
 function openShopPanel() {
-  const d = shopNow.def, body = $('#shopBody'), open = $('#shopOpen');
-  $('#shopIcon').textContent = d.icon || '★'; $('#shopName').textContent = d.name[lang] || d.name.zh; $('#shopTag').textContent = (d.tag && (d.tag[lang] || d.tag.zh)) || '';
-  body.innerHTML = '';
-  const safeUrl = (u) => { try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; } };
-  if (d.url && !safeUrl(d.url)) d.url = '';
-  if (d.url) { const f = document.createElement('iframe'); f.src = d.url; f.title = d.name[lang] || d.name.zh; f.setAttribute('sandbox', d.builtin === 'classic' && d.url === 'classic/' ? 'allow-scripts allow-same-origin' : 'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox'); f.setAttribute('loading', 'lazy'); body.appendChild(f); open.href = d.url; show(open); }
-  else {
-    hide(open); const card = document.createElement('div'); card.className = 'shop-empty';
+  const d = shopNow.def, body = $('#shopBody'), open = $('#shopOpen'), get = $('#shopGet'), ic = $('#shopIcon');
+  ic.textContent = ''; if (d.img) { const im = document.createElement('img'); im.src = d.img; im.alt = ''; ic.appendChild(im); } else ic.textContent = d.icon || '★';
+  ic.style.setProperty('--shop', d.color || '#2f6fd0');
+  $('#shopName').textContent = d.name[lang] || d.name.zh; $('#shopTag').textContent = (d.tag && (d.tag[lang] || d.tag.zh)) || '';
+  body.innerHTML = ''; hide(open); hide(get);
+  const safeUrl = (u) => { try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) ? x : null; } catch (e) { return null; } };
+  const u = d.url ? safeUrl(d.url) : null;
+  if (u) {
+    u.searchParams.set('utm_source', 'swirlstar'); u.searchParams.set('utm_medium', 'in_game_shop');
+    const f = document.createElement('iframe'); f.src = u.href; f.title = d.name[lang] || d.name.zh;
+    // another site keeps its own storage (it needs it to work); a page on this site never gets same-origin, so it cannot read the game's save
+    f.setAttribute('sandbox', 'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox' + (u.origin !== location.origin ? ' allow-same-origin' : ''));
+    f.setAttribute('allow', 'autoplay; clipboard-write'); f.setAttribute('loading', 'lazy');
+    const wait = document.createElement('div'); wait.className = 'shop-wait'; wait.textContent = t('shopLoading'); body.appendChild(wait);
+    f.addEventListener('load', () => wait.remove()); body.appendChild(f); open.href = u.href; show(open);
+    if (d.appStore) { get.href = `https://apps.apple.com/app/id${d.appStore}`; show(get); }
+  } else {
+    const card = document.createElement('div'); card.className = 'shop-empty' + (d.rent ? ' rent' : '');
     if (d.poster) { const im = document.createElement('img'); im.src = d.poster; im.alt = ''; card.appendChild(im); }
-    const p = document.createElement('p'); p.textContent = d.builtin === 'gallery' ? t('shopGallery') : t('shopEmpty'); card.appendChild(p);
+    if (d.rent) { const k = document.createElement('div'); k.className = 'rent-k'; k.textContent = t('rentK'); card.appendChild(k); const h = document.createElement('h3'); h.textContent = t('rentT'); card.appendChild(h); }
+    const p = document.createElement('p'); p.textContent = d.builtin === 'gallery' ? t('shopGallery') : d.rent ? t('rentText') : t('shopEmpty'); card.appendChild(p);
+    if (d.rent) { const ul = document.createElement('ul'); ul.className = 'rent-list'; for (const x of t('rentList')()) { const li = document.createElement('li'); li.textContent = x; ul.appendChild(li); } card.appendChild(ul); }
     if (d.builtin === 'gallery') { const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = t('gallery'); b.addEventListener('click', () => { buildGallery(); hide($('#shop')); show(el.gallery); }); card.appendChild(b); }
     body.appendChild(card);
   }
@@ -2080,7 +2137,7 @@ function updateShops(dt) {
   if (state === 'play') {
     let best = null, bd = 90; for (const sh of W.shops) { const d2 = (sh.stand.x - P.x) ** 2 + (sh.stand.z - P.z) ** 2; if (d2 < bd) { bd = d2; best = sh; } }
     if (!P.onGround || Math.abs(P.speed) > 12) best = null;
-    if (best !== shopNear) { shopNear = best; if (best) { prompt.textContent = `${best.def.icon || ''} ${t('shopEnter')} · ${best.def.name[lang] || best.def.name.zh}`; show(prompt); } else hide(prompt); }
+    if (best !== shopNear) { shopNear = best; if (best) { prompt.textContent = `${t('shopEnter')} · ${best.def.name[lang] || best.def.name.zh}`; show(prompt); } else hide(prompt); }
   } else if (state !== 'shop' && shopNear) { shopNear = null; hide(prompt); }
   if (state !== 'shop') return;
   shopT += dt; const sh = shopNow, v = vincent, dur = 1.5, walk = (a, b, e) => { const x = lerp(a[0], b[0], e), z = lerp(a[1], b[1], e), sw = Math.sin(shopT * 9); v.g.position.set(x, roadY(x, z) + Math.abs(sw) * .06, z); v.g.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); v.legs[0].rotation.x = sw * .55; v.legs[1].rotation.x = -sw * .55; v.arms[0].rotation.x = -sw * .45; v.arms[1].rotation.x = sw * .45; for (const l of v.legs) l.j.rotation.x = Math.max(0, l.rotation.x) * 1.25 + .06; for (const a of v.arms) a.j.rotation.x = -.22 - Math.max(0, -a.rotation.x) * .55; };
@@ -2183,17 +2240,19 @@ function loreCrop(i, crop) { // the part of the real canvas the card talks about
   const rec = paintImgs[i]; if (!rec.ok || !crop) return paintSrc(i);
   try { const im = rec.img, [x0, y0, x1, y1] = crop, sw = im.naturalWidth * (x1 - x0), sh = im.naturalHeight * (y1 - y0), sc = Math.min(1, 520 / Math.max(sw, sh)), cv = mkCanvas(Math.round(sw * sc), Math.round(sh * sc)); cv.getContext('2d').drawImage(im, im.naturalWidth * x0, im.naturalHeight * y0, sw, sh, 0, 0, cv.width, cv.height); return cv.toDataURL('image/jpeg', .86); } catch (e) { return paintSrc(i); }
 }
-function showLore(k) {
+let loreTimer = 0;
+function showLore(k) { // the card slides in beside the road and the ride goes on; the full story waits in the album
   const pid = W.p.id, got = loreGot(), list = got[pid] || [];
   if (!list.includes(k.lo.id)) { list.push(k.lo.id); got[pid] = list; store.set('lore', got); score += 30; }
-  k.got = true; state = 'lore'; input.act = false; AU.play('open');
-  const [n, total] = loreCount(pid);
-  $('#loreImg').src = loreCrop(W.i, k.lo.crop); $('#loreKicker').textContent = `${t('loreKicker')} · ${PAINTINGS[W.i].title[lang]}`;
-  $('#loreTitle').textContent = k.lo.title[lang]; $('#loreText').textContent = k.lo.text[lang]; $('#loreCount').textContent = t('loreCount')(n, total);
-  show($('#lore')); updateHUD(true);
+  k.got = true; AU.play('open');
+  const [n, total] = loreCount(pid), card = $('#loreToast');
+  $('#ltImg').src = loreCrop(W.i, k.lo.crop); $('#ltKicker').textContent = `${t('loreKicker')} · ${n} / ${total}`;
+  $('#ltTitle').textContent = k.lo.title[lang]; $('#ltText').textContent = k.lo.text[lang];
+  card.classList.remove('on'); void card.offsetWidth; card.classList.add('on');
+  clearTimeout(loreTimer); loreTimer = setTimeout(closeLore, 11000); updateHUD(true);
 }
-function closeLore() { if (state !== 'lore') return; hide($('#lore')); state = 'play'; clock.getDelta(); }
-$('#loreClose').addEventListener('click', closeLore);
+function closeLore() { clearTimeout(loreTimer); $('#loreToast').classList.remove('on'); }
+$('#loreToast').addEventListener('click', closeLore);
 function updateLore() {
   if (state !== 'play' || !W.lore.length) return;
   for (const k of W.lore) { if (k.got) continue;
@@ -2322,7 +2381,7 @@ function update(dt) {
     P.x = lerp(a[0], b[0], f); P.z = lerp(a[1], b[1], f); P.yaw = Math.atan2(lerp(b[0] - a[0], c[0] - b[0], f), lerp(b[1] - a[1], c[1] - b[1], f)); P.y = height(P.x, P.z); P.onGround = true; P.flying = false; P.vy = 0; P.speed = 9.4; P.roll = lerp(P.roll, .12, clamp(dt * 2, 0, 1));
     if (wrap) { camPos.set(P.x - Math.sin(P.yaw) * 7, P.y + 2.4, P.z - Math.cos(P.yaw) * 7); camLook.set(P.x, P.y + 3, P.z); }
   }
-  if (playing) { gameplay(dt); updateLore(); if (CHAL && !CHAL.beaten && Math.floor(score) > CHAL.s) { CHAL.beaten = true; AU.play('wish'); banner(t('chalK'), t('chalBeat')); } }
+  if (playing) { gameplay(dt); updateLore(); coach.update(dt); if (CHAL && !CHAL.beaten && Math.floor(score) > CHAL.s) { CHAL.beaten = true; AU.play('wish'); banner(t('chalK'), t('chalBeat')); } }
   if (state === 'play' || state === 'menu') updateWonders(dt, time);
   updatePaint(dt);
   updateShops(dt);
@@ -2417,6 +2476,8 @@ function updateCompass() {
     else { let bd = 1e9; for (const st of W.starData) if (groundStar(st)) { const d = Math.hypot(st.x - P.x, st.z - P.z); if (d < bd) { bd = d; tx = st.x; tz = st.z; } } }
   }
   W.tgt = tx === undefined ? null : [tx, tz];
+  { const left = W.houses.filter((h) => !h.lit).length, g = portal ? t('goalPortal') : !left ? '' : P.carry >= P.cap ? t('goalFull') : P.carry > 0 ? t('goalHouse')(left) : t('goalStar');
+    if (hc.goal !== g) { hc.goal = g; const e = $('#goalLine'); e.textContent = g; e.classList.toggle('portal', portal); e.classList.remove('pulse'); void e.offsetWidth; if (g) e.classList.add('pulse'); } }
   if (tx === undefined) { el.compass.style.visibility = 'hidden'; return; }
   el.compass.style.visibility = 'visible';
   const ang = Math.atan2(tx - P.x, tz - P.z) - P.yaw; // relative bearing, 0 = straight ahead

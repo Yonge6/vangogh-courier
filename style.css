@@ -353,7 +353,7 @@ html:lang(en) .rent-list { font: 400 13px/1.5 var(--label); letter-spacing: 0; }
   .logo-zh { letter-spacing: .3em; margin-right: -.3em; }
   .menu-k { font-size: 9px; letter-spacing: .4em; margin-right: -.4em; }
   .tagline { font-size: 13px; letter-spacing: .2em; margin-right: -.2em; }
-  .lv { flex-basis: 132px; height: 84px; }
+  .lv { flex-basis: 148px; height: 94px; }
   .btn.cta { padding: 15px 36px; }
   .card { padding: 30px 20px 22px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
@@ -406,7 +406,7 @@ html:lang(en) .rent-list { font: 400 13px/1.5 var(--label); letter-spacing: 0; }
   .tagline { margin-top: 12px; }
   .menu-body .btn.cta { margin-top: 22px; padding: 13px 32px; }
   .best { margin-top: 10px; }
-  .lv { height: 76px; }
+  .lv { flex-basis: 138px; height: 86px; }
 }
 
 /* locked paintings stay visible, just without colour */
@@ -483,3 +483,18 @@ html:lang(en) .bm-legend { font: 500 11px var(--label); letter-spacing: .1em; te
 html, body { touch-action: manipulation; }
 #stage, #stage canvas, #joyZone, #btnAct { touch-action: none; }
 .card, .atelier, #menu, .shop-body { touch-action: pan-y; }
+
+/* phones never enlarge the page text on their own (WeChat / Android font settings), and when the title still
+   leaves too little room the menu tightens it in steps (fit1–fit3, set by fitMenu in game3d.js) so the strip shows whole */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+#menu.fit1 .logo { margin-top: 8px; }
+#menu.fit1 .logo-zh { font-size: 38px; }
+#menu.fit1 .logo-en { margin-top: 6px; font-size: 17px; }
+#menu.fit1 .tagline { margin-top: 8px; font-size: 12px; }
+#menu.fit1 .chal { margin-top: 10px; padding: 8px 14px; }
+#menu.fit1 .menu-body .btn.cta { margin-top: 14px; padding: 11px 30px; }
+#menu.fit1 .best { margin-top: 8px; }
+#menu.fit2 .menu-k, #menu.fit2 .tagline { display: none; }
+#menu.fit2 .logo { margin-top: 0; }
+#menu.fit3 .logo-en, #menu.fit3 .best { display: none; }
+#menu.fit3 .menu-levels { gap: 4px; }

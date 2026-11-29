@@ -1811,6 +1811,20 @@ const fitScreen = () => { const h = Math.round((window.visualViewport && window.
 fitScreen(); window.addEventListener('resize', fitScreen); window.addEventListener('orientationchange', () => setTimeout(fitScreen, 300));
 if (window.visualViewport) window.visualViewport.addEventListener('resize', fitScreen);
 setTimeout(fitScreen, 600); setTimeout(fitScreen, 2000);
+// If the title still doesn't leave room for the painting strip (a short screen, or WeChat's enlarged text setting),
+// the title is tightened step by step until the whole menu fits; the strip itself is never shrunk away.
+const fitMenu = () => {
+  const m = el_menu(); if (!m || m.classList.contains('hidden')) return;
+  m.classList.remove('fit1', 'fit2', 'fit3');
+  for (const c of ['fit1', 'fit2', 'fit3']) { if (m.scrollHeight <= m.clientHeight + 1) break; m.classList.add(c); }
+};
+const el_menu = () => document.getElementById('menu');
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => fitMenu()); ro.observe(el_menu()); ro.observe(el_menu().querySelector('.menu-body')); }
+window.addEventListener('resize', () => setTimeout(fitMenu, 50));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMenu);
+// WeChat on Android scales page text with its own font-size setting; keep the game at its designed size
+const wxFont = () => { try { const B = window.WeixinJSBridge; B.invoke('setFontSizeCallback', { fontSize: 0 }); B.on('menu:setfont', () => B.invoke('setFontSizeCallback', { fontSize: 0 })); } catch (e) {} };
+if (window.WeixinJSBridge) wxFont(); else document.addEventListener('WeixinJSBridgeReady', wxFont, false);
 
 // ------------------------------------------------------------------ input
 const input = { steer: 0, throttle: 0, act: false, actT: 0, keys: {} };

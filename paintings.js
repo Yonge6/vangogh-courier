@@ -147,7 +147,7 @@ window.PAINTINGS = [
         text: { zh: "画面右下角，一对恋人正沿河散步。浩瀚的星空下只有这两个小小的身影，整片夜色一下子暖了起来。", en: "In the bottom right corner a couple strolls along the bank. Under the vast sky they are the only people, and they make the night feel warm." } },
       { id: 'salon', at: 'far', crop: [0.55, 0, 1, 0.5],
         title: { zh: "挂进巴黎的展览", en: "Shown in Paris" },
-        text: { zh: "1889 年，它挂进了巴黎的独立艺术家沙龙，是梵高生前少有的公开展出的作品。九个月后，他才在圣雷米画出《星月夜》。", en: "In 1889 it was shown in Paris at the Salon des Indépendants, one of the few times his work was exhibited in his lifetime. The Starry Night came nine months after it, in Saint-Rémy." } }
+        text: { zh: "它画于 1888 年 9 月，九个月后梵高才在圣雷米画出《星月夜》。1889 年，它挂进了巴黎的独立艺术家沙龙，是他生前少有的公开展出的作品。", en: "He painted it in September 1888; The Starry Night came nine months later, in Saint-Rémy. In 1889 it hung in Paris at the Salon des Indépendants, one of the few times his work was shown in his lifetime." } }
     ],
     pal: {
       sky: ['#071233', '#0d1e4d', '#152d66', '#1f3f7e', '#2a5291', '#3b67a3'],

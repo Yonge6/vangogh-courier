@@ -1,0 +1,15 @@
+import { NodeIO } from '@gltf-transform/core';
+import { weld, simplify, prune, dedup, textureCompress } from '@gltf-transform/functions';
+import { MeshoptSimplifier } from 'meshoptimizer';
+import sharp from 'sharp';
+const io = new NodeIO();
+const doc = await io.read(process.argv[3] || 'rider.glb');
+const root = doc.getRoot();
+const mat = root.listMaterials()[0];
+mat.setNormalTexture(null).setMetallicRoughnessTexture(null).setOcclusionTexture(null).setMetallicFactor(0).setRoughnessFactor(1);
+await MeshoptSimplifier.ready;
+const ratio = Number(process.argv[2] || 0.09);
+await doc.transform(weld({}), simplify({ simplifier: MeshoptSimplifier, ratio, error: Number(process.argv[5] || 0.002), lockBorder: false }), prune(), dedup(), textureCompress({ encoder: sharp, targetFormat: 'jpeg', resize: [1024, 1024], quality: 86 }));
+for (const m of root.listMeshes()) for (const p of m.listPrimitives()) console.log('verts', p.getAttribute('POSITION').getCount(), 'tris', p.getIndices().getCount() / 3);
+for (const t of root.listTextures()) console.log('tex', t.getSize(), t.getImage().length);
+await io.write(process.argv[4] || 'rider_lo.glb', doc);

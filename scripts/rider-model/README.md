@@ -8,3 +8,10 @@
 
 原始模型：按自己的角色设计图，用腾讯混元 3D 生成。脚本里的关节坐标是在这个模型上量出来的，换模型要重新量。
 依赖：`npm i @gltf-transform/core @gltf-transform/functions @gltf-transform/extensions meshoptimizer sharp`。
+
+## 自行车 `assets/models/bicycle.glb`
+
+同样用腾讯混元 3D 按设计图生成（原始约 48 万面、32MB，不放进仓库），再：
+
+1. `simplify2.mjs <比例> <原始.glb> <输出.glb> <误差>`：减面（用的是 `0.05 … 0.004`），只留颜色贴图。
+2. `bikeprep.mjs <减面后.glb> <输出.glb> 2.36`：转到面朝前、按骑手腿长放大 2.36 倍，把两个车轮和曲柄（含踏板、牙盘）切成能各自转动的部件。它打印的尺寸（中轴、曲柄长、踏板位置、车座、车把、车篮）就是 `game3d.js` 里 `BIKE_MODEL` 的数值，换模型要一起改。

@@ -293,9 +293,13 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
 // 骑车的梵高是一个带骨头的立体模型：模型文件、加载器都要在仓库里；加载失败时必须退回代码拼的骑手，不能让游戏卡住。
 {
   const js = read(gameFile) ?? '';
-  for (const f of ['assets/models/vincent.glb', 'vendor/GLTFLoader.js', 'vendor/BufferGeometryUtils.js']) if (!existsSync(new URL('../' + f, import.meta.url))) report(`缺少 ${f}：骑车梵高的立体模型和它的加载器要随网站一起发布。`);
+  for (const f of ['assets/models/vincent.glb', 'assets/models/bicycle.glb', 'vendor/GLTFLoader.js', 'vendor/BufferGeometryUtils.js']) if (!existsSync(new URL('../' + f, import.meta.url))) report(`缺少 ${f}：骑车梵高的立体模型和它的加载器要随网站一起发布。`);
   const fn = /async function loadRiderModel\(r\) \{[\s\S]*?\n\}/.exec(js)?.[0] ?? '';
   if (!/try \{/.test(fn) || !/catch \(err\)/.test(fn) || !/import\('\.\/vendor\/GLTFLoader\.js'\)/.test(fn)) report('loadRiderModel 要用 try/catch 包住，并用 import() 按需加载 vendor/GLTFLoader.js：模型或加载器下载失败时保留代码拼的骑手继续玩。');
+  const bk = /async function loadBikeModel\(r\) \{[\s\S]*?\n\}/.exec(js)?.[0] ?? '';
+  if (!/try \{/.test(bk) || !/catch \(err\)/.test(bk) || !/'frame', 'wheelB', 'wheelF', 'crank'/.test(bk)) report('loadBikeModel 要用 try/catch 包住并检查 frame、wheelB、wheelF、crank 四个部件都在：缺一个就保留代码画的自行车。');
+  if (!/if \(r\.bike\) \{ r\.bike\.wB\.rotation\.x = r\.bike\.wF\.rotation\.x = P\.wheel; r\.bike\.crank\.rotation\.x/.test(js)) report('updateRider 里要每帧转动模型自行车的两个轮子和曲柄，否则脚在踩、轮子和踏板却不动。');
+  if (!/G\.pedalX/.test(js) || !/r\.bikeGeo \|\| BIKE_CODE/.test(js)) report('riderIK 要按当前自行车（r.bikeGeo 或 BIKE_CODE）的中轴、曲柄长和踏板位置算脚的位置，不能写死数字：换了车脚会踩空。');
   if (!/if \(r\.model\) riderIK\(r\)/.test(js)) report('updateRider 里要每帧调用 riderIK：模型的腿靠它踩在踏板上，漏了腿就僵在半空。');
 }
 // 衣摆、围巾、帽带是厚布：飘动要慢。基础频率写在 stepRibbons 的 sp 里，超过每秒约半圈（sp 的两项相加大于 4）就成了抖动。

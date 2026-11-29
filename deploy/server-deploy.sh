@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Publish the built site (the gh-pages branch) to https://star.wonderelian.com on the shared wonderelian.com server.
+# Usage on the server (Aliyun console 命令助手):  bash server-deploy.sh <gh-pages commit sha>
+# Safe to run again: it only touches star.wonderelian.com files; other sites' nginx configs are never changed.
+set -euo pipefail
+D=star.wonderelian.com
+SHA=${1:?gh-pages commit sha}
+case "$SHA" in *[!0-9a-f]*|'') echo "bad sha"; exit 1;; esac
+REL=/srv/wonderelian/releases/star-$(date +%Y%m%d%H%M)-${SHA:0:7}
+CONF=/etc/nginx/conf.d/$D.conf
+WEBROOT=/var/www/letsencrypt
+CERT=/etc/letsencrypt/live/$D/fullchain.pem
+
+# 1. files: a fresh release dir, then switch the symlink
+TMP=$(mktemp -d)
+curl -fsSL --retry 3 "https://codeload.github.com/Yonge6/vangogh-courier/tar.gz/$SHA" -o "$TMP/site.tgz"
+mkdir -p "$REL"
+tar xzf "$TMP/site.tgz" -C "$REL" --strip-components=1
+rm -rf "$TMP" "$REL/classic"
+test -f "$REL/index.html" && test -f "$REL/game3d.js" && test -d "$REL/assets/paintings"
+chmod -R a+rX "$REL"
+ln -sfn "$REL" "/srv/wonderelian/$D"
+
+# 2. nginx: plain http first (for the certificate challenge), https once the certificate exists
+http_block="server {
+    listen 80;
+    server_name $D;
+    location /.well-known/acme-challenge/ { root $WEBROOT; }
+    location / { return 301 https://\$host\$request_uri; }
+}"
+https_block="server {
+    listen 443 ssl http2;
+    server_name $D;
+    ssl_certificate /etc/letsencrypt/live/$D/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/$D/privkey.pem;
+    root /srv/wonderelian/$D;
+    index index.html;
+    charset utf-8;
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    add_header X-Content-Type-Options nosniff always;
+    location / { try_files \$uri \$uri/ =404; }
+    location ~* \\.(js|css|html)\$ { add_header Cache-Control \"no-cache\"; add_header X-Content-Type-Options nosniff always; }
+    location /assets/ { expires 7d; }
+    location /vendor/ { expires 30d; }
+}"
+reload() { nginx -t && systemctl reload nginx; }
+if [ ! -f "$CERT" ]; then
+  mkdir -p "$WEBROOT"
+  printf '%s\n' "$http_block" > "$CONF"
+  reload
+  certbot certonly --webroot -w "$WEBROOT" -d "$D" -n --agree-tos --keep-until-expiring
+fi
+printf '%s\n\n%s\n' "$http_block" "$https_block" > "$CONF"
+reload
+
+# 3. check what visitors get
+curl -fsS -o /dev/null -w "https %{http_code}\n" --resolve "$D:443:127.0.0.1" "https://$D/"
+curl -fsS "https://$D/" --resolve "$D:443:127.0.0.1" | grep -o 'style.css?v=[0-9]*'
+echo "live: $REL"
+ls -1d /srv/wonderelian/releases/star-* | tail -5
+df -h / | tail -1

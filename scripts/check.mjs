@@ -256,6 +256,11 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!/openDetail\(i, true\)/.test(g) || !/className = 'atelier-grid'/.test(g)) report(`${gameFile} 的文森特画室要直接展示全部画作和介绍（atelier-grid + openDetail(i, true)）。`);
 }
 
+// 手机上主菜单按实际露出的屏幕高度排（--app-h），底部选关不能被浏览器工具栏挡住。
+{
+  if (!/#menu \{[^}]*height: var\(--app-h/.test(read('style.css') ?? '') || !/setProperty\('--app-h'/.test(read(gameFile) ?? '')) report('主菜单高度要用页面量出来的可见高度 --app-h（style.css 的 #menu 和 game3d.js 的 fitScreen），否则手机上底部选关会被工具栏挡住。');
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

@@ -458,3 +458,10 @@ html:lang(en) .card-back { font: 500 11px/1 var(--label); letter-spacing: .16em;
 .lg-you { width: 0 !important; height: 0 !important; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 10px solid #fff; }
 .bm-close { font: 500 10px var(--label); letter-spacing: .4em; color: var(--ink-3); }
 html:lang(en) .bm-legend { font: 500 11px var(--label); letter-spacing: .1em; text-transform: uppercase; }
+
+/* the menu fits the height the page measured (--app-h), with svh / vh as fallbacks; if a very short screen still
+   can't hold it all, the menu scrolls instead of hiding the painting strip */
+#menu { height: 100vh; height: 100svh; height: var(--app-h, 100svh); overflow-y: auto; touch-action: pan-y; }
+#menu .menu-body { flex: 1 0 auto; }
+#menu .menu-levels { flex: none; }
+@media (max-width: 640px) { #menu { padding-bottom: calc(28px + var(--safe-b)); } }

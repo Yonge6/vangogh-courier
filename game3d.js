@@ -1802,6 +1802,13 @@ const wxSound = () => { try { unmute.go(); if (window.WeixinJSBridge) window.Wei
 if (window.WeixinJSBridge) wxSound(); else document.addEventListener('WeixinJSBridgeReady', wxSound, false);
 document.addEventListener('visibilitychange', () => { if (!unmute.el) return; if (document.hidden) unmute.el.pause(); else unmute.go(); }); // no silent track left playing in the background
 
+// Phone browsers disagree about how tall "the screen" is (toolbars come and go, some don't know the newer CSS units),
+// so the page measures the part the player can actually see and lays the menu out inside it.
+const fitScreen = () => { const h = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight); if (h > 200) document.documentElement.style.setProperty('--app-h', h + 'px'); };
+fitScreen(); window.addEventListener('resize', fitScreen); window.addEventListener('orientationchange', () => setTimeout(fitScreen, 300));
+if (window.visualViewport) window.visualViewport.addEventListener('resize', fitScreen);
+setTimeout(fitScreen, 600); setTimeout(fitScreen, 2000);
+
 // ------------------------------------------------------------------ input
 const input = { steer: 0, throttle: 0, act: false, actT: 0, keys: {} };
 const joyZone = $('#joyZone'), joyBase = $('#joyBase'), joyKnob = $('#joyKnob'), btnAct = $('#btnAct');

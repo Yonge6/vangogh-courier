@@ -314,6 +314,29 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   const fn = /async function loadRiderModel\(r\) \{[\s\S]*?\n\}/.exec(read(gameFile) ?? '')?.[0] ?? '';
   if (!/for \(const R of \[tl, tr\]\) \{ R\.mesh\.visible = false; R\.off = true; \}/.test(fn)) report('loadRiderModel 换上模型后要把两片衣摆（tl、tr）藏起来并停算：模型外套自带下摆，额外的衣摆会像从座位上长出来。');
 }
+// 每幅画都要有自己的内容：至少 5 张知识卡（中英文齐全、截取原画的范围在 0–1 之间）、自己的秘密地点（每个都有中英文横幅），野外关卡要有广告小摊的样式；
+// 咖啡馆那关必须用自己的广场布局，不能再借用第一关的小镇（用户指出过两关一模一样）。
+{
+  const js = read(gameFile) ?? '', pj = read('paintings.js') ?? '';
+  let P = []; try { const win = {}; new Function('window', pj)(win); P = win.PAINTINGS || []; } catch (e) { report('paintings.js 读不出来：' + e.message); }
+  for (const p of P) {
+    const L = p.lore || [];
+    if (L.length < 5) report(`《${p.title?.zh}》只有 ${L.length} 张知识卡，每幅画至少要 5 张（paintings.js 的 lore）。`);
+    const ids = new Set();
+    for (const l of L) {
+      if (ids.has(l.id)) report(`《${p.title?.zh}》的知识卡 id「${l.id}」重复了。`); ids.add(l.id);
+      if (!l.title?.zh || !l.title?.en || !l.text?.zh || !l.text?.en) report(`《${p.title?.zh}》的知识卡「${l.id}」缺中文或英文的标题/正文。`);
+      if (!Array.isArray(l.crop) || l.crop.length !== 4 || l.crop.some((v) => !(v >= 0 && v <= 1)) || l.crop[0] >= l.crop[2] || l.crop[1] >= l.crop[3]) report(`《${p.title?.zh}》的知识卡「${l.id}」的 crop 要是 [x0, y0, x1, y1]，都在 0–1 之间且左上小于右下。`);
+      if (!new RegExp(`\\b${l.at}:\\s*\\[|spots\\.${l.at}\\s*=`).test(js)) report(`《${p.title?.zh}》的知识卡「${l.id}」放在「${l.at}」，但 game3d.js 里没有这个位置（spots 里找不到），这张卡不会出现在画里。`);
+    }
+  }
+  const sm = /const SECRETS = (\{[^\n]*?\});/.exec(js); let SEC = {};
+  try { SEC = sm ? new Function(`return ${sm[1]}`)() : {}; } catch (e) { report('SECRETS 读不出来。'); }
+  for (const p of P) { const list = SEC[p.id] || []; if (list.length < 2) report(`《${p.title?.zh}》要有至少 2 个秘密地点（game3d.js 的 SECRETS）。`);
+    for (const id of list) { const n = (js.match(new RegExp(`secret_${id}: '`, 'g')) || []).length; if (n < 2) report(`秘密「${id}」缺中文或英文横幅（game3d.js 的 secret_${id}）。`); if (!new RegExp(`'${id}'`).test(js.replace(/const SECRETS = [^\n]*/, ''))) report(`秘密「${id}」在 SECRETS 里登记了，但场景里没有放（找不到 '${id}'）。`); } }
+  if (!/st\.feature === 'cafe' \? planCafe\(\)/.test(js)) report('第五关（夜间咖啡馆）要用 planCafe() 搭自己的广场，不能再用 planVillage()。');
+  for (const id of ['wheat', 'sunflowers', 'rhone', 'almond']) if (!new RegExp(`\\n  ${id}: \\{ roof:`).test(js)) report(`野外关卡「${id}」缺广告小摊的样式（game3d.js 的 STALL_STYLE）。`);
+}
 // 页面脚本必须能被浏览器解析：一处语法错误会让游戏卡在加载画面。
 {
   const { execFileSync } = await import('node:child_process');

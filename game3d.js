@@ -59,10 +59,10 @@ const T = {
     npcGreet: () => ['晚上好，文森特！', '今晚画什么呀？', '星星真亮！', '帽子真好看！', '给我也画一张吧！', '向日葵开了吗？'], npcOops: () => ['哎呀！', '慢点骑！', '小心！'], npcThanks: () => ['谢谢你的星光！', '好暖和！', '太美了！'], npcWish: '能给我一颗星光吗？', npcChat: () => ['♪', '☕', '🌻', '…', '哈哈', '★', '🥖', '🌙', '是吗？', '可不是嘛'],
     chalText: (sc, se) => `朋友骑进梵高的画走了一趟，拿下 ${sc} 分，一共找到 ${se} 个秘密，敢来接招吗？`, chalGo: '接受挑战', chalK: '挑战', chalBeat: '你超过朋友的分数了！', chalWin: (d) => `比朋友多 ${d} 分，赢了！`, chalLose: (d) => `离朋友还差 ${d} 分，再骑一次？`, chalSend: '发起挑战', chalShare: (sc, se) => `我骑车钻进了梵高的画，这一趟拿了 ${sc} 分，一共找到 ${se} 个秘密，来试试能不能超过我？`, giftK: '朋友的礼物', giftT: '朋友送来一篮星光，快骑去点亮小屋吧',
     chalTie: '和朋友打成平手！', noSave: '浏览器不让保存进度，这次的发现只在本局有效', copyLink: '复制这个链接发给朋友：',
-    secretFound: '发现秘密', secret_nest: '大柏树梢上，藏着一窝金蛋', secret_spire: '爬上教堂尖塔，整座小镇都在脚下发光', secret_roofcat: '屋顶的黑猫，正陪你一起看星星呢', secret_easel: '田野画架上，梵高悄悄画下了《向日葵》',
-    vortexRide: '坐上星涡起飞！', vortexOut: '飞出星涡', meteorSeen: '快抬头，流星划过啦！飞进星尾许个愿', wishK: '流星许愿', wishes: () => ['愿今晚的每扇窗都亮着', '愿画里的人都做个好梦', '愿星星永远这么近', '愿向日葵明天开得更大', '愿提奥收到我的信'], constK: '星座连成了', constT: '天上出现了一朵用星星画的向日葵 +120',
+    secretFound: '发现秘密', secret_crossroads: '三条路在此交汇，惊起麦浪里一群乌鸦', secret_auvers: '奥维尔教堂到了！这年夏天梵高也画过它', secret_giant: '登上最高的向日葵，整片花田都在脚下', secret_yellowhouse: '找到了黄房子！梵高在这里等高更来', secret_boats: '岸边的小船亮起暖灯，为你照亮河岸', secret_reflection: '贴着河面飞，星光和灯火全碎在脚下水里', secret_terrace: '骑进露台，在咖啡馆的暖黄灯光下歇口气', secret_lantern: '飞近咖啡馆的煤气灯，整片露台都在它的光里', secret_tower: '登上街尾的钟楼，阿尔勒的屋顶连成一片', secret_branch: '顺着杏枝飞上枝头，花瓣像雪一样飘落', secret_cradle: '杏树下的摇篮！这幅画是送给新生儿的礼物', secret_nest: '大柏树梢顶上，竟藏着一窝金蛋！', secret_spire: '爬上教堂尖塔，整座小镇都在脚下发光', secret_roofcat: '屋顶上的小黑猫，正陪你一起看星星呢', secret_easel: '田野画架上，梵高悄悄画下了《向日葵》',
+    vortexRide: '坐上星涡起飞！', vortexOut: '飞出星涡', meteorSeen: '快抬头，流星划过啦！飞进星尾许个愿', wishK: '流星许愿', wishes: () => ['愿今晚的每扇窗都亮着', '愿画里的人都做个好梦', '愿星星永远这么近', '愿向日葵明天开得更大', '愿提奥收到我的信'], constK: '星座连成了', const_sunflower: '天上出现了一朵用星星画的向日葵 +120', const_dipper: '连成了北斗七星，就是梵高画在罗纳河上的那把勺子 +120',
     loreKicker: '画里的知识', loreCount: (n, t2) => `已收集 ${n} / ${t2}`, loreGoal: (n) => `找到画里的 ${n} 个小画框`, loreLocked: '还没找到，去画里找找看', loreGo: '继续骑行',
-    shopEnter: '下车逛逛', shopBack: '回到街上', shopOpen: '在新窗口打开', shopEmpty: '这间店铺还空着，等一个好品牌入驻。', shopGallery: '六幅画都挂在这里，点开看每幅画背后的故事。', shopLoading: '正在开门…', shopGet: 'App Store 下载', rentK: '招租中', rentT: '让你的品牌住进画里', rentText: '长街上必经的门面，每位骑过的玩家都会看见。', rentList: () => ['店招、橱窗和店内页面都能换成你的品牌', '店里可以直接打开你的网页或小程序', '适合新品发布、联名活动和 App 推广'],
+    shopEnter: '下车逛逛', shopBack: '回到街上', shopBackPath: '回到路上', shopOpen: '在新窗口打开', shopEmpty: '这间店铺还空着，等一个好品牌入驻。', shopGallery: '六幅画都挂在这里，点开看每幅画背后的故事。', shopLoading: '正在开门…', shopGet: 'App Store 下载', rentK: '招租中', rentT: '让你的品牌住进画里', rentText: '长街上必经的门面，每位骑过的玩家都会看见。', rentList: () => ['店招、橱窗和店内页面都能换成你的品牌', '店里可以直接打开你的网页或小程序', '适合新品发布、联名活动和 App 推广'],
     lvK: '六幅画 · 选一幅出发', mapClose: '点任意处收起', mapHouse: '待点亮的小屋', mapLit: '已点亮', mapShop: '店铺', mapYou: '你', mapTip: '点地图放大', hudScore: '得分', hudStar: '星光', hudHouse: '小屋', hudLore: '知识卡', hudSec: '秘密', soundOn: '声音 开', soundOff: '声音 关', lvLore: '知识', lvLocked: '还没解锁', lvHow: '点亮前一幅画的小屋，穿过金色画框就能来到这里', soonCh: '敬请期待', soonMeta: '还在画', soonLine: '新的画还在路上。', fbAsk: '想骑进哪一幅画？有想法或建议，欢迎在下面找我。', fbK: '联系作者',
     goalStar: '循着箭头，收集星光', goalHouse: (n) => `点亮黑窗小屋 · 还剩 ${n} 间`, goalPortal: '穿过金色画框，去下一幅画', goalFull: '篮子满了，快去点亮小屋',
     coachMove: '推左边的摇杆，往前骑', coachMoveKey: '按 W 或 ↑ 前进，A / D 转弯', coachStar: '篮子里有星光了，靠近黑窗小屋就能点亮', coachFly: '星光也是飞行能量：按住右下按钮飞起来', coachFlyKey: '星光也是飞行能量：按住空格飞起来', coachLore: '附近有一幅小画框，骑过去看看画里的故事', coachShop: '路边的店铺，可以下车进去逛逛', coachStuck: '卡住了？往后拉摇杆倒车，再转弯', coachStuckKey: '卡住了？按 S 或 ↓ 倒车，再转弯',
@@ -91,10 +91,10 @@ const T = {
     npcGreet: () => ['Bonsoir, Vincent!', 'What will you paint tonight?', 'The stars are bright!', 'Lovely hat!', 'Paint me next!', 'Are the sunflowers out?'], npcOops: () => ['Whoa!', 'Slow down!', 'Careful!'], npcThanks: () => ['Thank you for the starlight!', 'So warm!', 'Beautiful!'], npcWish: 'A little starlight for me?', npcChat: () => ['♪', '☕', '🌻', '…', 'Ha ha', '★', '🥖', '🌙', 'Really?', 'Indeed!'],
     chalText: (sc, se) => `Your friend rode into Van Gogh's paintings, scored ${sc} in one ride and has found ${se} secrets in all. Can you beat that?`, chalGo: 'Take the challenge', chalK: 'Challenge', chalBeat: 'You passed your friend!', chalWin: (d) => `${d} points ahead of your friend. You win!`, chalLose: (d) => `${d} points behind your friend. Ride again?`, chalSend: 'Challenge a friend', chalShare: (sc, se) => `I rode a bicycle into Van Gogh's paintings: ${sc} points in one ride, ${se} secrets found in all. Can you beat me?`, giftK: 'A gift from your friend', giftT: 'A basket of starlight from your friend: go light the cottages',
     chalTie: 'A tie with your friend!', noSave: 'This browser will not save progress; your finds last for this visit only', copyLink: 'Copy this link for your friend:',
-    secretFound: 'Secret found', secret_nest: 'Golden eggs in a nest atop the great cypress', secret_spire: 'On top of the steeple, the whole town below you', secret_roofcat: 'A black cat on the roof, watching the stars with you', secret_easel: 'An easel in the fields: Vincent has been painting sunflowers',
-    vortexRide: 'Riding the star vortex!', vortexOut: 'Out of the vortex', meteorSeen: 'Look up: a shooting star! Fly through its tail to make a wish', wishK: 'A wish on a falling star', wishes: () => ['May every window glow tonight', 'May everyone in the painting sleep well', 'May the stars stay this close', 'May the sunflowers bloom bigger tomorrow', 'May Theo get my letter'], constK: 'Constellation complete', constT: 'A sunflower drawn in stars appears in the sky +120',
+    secretFound: 'Secret found', secret_crossroads: 'Where three paths meet, the crows rise from the wheat at once', secret_auvers: 'The church at Auvers: he painted it that summer too', secret_giant: 'On top of the tallest sunflower, the whole field below you', secret_yellowhouse: 'The Yellow House: his home in Arles, where he waited for Gauguin', secret_boats: 'The boats at the bank light their lamps for you', secret_reflection: 'Skimming the river: stars and lamps in the water beneath you', secret_terrace: 'Into the terrace: a moment under the café\'s yellow light', secret_lantern: 'Up by the café\'s gas lantern, the whole terrace in its light', secret_tower: 'Atop the tower at the end of the street, the roofs of Arles all round', secret_branch: 'Along the great almond branch to its tip: petals fall like snow', secret_cradle: 'A cradle under the almond tree: the painting was made for a newborn', secret_nest: 'Golden eggs in a nest atop the great cypress', secret_spire: 'On top of the steeple, the whole town below you', secret_roofcat: 'A black cat on the roof, watching the stars with you', secret_easel: 'An easel in the fields: Vincent has been painting sunflowers',
+    vortexRide: 'Riding the star vortex!', vortexOut: 'Out of the vortex', meteorSeen: 'Look up: a shooting star! Fly through its tail to make a wish', wishK: 'A wish on a falling star', wishes: () => ['May every window glow tonight', 'May everyone in the painting sleep well', 'May the stars stay this close', 'May the sunflowers bloom bigger tomorrow', 'May Theo get my letter'], constK: 'Constellation complete', const_sunflower: 'A sunflower drawn in stars appears in the sky +120', const_dipper: 'The Plough, joined: the ladle he painted over the Rhône +120',
     loreKicker: 'Inside the painting', loreCount: (n, t2) => `Collected ${n} / ${t2}`, loreGoal: (n) => `find the ${n} little frames`, loreLocked: 'Not found yet: look inside the painting', loreGo: 'Ride on',
-    shopEnter: 'Step inside', shopBack: 'Back to the street', shopOpen: 'Open in a new tab', shopEmpty: 'This shop is still empty, waiting for a good brand to move in.', shopGallery: 'All six paintings hang here. Tap one for the story behind it.', shopLoading: 'Opening the door…', shopGet: 'Get on the App Store', rentK: 'To let', rentT: 'Put your brand inside the painting', rentText: 'A prime spot on the long street: every rider passes the door.', rentList: () => ['Your brand on the sign, the window and inside', 'Open your own web page right in the shop', 'Made for launches, collaborations and app promotion'],
+    shopEnter: 'Step inside', shopBack: 'Back to the street', shopBackPath: 'Back to the path', shopOpen: 'Open in a new tab', shopEmpty: 'This shop is still empty, waiting for a good brand to move in.', shopGallery: 'All six paintings hang here. Tap one for the story behind it.', shopLoading: 'Opening the door…', shopGet: 'Get on the App Store', rentK: 'To let', rentT: 'Put your brand inside the painting', rentText: 'A prime spot on the long street: every rider passes the door.', rentList: () => ['Your brand on the sign, the window and inside', 'Open your own web page right in the shop', 'Made for launches, collaborations and app promotion'],
     lvK: 'Six paintings · pick where to start', mapClose: 'Tap anywhere to close', mapHouse: 'Dark cottage', mapLit: 'Lit', mapShop: 'Shop', mapYou: 'You', mapTip: 'Tap the map to enlarge', hudScore: 'Score', hudStar: 'Starlight', hudHouse: 'Cottages', hudLore: 'Stories', hudSec: 'Secrets', soundOn: 'Sound on', soundOff: 'Sound off', lvLore: 'Stories', lvLocked: 'Locked', lvHow: "Light the previous painting's cottages, then ride through its golden frame", soonCh: 'Coming soon', soonMeta: 'In the works', soonLine: 'New paintings are on the way.', fbAsk: 'Which painting should come next? Ideas and feedback welcome below.', fbK: 'Contact the maker',
     goalStar: 'Follow the arrow to collect starlight', goalHouse: (n) => `Light the dark cottages · ${n} left`, goalPortal: 'Ride through the golden frame', goalFull: 'Basket full — light a cottage',
     coachMove: 'Push the left stick to ride', coachMoveKey: 'Press W or ↑ to ride, A and D to turn', coachStar: 'Starlight in your basket — ride up to a dark cottage to light it', coachFly: 'Starlight is also flight energy: hold the bottom-right button to fly', coachFlyKey: 'Starlight is also flight energy: hold Space to fly', coachLore: 'A little frame nearby — ride over for its story', coachShop: 'Shops along the street: stop at a door to step inside', coachStuck: 'Stuck? Pull the stick back to reverse, then turn', coachStuckKey: 'Stuck? Press S or ↓ to reverse, then turn',
@@ -1198,6 +1198,148 @@ function townMats() { // the painted materials every house in every painting is 
   winMat.onBeforeCompile = (sh) => { sh.uniforms.uTime = windUniform; sh.vertexShader = 'varying vec3 vWw;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWw = (modelMatrix * vec4(transformed, 1.0)).xyz;'); sh.fragmentShader = 'uniform float uTime; varying vec3 vWw;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n gl_FragColor.rgb *= 0.95 + 0.06 * sin(uTime * (0.8 + fract(vWw.x * 0.13) * 0.7) + vWw.z * 0.3); // a lamp-lit room is never perfectly steady'); }; winMat.customProgramCacheKey = () => 'windowBreath';
   return { wallMat, roofMat, plasterMat, woodMat, shutMat, awnMat, winMat, lantMat };
 }
+// where each piece of knowledge waits: a small gilded easel with a glowing page, or (with a height) a frame floating in the sky. spots: { name: [x, z, air height or 0] }
+function placeLore(w, G, spots) {
+  const frameMat = new THREE.MeshLambertMaterial({ map: TX.gold, emissive: '#6a4a10' }), legMat = new THREE.MeshLambertMaterial({ color: '#5a3a22' });
+  const page = (() => { const cv = mkCanvas(128, 128), c = cv.getContext('2d'); c.fillStyle = '#fff4d0'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#c9a23a'; c.font = '82px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('📖', 64, 70); return texFrom(cv); })();
+  (w.p.lore || []).forEach((lo) => {
+    const sp = spots[lo.at]; if (!sp) return; const [x, z, air] = sp, g = new THREE.Group(), y = air ? air : roadY(x, z);
+    if (!air) { for (const [lx, rz] of [[-.45, .16], [.45, -.16], [0, 0]]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 2.6, 5), legMat); l.position.set(lx, 1.2, lx === 0 ? -.4 : 0); l.rotation.set(lx === 0 ? -.3 : 0, 0, rz); g.add(l); } }
+    const fr = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, .1), frameMat); fr.position.y = air ? 0 : 2.3; g.add(fr);
+    const pg = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .9), new THREE.MeshBasicMaterial({ map: page, color: new THREE.Color(1.5, 1.4, 1.2) })); pg.userData.noLit = true; pg.position.set(0, fr.position.y, .06); g.add(pg);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glowY, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55 })); glow.scale.set(5, 5, 1); glow.position.y = fr.position.y; g.add(glow);
+    if (air) g.scale.setScalar(3.2);
+    g.position.set(x, y, z); g.userData.noPaint = true; G.add(g);
+    if (!air) w.colliders.push({ x, z, r: .8 });
+    w.lore.push({ lo, g, glow, x, y: y + (air ? 0 : 2.3), z, air, got: (loreGot()[w.p.id] || []).includes(lo.id) });
+  });
+  w.anim.push((dt, tm) => { for (const k of w.lore) { k.g.rotation.y = Math.atan2(P.x - k.x, P.z - k.z); k.glow.material.opacity = k.got ? .12 : .45 + Math.sin(tm * 2.4 + k.x) * .2; k.g.position.y = k.y - (k.air ? 0 : 2.3) + (k.air ? Math.sin(tm * 1.2) * 1.5 : 0); } });
+}
+// App / H5 slots out in the countryside: no shopping street here, so each painting has a few stalls in its own idiom by the paths.
+// Each one opens exactly like a shop in town (ride up, step off, go in). Which shops appear rotates from painting to painting; one is always to let.
+const STALL_STYLE = { // roof: 'roof' (a pitched cover) or 'parasol'; cover and trim colours; what stands beside it
+  wheat: { roof: 'roof', cover: '#d8b860', trim: '#8a5a30', extra: 'sheaf' },
+  sunflowers: { roof: 'parasol', cover: '#f6d23a', trim: '#ffffff', extra: 'crate' },
+  rhone: { roof: 'roof', cover: '#2f4a8a', trim: '#d8b060', extra: 'lantern' },
+  almond: { roof: 'parasol', cover: '#f6e8ec', trim: '#7ab0a0', extra: 'bench' }
+};
+function buildStalls(w, G, st, C) {
+  const S = STALL_STYLE[w.p.id]; if (!S) return;
+  const apps = SHOPS.filter((d) => !d.rent && !d.builtin), lets = SHOPS.filter((d) => d.rent), k0 = PAINTINGS.findIndex((p) => p.id === w.p.id) * 3;
+  const defs = [apps[k0 % apps.length], apps[(k0 + 1) % apps.length], apps[(k0 + 2) % apps.length], lets[k0 % lets.length]].filter(Boolean);
+  const lanes = [...C.lanes].sort((a, b) => b.length - a.length), M = townMats(), wood = [], cover = [], trim = [], glow = [];
+  defs.forEach((def, i) => {
+    const L = lanes[i % lanes.length], f = [.34, .5, .62, .44][i], k = clamp(Math.round(f * (L.length - 1)), 2, L.length - 3);
+    const [x0, z0] = L[k - 1], [x1, z1] = L[k + 1], sg = Math.hypot(x1 - x0, z1 - z0) || 1, sd = i % 2 ? 1 : -1, nx = -(z1 - z0) / sg * sd, nz = (x1 - x0) / sg * sd;
+    const x = L[k][0] + nx * 8.5, z = L[k][1] + nz * 8.5, y = height(x, z), yaw = Math.atan2(-nx, -nz), H = M4(x, y, z, 0, yaw, 0);
+    const at = (g, m, list, col = [1, 1, 1]) => list.push([g, H.clone().multiply(m), col]);
+    at(new THREE.BoxGeometry(3.4, 1.25, 1.2), M4(0, .62, .5), wood, hex3('#a8733a'));                 // the counter
+    at(new THREE.BoxGeometry(3.6, .12, 1.4), M4(0, 1.3, .5), wood, hex3(S.trim));                     // its top
+    for (const sx of [-1.6, 1.6]) at(new THREE.CylinderGeometry(.08, .08, 3.4, 6), M4(sx, 1.7, -.2), wood, hex3('#6a4a2a'));
+    at(new THREE.BoxGeometry(3.4, 2.2, .1), M4(0, 2.2, -.3), wood, hex3('#8a5a30'));                  // back board
+    if (S.roof === 'roof') { at(new THREE.BoxGeometry(4.2, .14, 2.6), M4(0, 3.75, .45, -.28), cover, hex3(S.cover)); at(new THREE.BoxGeometry(4.2, .3, .06), M4(0, 3.38, 1.72), cover, hex3(S.trim)); }
+    else { at(new THREE.ConeGeometry(3.1, 1.1, 14, 1, true), M4(0, 4.3, .3), cover, hex3(S.cover)); at(new THREE.CylinderGeometry(.06, .06, 4.3, 5), M4(0, 2.15, -.42), wood, hex3('#ffffff')); } // the parasol's pole stands behind the name board
+    if (S.extra === 'sheaf' && TX.sprites2) spriteField(G, 'sheaf', 2.6, [[x + Math.cos(yaw) * 2.6, y - .1, z - Math.sin(yaw) * 2.6, 1]]);
+    if (S.extra === 'crate') for (const ox of [-2.4, 2.4]) at(new THREE.BoxGeometry(.9, .7, .9), M4(ox, .35, 1), wood, hex3('#b08a52'));
+    if (S.extra === 'lantern') for (const ox of [-1.9, 1.9]) { const p = new THREE.Vector3(ox, 3, 1.5).applyMatrix4(H); glow.push(p.x, p.y, p.z); }
+    if (S.extra === 'bench') at(new THREE.BoxGeometry(2.4, .12, .6), M4(0, .7, 2.6), wood, hex3('#a8733a'));
+    { // the name board along the top and the shop's emblem on the counter front
+      const tx = shopSign(def), F = new THREE.Vector3();
+      const band = new THREE.Mesh(new THREE.PlaneGeometry(3.3, .66), new THREE.MeshBasicMaterial({ map: tx.band, color: new THREE.Color(1.2, 1.15, 1.05) })); band.userData.noPaint = true; band.applyMatrix4(H.clone().multiply(M4(0, 2.62, -.22))); G.add(band);
+      const em = new THREE.Mesh(new THREE.PlaneGeometry(.9, .9), new THREE.MeshBasicMaterial({ map: tx.icon, color: new THREE.Color(1.2, 1.15, 1.05), transparent: true, alphaTest: .1 })); em.userData.noPaint = true; em.applyMatrix4(H.clone().multiply(M4(0, .7, 1.12))); G.add(em);
+      const door = F.set(0, 0, 1.6).applyMatrix4(H).clone(), stand = new THREE.Vector3(0, 0, 4.2).applyMatrix4(H);
+      w.shops.push({ def, door, stand, out: [Math.sin(yaw), Math.cos(yaw)], y }); w.lights.push({ x: stand.x, z: stand.z, r: 9, I: st.night ? .9 : .4 });
+    }
+    w.colliders.push({ x, z, r: 2.2 });
+  });
+  for (const [list, mat] of [[wood, M.woodMat], [cover, M.awnMat], [trim, M.woodMat]]) if (list.length) G.add(new THREE.Mesh(mergeGeos(list), mat));
+  if (glow.length) { const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(glow, 3)); G.add(new THREE.Points(gg, new THREE.PointsMaterial({ map: TX.glowY, size: 2.6, color: new THREE.Color(1.6, 1.1, .5), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))); }
+}
+// The countryside paintings get their own wonders: two star vortices, the knowledge frames, and two or three secret places drawn from the painting itself.
+function buildCountryWonders(w, G, st, C, farms) {
+  const won = won0(w), pid = w.p.id, M = townMats(), Pc = { walls: [], plaster: [], roofs: [], wood: [], shut: [], awn: [], wins: [], lant: [], flowers: [] };
+  const byLen = [...C.lanes].sort((a, b) => b.length - a.length);
+  const at = (L, f, side = 5.5) => { const k = clamp(Math.round(f * (L.length - 1)), 1, L.length - 2), [x0, z0] = L[k - 1], [x1, z1] = L[k + 1], sg = Math.hypot(x1 - x0, z1 - z0) || 1; return [L[k][0] - (z1 - z0) / sg * side, L[k][1] + (x1 - x0) / sg * side]; };
+  const pastEnd = (L, d) => { const a = L[L.length - 4], b = L[L.length - 1], sg = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [b[0] + (b[0] - a[0]) / sg * d, b[1] + (b[1] - a[1]) / sg * d]; };
+  const away = (a, r) => [Math.cos(a) * r, Math.sin(a) * r];
+  const sqA = Math.atan2(C.square[1], C.square[0]), gy = (x, z) => height(x, z);
+  const f0 = farms[0], f0d = Math.hypot(f0.x, f0.z) || 1, f1 = farms[1] || farms[0];
+  const spots = { start: [...at(C.lanes[0], .1), 0], square: [C.square[0] + 6, C.square[1] + 6, 0], farm: [f0.x * (f0d - 18) / f0d, f0.z * (f0d - 18) / f0d, 0], path: [...at(byLen[0], .72), 0], far: [...at(byLen[1] || byLen[0], .9), 0], field: [...away(sqA + 2.2, 120), 0], sky: [...away(sqA + 1, 60), 92] };
+  addVortices(won, G, [[...away(sqA + 2.6, 150).slice(0, 1), 92, away(sqA + 2.6, 150)[1]], [away(sqA - 1.8, 160)[0], 106, away(sqA - 1.8, 160)[1]]]);
+  const wood = hex3('#8a5a30'), H3 = (x, z, yaw, s2 = HS) => M4(x, gy(x, z) - .5, z, 0, yaw, 0, s2);
+  if (pid === 'wheat') {
+    { // where three paths meet, out in the wheat: a weathered signpost
+      const [x, z] = away(sqA + Math.PI, 13), y = gy(x, z), parts = [[new THREE.CylinderGeometry(.2, .24, 5.2, 6), M4(x, y + 2.6, z), wood]];
+      for (const [a, h2] of [[.3, 4.6], [2.4, 4.0], [4.3, 3.4]]) parts.push([new THREE.BoxGeometry(2.6, .55, .12), M4(x + Math.cos(a) * 1.25, y + h2, z - Math.sin(a) * 1.25, 0, a), hex3('#d8b880')]);
+      addSecret(w, G, 'crossroads', x, y + 1, z, 7, parts, () => { if (W.swoop) W.swoop.t = 0; burst(x, y + 3, z, '#2a2a3a', 30); });
+      w.colliders.push({ x, z, r: .6 }); spots.crossroads = [x + 4, z + 3, 0];
+    }
+    { // the church at Auvers, far over the fields, its roof the blue-violet of his painting of it
+      const [x, z] = away(sqA + Math.PI, 262), yaw = Math.atan2(-x, -z), H = H3(x, z, yaw, 1.4);
+      houseParts({ w: 20, d: 8.5, h: 7.5, rh: 4.6, wallC: '#cbbfa8', roofC: '#4a5a9a', door: false, chimney: false, simple: true, rows: [3.8], winH: 3.2, winW: 1.1, allLit: true }, Pc, H, H);
+      Pc.walls.push([new THREE.BoxGeometry(5.6, 17, 5.6), H.clone().multiply(M4(-12.5, 7.5, 0)), hex3('#bdb19a')]);
+      Pc.roofs.push([new THREE.ConeGeometry(4.4, 9, 4), H.clone().multiply(M4(-12.5, 20.5, 0, 0, Math.PI / 4, 0)), hex3('#3e4c8a')]);
+      w.colliders.push({ x, z, r: 15 });
+      const d = new THREE.Vector3(0, 0, 9).applyMatrix4(H); addSecret(w, G, 'auvers', d.x, gy(d.x, d.z) + 1, d.z, 9);
+    }
+  } else if (pid === 'sunflowers') {
+    { // the giant sunflower: a stem you fly up beside, a face as wide as a cottage
+      const [x, z] = away(sqA + 1.7, 96), y = gy(x, z), Hs = 30, face = Math.atan2(-x, -z), parts = [[new THREE.CylinderGeometry(.7, 1.1, Hs, 8), M4(x, y + Hs / 2, z), hex3('#4f7d32')]];
+      for (const [hy, a] of [[8, .4], [13, 2.6], [19, 4.4], [24, 1.3]]) parts.push([new THREE.SphereGeometry(1, 10, 6).scale(3.6, .3, 1.5), M4(x + Math.cos(a) * 2.6, y + hy, z + Math.sin(a) * 2.6, 0, -a, .35), hex3('#5a8a34')]);
+      const head = M4(x, y + Hs + 1, z, -.35, face, 0);
+      parts.push([new THREE.SphereGeometry(4.6, 24, 12).scale(1, 1, .38), head.clone().multiply(M4(0, 0, .4)), hex3('#5a3212')], [new THREE.SphereGeometry(4.9, 20, 10).scale(1, 1, .3), head.clone().multiply(M4(0, 0, -.5)), hex3('#4f7d32')]);
+      for (const [ring, n2, len, off, col] of [[0, 22, 3.6, 0, '#f4c21e'], [1, 18, 3.0, .5, '#e89a12']]) for (let k = 0; k < n2; k++) { const a = (k + off) / n2 * TAU, rr2 = 4.6 + len * .42; parts.push([new THREE.SphereGeometry(1, 10, 6).scale(len * .55, len * .2, .16), head.clone().multiply(M4(Math.cos(a) * rr2, Math.sin(a) * rr2, -.15 - ring * .25, 0, ring ? .25 : .12, a)), hex3(col)]); }
+      w.colliders.push({ x, z, r: 1.6 });
+      addSecret(w, G, 'giant', x, y + Hs + 4, z, 8, parts, () => { for (let k = 0; k < 6; k++) setTimeout(() => burst(x + rr(-6, 6), y + Hs + rr(0, 6), z + rr(-6, 6), '#ffd34a', 24), k * 180); });
+      spots.giant = [x + 6, z + 5, 0];
+    }
+    { // the Yellow House: his house in Arles, yellow walls and green shutters
+      const [x, z] = away(sqA - 2.3, 236), yaw = Math.atan2(-x, -z), H = H3(x, z, yaw);
+      houseParts({ w: 11, d: 7, h: 7.6, rh: 2.2, wallC: '#f2c43a', roofC: '#c86a4a', doorC: '#3f8a4a', shutC: '#3f8a4a', plaster: true, allLit: true, doorX: 0, chx: .3 }, Pc, H, H);
+      w.colliders.push({ x, z, r: 10, box: [Math.cos(yaw), Math.sin(yaw), 11 * HS / 2 + WALL_GAP, 7 * HS / 2 + WALL_GAP] });
+      const d = new THREE.Vector3(0, 0, 7 / 2 + 2.4).applyMatrix4(H); addSecret(w, G, 'yellowhouse', d.x, gy(d.x, d.z) + 1, d.z, 7); spots.yellowhouse = [d.x + 6, d.z, 0];
+    }
+  } else if (pid === 'rhone') {
+    const zr = (x) => riverZ(x);
+    // the Plough over the river, as in the painting: seven stars to join in order
+    addConstellation(won, G, [-46, 96, zr(-20) + 70], [[0, 0, 0], [7, 2, 0], [13, 1, 0], [19, -1, 0], [20, -7, 0], [28, -8, 0], [29, -2, 0]], 2.2, 'dipper');
+    spots.dipper = [-10, zr(-10) + 58, 82];
+    { // two boats drawn up at the bank, their lamps unlit until you come
+      const x = 26, z = zr(26) - 12, lamps = [];
+      if (TX.sprites2) spriteField(G, 'boat', 3.4, [[x - 3, gy(x - 3, z) - .1, z, 1.1, .5], [x + 4, gy(x + 4, z + 2) - .1, z + 2, 1, -.4]]);
+      for (const [lx, lz] of [[x - 3, z], [x + 4, z + 2]]) { const l = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glowY, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); l.scale.set(4, 4, 1); l.position.set(lx, gy(lx, lz) + 2.2, lz); G.add(l); lamps.push(l); }
+      const s2 = addSecret(w, G, 'boats', x, gy(x, z) + 1, z, 7, null, () => lamps.forEach((l) => { l.material.opacity = 1; w.lights.push({ x: l.position.x, z: l.position.z, r: 9, I: .8 }); }));
+      if (s2.got) lamps.forEach((l) => { l.material.opacity = 1; });
+      spots.bank = [x - 8, z - 6, 0]; spots.promenade = [...at(C.lanes[0], .62, -4.5), 0];
+    }
+    { const x = -70, z = zr(-70); addSecret(w, G, 'reflection', x, 1.2, z, 7, null, () => { for (let k = 0; k < 8; k++) setTimeout(() => burst(x + rr(-8, 8), -.8, z + rr(-5, 5), k % 2 ? '#ffe27a' : '#cfe3ff', 20), k * 140); }); }
+  } else if (pid === 'almond') {
+    { // a great almond branch across the sky, as close as the branches in the painting: fly along it to its tip
+      const [x, z] = away(sqA + 2.0, 110), y = gy(x, z), dir = sqA + 2.0 + Math.PI, ux = Math.cos(dir), uz = Math.sin(dir);
+      const pts = [[0, -2, 0], [2, 12, 1], [8, 28, -2], [20, 42, 3], [34, 50, -1], [48, 53, 2], [60, 49, 0]].map(([f, h2, s2]) => new THREE.Vector3(x + ux * f - uz * s2, y + h2, z + uz * f + ux * s2));
+      const curve = new THREE.CatmullRomCurve3(pts), tube = new THREE.TubeGeometry(curve, 40, 1.6, 8);
+      { const p2 = tube.attributes.position, c3 = new THREE.Vector3(); for (let k = 0; k < p2.count; k++) { const t2 = Math.floor(k / 9) / 40, cp = curve.getPoint(t2); c3.fromBufferAttribute(p2, k).sub(cp).multiplyScalar(1.3 - t2 * 1.05).add(cp); p2.setXYZ(k, c3.x, c3.y, c3.z); } tube.computeVertexNormals(); }
+      const twigs = []; for (let k = 0; k < 9; k++) { const t2 = .25 + k * .08, cp = curve.getPoint(t2), a = rr(0, TAU), L = rr(5, 10), e = cp.clone().add(new THREE.Vector3(Math.cos(a) * L * .7, rr(1, 4), Math.sin(a) * L * .7)); twigs.push([new THREE.TubeGeometry(new THREE.LineCurve3(cp, e), 2, .32, 5), null, hex3('#7a8a6a')]); }
+      G.add(new THREE.Mesh(mergeGeos([[tube, null, hex3('#8a9a78')], ...twigs]), paintable(Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true, map: TX.stroke || null, emissive: '#3a4a3a' }), { userData: { rim: true } }))));
+      const bl = [], bc = [], c = new THREE.Color(); for (let k = 0; k < 260; k++) { const cp = curve.getPoint(rr(.2, 1)); bl.push(cp.x + rr(-5, 5), cp.y + rr(-1, 4), cp.z + rr(-5, 5)); c.set(pick(['#ffffff', '#fff0f4', '#ffd8e4', '#f4fff0'])); bc.push(c.r * 1.3, c.g * 1.3, c.b * 1.3); }
+      const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bl, 3)); bg.setAttribute('color', new THREE.Float32BufferAttribute(bc, 3));
+      G.add(new THREE.Points(bg, new THREE.PointsMaterial({ map: TX.glowW, size: 2.4, vertexColors: true, transparent: true, depthWrite: false })));
+      w.colliders.push({ x, z, r: 1.6 });
+      const tip = pts[pts.length - 1];
+      addSecret(w, G, 'branch', tip.x, tip.y, tip.z, 8, null, () => { for (let k = 0; k < 10; k++) setTimeout(() => burst(tip.x + rr(-8, 8), tip.y + rr(-2, 6), tip.z + rr(-8, 8), k % 2 ? '#ffffff' : '#ffd8e4', 26), k * 150); });
+      const mid = curve.getPoint(.55); spots.branch = [mid.x, mid.z, mid.y + 6];
+    }
+    { // a cradle under an almond tree beside a farmhouse, a blue blanket in it
+      const fd = Math.hypot(f1.x, f1.z) || 1, x = f1.x * (fd - 16) / fd + 6, z = f1.z * (fd - 16) / fd, y = gy(x, z), yaw = Math.atan2(-x, -z);
+      const R = M4(x, y, z, 0, yaw, 0, 1.4), q = (g, m, col) => [g, R.clone().multiply(m), hex3(col)];
+      const parts = [q(new THREE.BoxGeometry(1.5, .7, 2.6), M4(0, .85, 0), '#b07a42'), q(new THREE.BoxGeometry(1.3, .3, 2.3), M4(0, 1.15, 0), '#3a6ab8'), q(new THREE.TorusGeometry(1.6, .09, 5, 16, 1.1), M4(.75, 1.7, 0, 0, Math.PI / 2, Math.PI / 2 + 1.1 / 2 + Math.PI), '#8a5a30'), q(new THREE.TorusGeometry(1.6, .09, 5, 16, 1.1), M4(-.75, 1.7, 0, 0, Math.PI / 2, Math.PI / 2 + 1.1 / 2 + Math.PI), '#8a5a30'), q(new THREE.BoxGeometry(1.6, 1.1, .12), M4(0, 1.35, -1.25), '#b07a42')];
+      if (TX.sprites2) spriteField(G, 'almondtree', 11, [[x - 4, y - .2, z - 3, 1.1]]);
+      addSecret(w, G, 'cradle', x, y + 1, z, 5.5, parts); w.colliders.push({ x, z, r: 1.6 }); spots.cradle = [x + 4, z + 4, 0];
+    }
+  }
+  for (const [list, mat] of [[Pc.walls, M.wallMat], [Pc.plaster, M.plasterMat], [Pc.roofs, M.roofMat], [Pc.wood, M.woodMat], [Pc.shut, M.shutMat], [Pc.awn, M.awnMat], [Pc.wins, M.winMat], [Pc.lant, M.lantMat]]) if (list && list.length) G.add(new THREE.Mesh(mergeGeos(list), mat));
+  placeLore(w, G, spots);
+}
 // the wonders a painting can hold (vortices, shooting stars, a constellation, secrets); a world gets the set on first use
 function won0(w) { return w.won || (w.won = { vortex: [], meteors: [], stars: [], starNext: 0, secrets: [], bellT: 40, doves: [], meteorT: 14, ride: null }); }
 // the café itself: a long yellow wall, a great sloping awning lit from beneath, the terrace boards, the gas lantern on its bracket
@@ -1230,7 +1372,12 @@ function buildCafe(w, G, V, P) {
     const lamp = new THREE.Mesh(new THREE.BoxGeometry(.9, 1.1, .9), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.8, .7) })); lamp.material.userData.noLit = true; lamp.position.set(lx, ly, lz); G.add(lamp);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glowY, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .9 })); halo.scale.set(9, 9, 1); halo.position.copy(lamp.position); G.add(halo);
     c.lantern = [lx, ly, lz];
+    addSecret(w, G, 'lantern', lx, ly - 1, lz, 3.6);
   }
+  // the terrace itself, and the top of the tower at the end of the street
+  addSecret(w, G, 'terrace', c.terrace[0], y0 + 1.5, c.terrace[1], 4.5);
+  { const tt = won0(w).towerTop; if (tt) addSecret(w, G, 'tower', tt[0], tt[1] - 6, tt[2], 9); }
+  addVortices(won0(w), G, [[-120, 96, 110], [140, 104, -60]]);
   // the light that makes the painting: a yellow pool over the terrace and out across the cobbles
   for (let x = L + 4; x < R; x += 8) w.lights.push({ x, z: (front + zOut) / 2, r: 15, I: 1.5 }, { x, z: zOut + 7, r: 13, I: .8 });
   // the tree that leans in at the right of the painting, and a second across the square
@@ -1356,23 +1503,9 @@ function buildVillage(w, G, V, addCypresses) {
   }
   buildTownsfolk(w, G, V);
   if (w.p.id === 'starry') buildWonders(w, G, V);
-  { // where each piece of knowledge waits: a small gilded easel with a glowing page, or a star in the sky
+  { // where each piece of knowledge waits
     const L0 = V.lanes[0], t = V.tree, last = L0[L0.length - 6], ex = last[0] * 1.08, ez = last[1] * 1.08, td = Math.hypot(t.x, t.z) || 1;
-    const spots = V.spots || { start: [L0[16][0], L0[16][1], 0], edge: [ex, ez, 0], church: [V.church.x + 10, V.church.z - 13, 0], cypress: [t.x - t.x / td * 12, t.z - t.z / td * 12, 0], venus: [t.x / td * 175, t.z / td * 175, 82], sky: [-60, 110, 120] };
-    const frameMat = new THREE.MeshLambertMaterial({ map: TX.gold, emissive: '#6a4a10' }), legMat = new THREE.MeshLambertMaterial({ color: '#5a3a22' });
-    const page = (() => { const cv = mkCanvas(128, 128), c = cv.getContext('2d'); c.fillStyle = '#fff4d0'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#c9a23a'; c.font = '82px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('📖', 64, 70); return texFrom(cv); })();
-    (w.p.lore || []).forEach((lo) => {
-      const sp = spots[lo.at]; if (!sp) return; const [x, z, air] = sp, g = new THREE.Group(), y = air ? air : roadY(x, z);
-      if (!air) { for (const [lx, rz] of [[-.45, .16], [.45, -.16], [0, 0]]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 2.6, 5), legMat); l.position.set(lx, 1.2, lx === 0 ? -.4 : 0); l.rotation.set(lx === 0 ? -.3 : 0, 0, rz); g.add(l); } }
-      const fr = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, .1), frameMat); fr.position.y = air ? 0 : 2.3; g.add(fr);
-      const pg = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .9), new THREE.MeshBasicMaterial({ map: page, color: new THREE.Color(1.5, 1.4, 1.2) })); pg.userData.noLit = true; pg.position.set(0, fr.position.y, .06); g.add(pg);
-      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glowY, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55 })); glow.scale.set(5, 5, 1); glow.position.y = fr.position.y; g.add(glow);
-      if (air) g.scale.setScalar(3.2);
-      g.position.set(x, y, z); g.userData.noPaint = true; G.add(g);
-      if (!air) w.colliders.push({ x, z, r: .8 });
-      w.lore.push({ lo, g, glow, x, y: y + (air ? 0 : 2.3), z, air, got: (loreGot()[w.p.id] || []).includes(lo.id) });
-    });
-    w.anim.push((dt, tm) => { for (const k of w.lore) { k.g.rotation.y = Math.atan2(P.x - k.x, P.z - k.z); k.glow.material.opacity = k.got ? .12 : .45 + Math.sin(tm * 2.4 + k.x) * .2; k.g.position.y = k.y - (k.air ? 0 : 2.3) + (k.air ? Math.sin(tm * 1.2) * 1.5 : 0); } });
+    placeLore(w, G, V.spots || { start: [L0[16][0], L0[16][1], 0], edge: [ex, ez, 0], church: [V.church.x + 10, V.church.z - 13, 0], cypress: [t.x - t.x / td * 12, t.z - t.z / td * 12, 0], venus: [t.x / td * 175, t.z / td * 175, 82], sky: [-60, 110, 120] });
   }
   // the great cypress and its kin, olive trees, haystacks, sunflowers, wheat: all painted plants standing in the field
   {
@@ -1807,6 +1940,7 @@ function buildWorld(idx, night) {
     for (const [list, mat] of [[Pc.walls, M.wallMat], [Pc.plaster, M.plasterMat], [Pc.roofs, M.roofMat], [Pc.wood, M.woodMat], [Pc.shut, M.shutMat], [Pc.awn, M.awnMat], [Pc.wins, M.winMat], [Pc.lant, M.lantMat]]) if (list && list.length) G.add(new THREE.Mesh(mergeGeos(list), mat));
     if (TX.sprites) for (const kind of ['lavender', 'rose']) spriteField(G, kind, .95, Pc.flowers.filter((f) => f[4] === kind));
     buildCountryLife(w, G, st, country, farms); buildAmbient(w, G, st);
+    buildCountryWonders(w, G, st, country, farms); buildStalls(w, G, st, country);
   }
 
   // ---- starlight orbs (Points) & rings
@@ -2281,7 +2415,7 @@ function updateHUD(force) {
   setT(el.lit, 'l', String(W.houses.filter((h) => h.lit).length)); setT(el.houses, 'h', String(W.houses.length));
   const full = P.carry >= P.cap; if (hc.full !== full) { hc.full = full; el.basket.classList.toggle('full', full); }
   setT(el.pct, 'p', String(paintPct()));
-  { const sg = `${secretsGot().length}/${SECRET_IDS.length}`; if (hc.sec !== sg) { hc.sec = sg; $('#hSec').textContent = sg; $('#hSecBox').classList.toggle('hidden', !W.won); } }
+  { const [n, tt] = secretsHere(W.p.id), sg = `${n}/${tt}`; if (hc.sec !== sg) { hc.sec = sg; $('#hSec').textContent = sg; $('#hSecBox').classList.toggle('hidden', !tt); } }
   { const [n, tt] = loreCount(W.p.id); if (hc.lore !== `${n}/${tt}`) { hc.lore = `${n}/${tt}`; $('#hLore').textContent = hc.lore; $('#hLoreBox').classList.toggle('hidden', !tt); } }
   const ew = Math.round(P.energy * 100) + '%'; if (hc.e !== ew) { hc.e = ew; el.eFill.style.width = ew; }
 }
@@ -2612,6 +2746,7 @@ function enterShop() {
   shopFrom = [P.x + Math.cos(P.yaw) * 1.6, P.z - Math.sin(P.yaw) * 1.6]; riderOnBike(false); vincent.g.visible = true; AU.play('jump');
 }
 function openShopPanel() {
+  { const back = t(W.village ? 'shopBack' : 'shopBackPath'); $('#shopLeave').textContent = back; $('#shopBackTop span').textContent = back; $('#shopBackTop').setAttribute('aria-label', back); } // out in the fields there is no street to go back to
   const d = shopNow.def, body = $('#shopBody'), open = $('#shopOpen'), get = $('#shopGet'), ic = $('#shopIcon');
   ic.textContent = ''; if (d.img) { const im = document.createElement('img'); im.src = d.img; im.alt = ''; ic.appendChild(im); } else ic.textContent = d.icon || '★';
   ic.style.setProperty('--shop', d.color || '#2f6fd0');
@@ -2674,12 +2809,12 @@ $('#shopLeave').addEventListener('click', leaveShop);
 // ------------------------------------------------------------------ wonders: things to find by wandering and flying
 // Star vortices you can ride, shooting stars to fly through, a constellation to join up in the sky,
 // the church bell and its doves, and four secret places. Built for the Starry Night village.
-const SECRET_IDS = ['nest', 'spire', 'roofcat', 'easel'];
+const SECRETS = { starry: ['nest', 'spire', 'roofcat', 'easel'], wheat: ['crossroads', 'auvers'], sunflowers: ['giant', 'yellowhouse'], rhone: ['boats', 'reflection'], cafe: ['terrace', 'lantern', 'tower'], almond: ['branch', 'cradle'] }; // each painting keeps its own
+const secretsHere = (pid) => { const all = SECRETS[pid] || [], got = secretsGot(); return [all.filter((id) => got.includes(id)).length, all.length]; };
 const secretsGot = () => store.get('secrets', []);
-function buildWonders(w, G, V) {
-  const won = w.won = { vortex: [], meteors: [], stars: [], starNext: 0, secrets: [], bellT: 40, doves: [], meteorT: 14, ride: null };
-  // --- star vortices: spiral discs of golden sparks, turning slowly in the sky
-  for (const [x, y, z] of [[10, 78, -150], [150, 92, 70], [-145, 108, 40]]) {
+// vortices: spiral discs of golden sparks turning slowly in the sky; fly into one and it carries you round and up
+function addVortices(won, G, list) {
+  for (const [x, y, z] of list) {
     const N = isMobile ? 420 : 700, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), c = new THREE.Color();
     for (let k = 0; k < N; k++) { const f = k / N, arm = k % 3, a = f * 9 + arm * TAU / 3 + rr(-.22, .22), r = 1.2 + f * 12.5 + rr(-.6, .6); pos[k * 3] = Math.cos(a) * r; pos[k * 3 + 1] = rr(-.5, .5) * (1 - f) * 2; pos[k * 3 + 2] = Math.sin(a) * r; c.set(pick(['#fff3b0', '#ffd34a', '#bcd8ff', '#ffffff'])).multiplyScalar(1.6 - f); col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -2688,18 +2823,31 @@ function buildWonders(w, G, V) {
     const grp = new THREE.Group(); grp.add(pts, core); grp.position.set(x, y, z); grp.rotation.x = .35; G.add(grp);
     won.vortex.push({ grp, pts, x, y, z, cool: 0 });
   }
-  // --- a constellation: five faint stars in the shape of a sunflower's stem and bloom; touch them in turn
-  { const base = [-40, 128, -60], shape = [[0, 0, 0], [6, 9, 2], [3, 19, -2], [-6, 25, 1], [8, 27, 0]];
-    shape.forEach(([dx, dy, dz], k) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.halo, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55, fog: false })); s.scale.set(6, 6, 1); s.position.set(base[0] + dx * 1.6, base[1] + dy * 1.6, base[2] + dz * 1.6); G.add(s); won.stars.push({ s, lit: false, k }); });
-    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(new Array(shape.length * 3).fill(0), 3)); lg.setDrawRange(0, 0);
-    won.lines = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: new THREE.Color(2, 1.7, .9), transparent: true, opacity: .9 })); won.lines.frustumCulled = false; G.add(won.lines); }
+}
+// a constellation: faint stars to touch in turn; the line between them draws itself, and its name (const_<name>) is announced when it closes
+function addConstellation(won, G, base, shape, sc, name) {
+  shape.forEach(([dx, dy, dz], k) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.halo, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55, fog: false })); s.scale.set(6, 6, 1); s.position.set(base[0] + dx * sc, base[1] + dy * sc, base[2] + dz * sc); G.add(s); won.stars.push({ s, lit: false, k }); });
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(new Array(shape.length * 3).fill(0), 3)); lg.setDrawRange(0, 0);
+  won.lines = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: new THREE.Color(2, 1.7, .9), transparent: true, opacity: .9 })); won.lines.frustumCulled = false; G.add(won.lines); won.constName = name;
+}
+// a secret place: whatever marks it (parts), a soft glow, and what happens when it is found
+function addSecret(w, G, id, x, y, z, r, parts, onFind) {
+  const won = won0(w);
+  if (parts && parts.length) G.add(new THREE.Mesh(mergeGeos(parts), won.smat || (won.smat = paintable(Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true }), { userData: { rim: true } })))));
+  const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glowY, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .35 })); gl.scale.set(4, 4, 1); gl.position.set(x, y + 1.2, z); G.add(gl);
+  const s = { id, x, y, z, r, gl, got: secretsGot().includes(id), onFind }; won.secrets.push(s); return s;
+}
+function buildWonders(w, G, V) {
+  const won = won0(w);
+  addVortices(won, G, [[10, 78, -150], [150, 92, 70], [-145, 108, 40]]);
+  // a constellation: five faint stars in the shape of a sunflower's stem and bloom
+  addConstellation(won, G, [-40, 128, -60], [[0, 0, 0], [6, 9, 2], [3, 19, -2], [-6, 25, 1], [8, 27, 0]], 1.6, 'sunflower');
   // --- doves that live in the church tower
   { const c = V.church, CS = 1.3, top = height(c.x, c.z) - .4 + 34 * CS; won.towerTop = [c.x + Math.cos(c.yaw) * 14.5 * CS, top, c.z - Math.sin(c.yaw) * 14.5 * CS];
     const mat = new THREE.MeshBasicMaterial({ map: TX.crow, color: new THREE.Color(1.9, 1.9, 2.1), transparent: true, alphaTest: .3, side: THREE.DoubleSide }); mat.userData.noLit = true;
     for (let k = 0; k < 9; k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .75), mat); m.visible = false; G.add(m); won.doves.push({ m, a: k / 9 * TAU, t: 0 }); } }
   // --- secrets: a nest of golden eggs atop the great cypress, the very tip of the spire, a black cat on a rooftop, Vincent's own easel out in the fields
-  const got = secretsGot(), mat = paintable(Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true }), { userData: { rim: true } }));
-  const mark = (id, x, y, z, r, parts) => { if (parts && parts.length) { const m = new THREE.Mesh(mergeGeos(parts), mat); G.add(m); } const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glowY, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .35 })); gl.scale.set(4, 4, 1); gl.position.set(x, y + 1.2, z); G.add(gl); won.secrets.push({ id, x, y, z, r, gl, got: got.includes(id) }); };
+  const mark = (id, x, y, z, r, parts) => addSecret(w, G, id, x, y, z, r, parts);
   { const t = V.tree, y = height(t.x, t.z) - 1.5 + 20 * 2.3 * .93, P2 = [[new THREE.TorusGeometry(.8, .3, 6, 14), M4(t.x, y, t.z, Math.PI / 2), hex3('#8a6a3a')], [new THREE.CircleGeometry(.75, 12), M4(t.x, y - .15, t.z, -Math.PI / 2), hex3('#5a4428')]];
     for (const [dx, dz] of [[-.25, 0], [.25, .1], [0, -.25]]) P2.push([new THREE.SphereGeometry(.22, 10, 8), M4(t.x + dx, y + .05, t.z + dz, 0, 0, 0, 1, 1.3), hex3('#ffd34a')]); mark('nest', t.x, y, t.z, 5, P2); }
   { const [x, y, z] = won.towerTop; mark('spire', x, y + 25, z, 7, null); }
@@ -2718,7 +2866,7 @@ function buildWonders(w, G, V) {
 function discover(s) {
   if (s.got) return; s.got = true; const got = secretsGot(); if (!got.includes(s.id)) { got.push(s.id); store.set('secrets', got); }
   score += 50; AU.play('secret'); burst(s.x, s.y + 1, s.z, '#ffe27a', 28);
-  const n = secretsGot().length; banner(`${t('secretFound')} ${n}/${SECRET_IDS.length}`, t('secret_' + s.id)); updateHUD(true);
+  const [n, tt] = secretsHere(W.p.id); banner(`${t('secretFound')} ${n}/${tt}`, t('secret_' + s.id)); if (s.onFind) s.onFind(); updateHUD(true);
 }
 let bannerT = 0, bannerUntil = 0;
 const bannerQ = [];
@@ -2734,9 +2882,9 @@ function updateWonders(dt, tm) {
     P.x = v.x + Math.cos(r.a) * rad; P.z = v.z + Math.sin(r.a) * rad; P.y = v.y - 4 + e * 34; P.yaw = Math.atan2(-Math.sin(r.a), Math.cos(r.a)) + Math.PI; P.vy = 6; P.flying = true; P.onGround = false; P.energy = 1; P.speed = 26; P.roll = -.6;
     if (tm % .05 < dt) burst(P.x, P.y + 1, P.z, '#ffe27a', 2);
     if (r.t >= 3.2) { won.ride = null; score += 60; P.yaw = Math.atan2(P.x - v.x, P.z - v.z); toast(t('vortexOut') + ' +60', 1400); } }
-  // shooting stars
+  // shooting stars (night skies only)
   won.meteorT -= dt;
-  if (won.meteorT <= 0) { won.meteorT = rr(22, 38); const a = rr(0, TAU), b = a + Math.PI + rr(-.6, .6), r0 = 260, h0 = rr(85, 125), from = [Math.cos(a) * r0, h0 + 30, Math.sin(a) * r0], to = [Math.cos(b) * r0, h0 - 20, Math.sin(b) * r0];
+  if (won.meteorT <= 0 && W.st.night) { won.meteorT = rr(22, 38); const a = rr(0, TAU), b = a + Math.PI + rr(-.6, .6), r0 = 260, h0 = rr(85, 125), from = [Math.cos(a) * r0, h0 + 30, Math.sin(a) * r0], to = [Math.cos(b) * r0, h0 - 20, Math.sin(b) * r0];
     const head = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.halo, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); head.scale.set(7, 7, 1); W.group.add(head);
     won.meteors.push({ from, to, t: 0, dur: 7, head, trail: [], wished: false }); if (playing) { toast(t('meteorSeen'), 2200); AU.play('meteor'); } }
   for (let i = won.meteors.length - 1; i >= 0; i--) { const m = won.meteors[i]; m.t += dt; const e = Math.min(1, m.t / m.dur), x = lerp(m.from[0], m.to[0], e), y = lerp(m.from[1], m.to[1], e), z = lerp(m.from[2], m.to[2], e);
@@ -2748,9 +2896,9 @@ function updateWonders(dt, tm) {
   { const nx = won.stars[won.starNext]; if (playing && nx && Math.hypot(P.x - nx.s.position.x, P.y - nx.s.position.y, P.z - nx.s.position.z) < 7) {
       nx.lit = true; won.starNext++; AU.play('orb', 6 + won.starNext); burst(nx.s.position.x, nx.s.position.y, nx.s.position.z, '#fff3b0', 14);
       const pa = won.lines.geometry.attributes.position; won.stars.forEach((s, k) => pa.setXYZ(k, s.s.position.x, s.s.position.y, s.s.position.z)); pa.needsUpdate = true; won.lines.geometry.setDrawRange(0, won.starNext);
-      if (won.starNext === won.stars.length) { score += 120; AU.play('complete'); banner(t('constK'), t('constT')); } } }
+      if (won.starNext === won.stars.length) { score += 120; AU.play('complete'); banner(t('constK'), t('const_' + won.constName)); } } }
   // the bell, and the doves it sends up
-  won.bellT -= dt; if (won.bellT <= 0) { won.bellT = 95; const d = Math.hypot(P.x - won.towerTop[0], P.z - won.towerTop[2]); if (playing) AU.play('bell', clamp(1 - d / 260, .25, 1)); won.doves.forEach((dv) => { dv.t = 0.01; dv.m.visible = true; }); }
+  won.bellT -= dt; if (won.bellT <= 0 && won.towerTop) { won.bellT = 95; const d = Math.hypot(P.x - won.towerTop[0], P.z - won.towerTop[2]); if (playing) AU.play('bell', clamp(1 - d / 260, .25, 1)); won.doves.forEach((dv) => { dv.t = 0.01; dv.m.visible = true; }); }
   for (const dv of won.doves) { if (dv.t <= 0) continue; dv.t += dt; const e = dv.t, a = dv.a + e * .8, r = 2 + e * 5, [tx, ty, tz] = won.towerTop;
     dv.m.position.set(tx + Math.cos(a) * r, ty + 6 + e * 3 + Math.sin(e * 3 + dv.a) * 2, tz + Math.sin(a) * r); dv.m.rotation.y = -a; dv.m.scale.y = .7 + Math.abs(Math.sin(tm * 12 + dv.a)) * .6;
     if (e > 9) { dv.t = 0; dv.m.visible = false; } }
@@ -2838,7 +2986,8 @@ function update(dt) {
   if (state === 'shop') P.speed = 0;
   if (waterAt(P.x, P.z) && P.onGround) P.speed = Math.min(P.speed, 7);
   P.yaw -= steer * dt * (1.6 + (P.flying ? .2 : 0)) * clamp(P.speed / 10, .5, 1.3);
-  if (playing && W.village && P.onGround && Math.abs(steer) < .15 && P.speed > 2) {
+  const inSquare = W.village && W.village.plaza && Math.abs(P.x) < W.village.plaza.PX + 2 && Math.abs(P.z) < W.village.plaza.PZ + 2; // an open square has no lane to keep to
+  if (playing && W.village && !inSquare && P.onGround && Math.abs(steer) < .15 && P.speed > 2) {
     let bd = 64, bt = null;
     for (const L of W.village.lanes) for (let i = 1; i < L.length - 1; i += 2) { const dx = L[i][0] - P.x, dz = L[i][1] - P.z, d2 = dx * dx + dz * dz; if (d2 < bd) { bd = d2; bt = [L[i + 1][0] - L[i - 1][0], L[i + 1][1] - L[i - 1][1], dx, dz]; } }
     if (bt) {

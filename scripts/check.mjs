@@ -283,6 +283,12 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   const over = /<div id="over"[\s\S]*?class="fb-links"[\s\S]*?<\/div>\s*<\/div>/.test(html);
   if (!links.every((l) => js.includes(l)) || !/lv soon/.test(js) || !panel || !over) report('联系方式缺了：game3d.js 的 FEEDBACK 要有 wonderelian.com、小红书、抖音、X、TikTok 五个链接，选关条末尾要有「敬请期待」卡（lv soon），index.html 要有带返回按钮的 #contact 面板，结算面板 #over 底部要有 .fb-links。');
 }
+// 屏幕中央的大字横幅（找到秘密、连成星座、赢了挑战、全部点亮）靠 show 这个类淡入淡出；给它加 hidden 会让它整局都出不来。
+{
+  const js = read(gameFile) ?? '';
+  if (/hide\(\$\('#banner'\)\)|\$\('#banner'\)\.classList\.add\('hidden'\)/.test(js)) report('别用 hide() 藏 #banner：它没有对应的 show()，藏一次之后所有横幅都不再出现。要收起横幅用 classList.remove(\'show\')。');
+  if (!/banner\(`\$\{W\.p\.title\[lang\]\}/.test(js)) report('点亮全部小屋的那一刻要用 banner() 打出画名和奖励分（game3d.js 的 completeWorld），这是一幅画的高潮，不能只弹一行小提示。');
+}
 // 页面脚本必须能被浏览器解析：一处语法错误会让游戏卡在加载画面。
 {
   const { execFileSync } = await import('node:child_process');

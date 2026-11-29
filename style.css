@@ -169,6 +169,7 @@ html:lang(en) .intro-title { font: 500 38px/1.15 var(--display); letter-spacing:
 #loading { background: radial-gradient(ellipse at 50% 42%, #142554, #050816 72%); }
 .loader { display: flex; flex-direction: column; align-items: center; gap: 18px; font: 300 13px var(--sans); letter-spacing: .4em; color: var(--ink-2); }
 .spin { width: 120px; height: 1px; background: rgba(244, 239, 226, .16); position: relative; overflow: hidden; }
+.spin::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--p, 0%); background: var(--gold); opacity: .75; transition: width .5s var(--ease); }
 .spin::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; background: linear-gradient(90deg, transparent, var(--gold), transparent); animation: sweep 1.4s ease-in-out infinite; }
 @keyframes sweep { from { left: -40%; } to { left: 100%; } }
 .fatal { text-align: center; line-height: 1.8; letter-spacing: .06em; color: var(--ink); margin: 0; max-width: 420px; }
@@ -523,3 +524,12 @@ html:lang(en) .fb-ask { font: 400 13px/1.6 var(--label); letter-spacing: .02em; 
 .card .fb .fb-links a { padding: 7px 11px; font-size: 11px; }
 @media (prefers-reduced-motion: reduce) { .soon-sun { animation: none; } }
 .fb-ask span { display: inline-block; }
+/* mouse-and-keyboard machines: no touch stick drawn over the painting (it still appears while dragged with the mouse) */
+.keys #joyBase:not(.active), .keys #joyHint { display: none; }
+.keys #btnAct .a2 { letter-spacing: .12em; }
+/* a banner and a small hint can arrive together (lighting the last cottage also scores a streak): the hint steps down instead of printing over it */
+.toast { transition: opacity .35s, transform .35s var(--ease), margin-top .35s var(--ease); }
+.banner.show ~ .toast { margin-top: 124px; }
+/* centred with left:50%, a box only gets half the screen to lay its text out in unless told its own width */
+.banner { width: max-content; max-width: 88vw; box-sizing: border-box; }
+@media (max-width: 560px) { .banner { padding-left: 22px; padding-right: 22px; } .banner-k { letter-spacing: .34em; } }

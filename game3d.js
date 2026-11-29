@@ -41,7 +41,7 @@ const T = {
     ok: '明白了', back: '返回', paused: '暂停', resume: '继续', menu: '主菜单', finish: '结束骑行',
     overTitle: '今夜的骑行结束了', newBest: '新纪录！', worlds: '穿过的画', painted: '点亮进度', houses: '点亮小屋',
     again: '再骑一次', share: '分享', save: '保存这张画', entering: '— 进入画作 —', loading: '正在调色…', energy: '飞行能量',
-    joyHint: '左手拖摇杆：转向 / 加减速', act1: '跳', act2: '按住飞',
+    joyHint: '左手拖摇杆：转向 / 加减速', act1: '跳', act2: '按住飞', act2Key: '空格 · 按住飞',
     galleryNote: '骑进画作解锁故事；点亮全部小屋后，穿金色画框进下一幅。',
     locked: '尚未入画', unlockedNew: '新解锁：',
     how1: '左手推摇杆骑行：上推前进，下拉刹车或倒车；电脑按 WASD 或方向键。',
@@ -73,7 +73,7 @@ const T = {
     ok: 'Got it', back: 'Back', paused: 'Paused', resume: 'Resume', menu: 'Menu', finish: 'End ride',
     overTitle: "Tonight's ride is over", newBest: 'New best!', worlds: 'Paintings crossed', painted: 'Lit so far', houses: 'Windows lit',
     again: 'Ride again', share: 'Share', save: 'Save this picture', entering: '— entering the painting —', loading: 'Mixing colours…', energy: 'Flight energy',
-    joyHint: 'Left stick: steer / speed', act1: 'JUMP', act2: 'hold to fly',
+    joyHint: 'Left stick: steer / speed', act1: 'JUMP', act2: 'hold to fly', act2Key: 'SPACE · hold',
     galleryNote: 'Ride into a painting to unlock its story; light all cottages to open the golden frame.',
     locked: 'Not reached yet', unlockedNew: 'Unlocked: ',
     how1: 'Drag the left stick to ride: up to speed up, down to brake and reverse. WASD or arrow keys on desktop.',
@@ -107,6 +107,8 @@ const t = (k) => T[lang][k] ?? k;
 // ------------------------------------------------------------------ renderer
 const stage = $('#stage');
 const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && window.innerWidth < 1100);
+const hasKeys = !isMobile && !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches); // a mouse-and-keyboard machine: the touch stick stays out of the picture
+if (hasKeys) document.documentElement.classList.add('keys');
 function fatal(err) {
   $('#fatal').classList.remove('hidden'); document.querySelector('#loading .spin').style.display = 'none';
   document.querySelector('#loading [data-i="loading"]').style.display = 'none';
@@ -843,6 +845,7 @@ function updateBubbles(dt) {
     b.el.style.transform = `translate(-50%, -100%) translate(${((bubV.x * .5 + .5) * window.innerWidth).toFixed(1)}px, ${((-bubV.y * .5 + .5) * window.innerHeight).toFixed(1)}px)`;
   }
 }
+const WALL_GAP = 1.55; // how far the bike's middle stays from a house wall: the hat brim and handlebars must not sink into the plaster
 const ROAD_LIFT = .19;
 const roadY = (x, z) => height(x, z) + ROAD_LIFT;
 function buildTownsfolk(w, G, V) {
@@ -1135,7 +1138,7 @@ function buildVillage(w, G, V, addCypresses) {
   const P = { walls: [], plaster: [], roofs: [], wood: [], shut: [], awn: [], wins: [], lant: [], flowers: [] };
   const put0 = (list, g, m) => { if (list) list.push([g, m, [1, 1, 1]]); };
   for (const h of V.houses) {
-    w.colliders.push({ x: h.x, z: h.z, r: h.r, box: [Math.cos(h.yaw), Math.sin(h.yaw), h.w / 2 + 1.25, h.d / 2 + 1.25] });
+    w.colliders.push({ x: h.x, z: h.z, r: h.r, box: [Math.cos(h.yaw), Math.sin(h.yaw), h.w / 2 + WALL_GAP, h.d / 2 + WALL_GAP] });
     const H = M4(h.x, height(h.x, h.z) - .5, h.z, 0, h.yaw, 0, HS);
     houseParts({ ...h, w: h.w / HS, d: h.d / HS }, h.light ? { ...P, wins: (h.winParts = []) } : P, H, H); // a cottage waiting for its light keeps its own panes
     if (h.shop) { // the name over the door, a little sign hung out over the street, and where to stop
@@ -1682,7 +1685,7 @@ function buildWorld(idx, night) {
       h.r = Math.max(h.w, h.d) * .52; h.winParts = [];
       const H = M4(x, height(x, z) - .5, z, 0, yaw, 0, HS); houseParts({ ...h, w: h.w / HS, d: h.d / HS }, { ...Pc, wins: h.winParts }, H, H);
       const lp = new THREE.Vector3(0, 0, h.d / HS / 2 + 1.6).applyMatrix4(H); h.lx = lp.x; h.lz = lp.z; w.lights.push({ x: lp.x, z: lp.z, r: 8, I: .45 });
-      w.colliders.push({ x, z, r: h.r, box: [Math.cos(yaw), Math.sin(yaw), h.w / 2 + 1.25, h.d / 2 + 1.25] });
+      w.colliders.push({ x, z, r: h.r, box: [Math.cos(yaw), Math.sin(yaw), h.w / 2 + WALL_GAP, h.d / 2 + WALL_GAP] });
       addLightHouse(h); farms.push(h);
     }
     for (const [list, mat] of [[Pc.walls, M.wallMat], [Pc.plaster, M.plasterMat], [Pc.roofs, M.roofMat], [Pc.wood, M.woodMat], [Pc.shut, M.shutMat], [Pc.awn, M.awnMat], [Pc.wins, M.winMat], [Pc.lant, M.lantMat]]) if (list && list.length) G.add(new THREE.Mesh(mergeGeos(list), mat));
@@ -2018,7 +2021,7 @@ function placePlayerStart() {
 
 function loadWorld(idx) {
   if (W) { scene.remove(W.group); disposeGroup(W.group); }
-  shopNear = null; hide($('#shopPrompt')); hide($('#banner')); closeLore(); coach.hide(); hc.goal = null;
+  shopNear = null; hide($('#shopPrompt')); $('#banner').classList.remove('show'); closeLore(); coach.hide(); hc.goal = null;
   buildWorld(idx); resetPaint(state !== 'play'); if (state === 'play') paintAt(0, 0, 13);
   if (!rider) { rider = buildRider(); scene.add(rider.g); }
   setRiderCanvas(W.i);
@@ -2101,11 +2104,12 @@ function updatePaint(dt) {
   miniT += dt; if (miniT > .2 && state === 'play') { miniT = 0; drawMini(); }
 }
 function completeWorld() {
-  PAINT.complete = true; score += 500 + Math.max(0, 360 - worldT) * 3;
-  AU.play('complete'); toast(t('alive'), 3600);
+  const bonus = Math.round(500 + Math.max(0, 360 - worldT) * 3);
+  PAINT.complete = true; score += bonus;
+  AU.play('complete'); banner(`${W.p.title[lang]} · +${bonus}`, t('alive'));
   try { navigator.vibrate && navigator.vibrate([40, 60, 40]); } catch (e) {}
   const rid = rideId, wi = W;
-  for (let k = 0; k < 9; k++) setTimeout(() => { if (rid !== rideId || W !== wi) return; const a = rr(0, TAU), d = rr(8, 30); burst(P.x + Math.cos(a) * d, P.y + rr(8, 22), P.z + Math.sin(a) * d, '#ffe27a', 26); }, k * 260);
+  for (let k = 0; k < 16; k++) setTimeout(() => { if (rid !== rideId || W !== wi) return; const a = P.yaw + rr(-1.1, 1.1), d = rr(14, 46); burst(P.x + Math.sin(a) * d, P.y + rr(9, 26), P.z + Math.cos(a) * d, k % 3 === 2 ? '#cfe3ff' : '#ffe27a', 30); }, k * 230); // fireworks in the sky ahead, where the rider is looking
   W.houses.forEach((h, k) => { if (!h.lit) setTimeout(() => { if (rid === rideId && W === wi) setHouseLit(h, true); }, 300 + k * 160); });
   openPortal();
 }
@@ -2121,6 +2125,7 @@ function applyLang() {
   const lb = lang === 'zh' ? '中 / EN' : 'EN / 中'; $('#btnLang').textContent = lb; $('#btnPauseLang').textContent = lb;
   document.title = lang === 'zh' ? '星涡信使 · 骑进梵高的画' : 'Swirlstar Courier · Cycle into Van Gogh';
   $('.logo-zh').textContent = lang === 'zh' ? '星涡信使' : 'Swirlstar Courier'; $('.logo-en').textContent = lang === 'zh' ? 'Swirlstar Courier' : '星涡信使';
+  if (hasKeys) $('#btnAct .a2').textContent = t('act2Key');
   refreshMenu(); buildGallery(); if (W) updateHUD(true); fitMenu(); fillFeedback();
 }
 function toggleLang() { lang = lang === 'zh' ? 'en' : 'zh'; store.set('lang', lang); applyLang(); refreshSound(); }
@@ -2245,7 +2250,7 @@ function showChallenge() {
 const coach = {
   seen: new Set(), t: 0, still: 0, lastCarry: 0, flyAt: 0, el: null,
   reset(from) { this.seen.clear(); this.t = 0; this.still = 0; this.lastCarry = 0; this.flyAt = 0; if (from > 0) this.seen.add('move'); },
-  say(id, text, ms = 4200) { if (this.seen.has(id)) return false; this.seen.add(id); const e = $('#coach'); $('#coachT').textContent = text; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(this.timer); this.timer = setTimeout(() => e.classList.remove('on'), ms); return true; },
+  say(id, text, ms = 4200) { if (this.seen.has(id)) return false; this.seen.add(id); const e = $('#coach'); $('#coachT').textContent = text; if (id === 'move') $('#joyHint').style.opacity = 0; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(this.timer); this.timer = setTimeout(() => e.classList.remove('on'), ms); return true; },
   hide() { clearTimeout(this.timer); $('#coach').classList.remove('on'); },
   update(dt) {
     if (state !== 'play' || transitioning) return;
@@ -2477,7 +2482,7 @@ function discover(s) {
   const n = secretsGot().length; banner(`${t('secretFound')} ${n}/${SECRET_IDS.length}`, t('secret_' + s.id)); updateHUD(true);
 }
 let bannerT = 0;
-function banner(kicker, text) { $('#bannerK').textContent = kicker; $('#bannerT').textContent = text; const b = $('#banner'); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('show'), 4600); }
+function banner(kicker, text) { $('#bannerK').textContent = kicker; $('#bannerT').textContent = text; const b = $('#banner'); b.classList.remove('show', 'hidden'); void b.offsetWidth; b.classList.add('show'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('show'), 4600); }
 function updateWonders(dt, tm) {
   const won = W.won; if (!won) return; const playing = state === 'play';
   // vortices turn; fly into one and it carries you round and up
@@ -2617,16 +2622,25 @@ function update(dt) {
   fwd.set(Math.sin(P.yaw), 0, Math.cos(P.yaw));
   let nx = P.x + fwd.x * P.speed * dt, nz = P.z + fwd.z * P.speed * dt;
   // colliders (ground level only)
-  if (P.y - height(nx, nz) < 8) for (const c of W.colliders) { const dx = nx - c.x, dz = nz - c.z, d = Math.hypot(dx, dz), rr0 = c.r + .9;
-    if (c.box) { // houses are walls, not circles: push out through the nearest face so lanes stay clear
-      const [cs, sn, hw, hd] = c.box; if (d > hw + hd) continue;
-      const lx = dx * cs - dz * sn, lz = dx * sn + dz * cs, px = hw - Math.abs(lx), pz = hd - Math.abs(lz); if (px <= 0 || pz <= 0) continue;
-      let ox = 0, oz = 0; if (px < pz) ox = Math.sign(lx) * px; else oz = Math.sign(lz) * pz;
-      nx += ox * cs + oz * sn; nz += -ox * sn + oz * cs; P.speed *= .985;
-      let tx = ox !== 0 ? sn : cs, tz = ox !== 0 ? cs : -sn; if (tx * fwd.x + tz * fwd.z < 0) { tx = -tx; tz = -tz; }
-      let da = Math.atan2(tx, tz) - P.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); P.yaw += da * clamp(dt * 5, 0, 1);
-      continue;
-    } if (d < rr0 && d > 0.001) { nx = c.x + dx / d * rr0; nz = c.z + dz / d * rr0; P.speed *= .97; const side = fwd.x * dz - fwd.z * dx; if (fwd.x * dx + fwd.z * dz < 0) P.yaw += (side > 0 ? -1 : 1) * dt * 1.6; } } // head-on: ease the wheel round the obstacle
+  if (P.y - height(nx, nz) < 8) {
+    let wedged = false;
+    for (let pass = 0; pass < 2; pass++) { let pushed = false;
+      for (const c of W.colliders) { const dx = nx - c.x, dz = nz - c.z, d = Math.hypot(dx, dz), rr0 = c.r + .9;
+        if (c.box) { // houses are walls, not circles: push out through the nearest face so lanes stay clear
+          const [cs, sn, hw, hd] = c.box; if (d > hw + hd) continue;
+          const lx = dx * cs - dz * sn, lz = dx * sn + dz * cs, px = hw - Math.abs(lx), pz = hd - Math.abs(lz); if (px <= 0.001 || pz <= 0.001) continue;
+          if (pass) { wedged = true; break; } // still inside a wall after being pushed out of another: a gap too narrow to ride
+          pushed = true;
+          let ox = 0, oz = 0; if (px < pz) ox = Math.sign(lx) * px; else oz = Math.sign(lz) * pz;
+          nx += ox * cs + oz * sn; nz += -ox * sn + oz * cs; P.speed *= .985;
+          let tx = ox !== 0 ? sn : cs, tz = ox !== 0 ? cs : -sn; if (tx * fwd.x + tz * fwd.z < 0) { tx = -tx; tz = -tz; }
+          let da = Math.atan2(tx, tz) - P.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); P.yaw += da * clamp(dt * 5, 0, 1);
+          continue;
+        } if (!pass && d < rr0 && d > 0.001) { nx = c.x + dx / d * rr0; nz = c.z + dz / d * rr0; pushed = true; P.speed *= .97; const side = fwd.x * dz - fwd.z * dx; if (fwd.x * dx + fwd.z * dz < 0) P.yaw += (side > 0 ? -1 : 1) * dt * 1.6; } } // head-on: ease the wheel round the obstacle
+      if (!pushed || wedged) break;
+    }
+    if (wedged && !inWall(P.x, P.z)) { nx = P.x; nz = P.z; P.speed *= .6; } // the gap between two houses is a wall too: stay out, and the stuck helper turns the bike back to the street
+  }
   // world boundary
   const rr1 = Math.hypot(nx, nz); if (rr1 > WORLD_R) { nx *= WORLD_R / rr1; nz *= WORLD_R / rr1; P.yaw += dt * 2.2 * Math.sign(Math.sin(P.yaw - Math.atan2(nx, nz)) || 1); }
   { // pedalling but going nowhere: count it, then back out and swing the wheel toward the street
@@ -2669,6 +2683,7 @@ function update(dt) {
   updateAmbient(dt);
 }
 
+function inWall(x, z) { for (const c of W.colliders) { if (!c.box) continue; const dx = x - c.x, dz = z - c.z, [cs, sn, hw, hd] = c.box; if (Math.abs(dx * cs - dz * sn) < hw - .001 && Math.abs(dx * sn + dz * cs) < hd - .001) return true; } return false; }
 function gameplay(dt) {
   const rx = P.x, ry = P.y + 1.9, rz = P.z;
   // stars
@@ -2735,7 +2750,7 @@ function gameplay(dt) {
 const flyers = [];
 function openPortal() {
   const po = W.portal; po.open = true; po.g.visible = true; AU.play('open');
-  setTimeout(() => { if (state === 'play') toast(t('allLit'), 3200); }, 3900);
+  setTimeout(() => { if (state === 'play') toast(t('allLit'), 3200); }, 5000);
 }
 function updateCompass() {
   let tx, tz, portal = false;
@@ -2875,31 +2890,51 @@ function updateCamera(dt) {
 }
 
 // ------------------------------------------------------------------ loop + adaptive quality
-let fAcc = 0, fN = 0, checked = 0;
+// Quality steps down only when that really buys smoothness. Each step is a trial: if the next window is not clearly
+// smoother, the device is simply capped (30 Hz screens, phones in low-power mode) and the picture is put back for good.
+const QUALITY = { acc: 0, n: 0, skip: 1.5, base: 0, undo: null, done: false, step: 0 };
+function setPixelRatio(v) { pixelRatio = v; renderer.setPixelRatio(v); onResize(); }
+function qualityStep() { // returns how to undo it, or null when nothing is left to give up
+  const Q = QUALITY, pr = pixelRatio, po = post.on;
+  while (Q.step < 3) {
+    const k = Q.step++;
+    if (k === 0 && pr > 1.05) { setPixelRatio(Math.max(1, pr * .75)); return () => setPixelRatio(pr); }
+    if (k === 1 && pr > .85) { setPixelRatio(.8); return () => setPixelRatio(pr); }
+    if (k === 2 && po) { post.on = false; return () => { post.on = po; }; }
+  }
+  return null;
+}
+function watchQuality(raw) {
+  const Q = QUALITY; if (Q.done) return;
+  if (state !== 'play' || transitioning || raw > .25) { Q.acc = 0; Q.n = 0; Q.skip = 1.5; return; } // loading hitches and pauses say nothing about speed
+  if (Q.skip > 0) { Q.skip -= raw; return; }
+  Q.acc += raw; Q.n++;
+  if (Q.acc < 2.5) return;
+  const avg = Q.acc / Q.n; Q.acc = 0; Q.n = 0; Q.skip = .6;
+  if (Q.undo) { // judge the last step
+    if (avg > Q.base * .88) { Q.undo(); Q.undo = null; Q.done = true; return; }
+    Q.undo = null;
+  }
+  if (avg > 1 / 38) { Q.base = avg; Q.undo = qualityStep(); if (!Q.undo) Q.done = true; }
+}
 function loop() {
-  const dt = Math.min(clock.getDelta(), .05);
+  const raw = clock.getDelta(), dt = Math.min(raw, .05);
   if (state !== 'paused' && state !== 'loading') update(dt);
   renderFrame();
   if (W && (state === 'play' || state === 'menu')) AU.tick(W.p, state === 'play');
   if (bigMap.open && state !== 'play') bigMap.hide();
-  if (state === 'play') {
-    fAcc += dt; fN++;
-    if (fAcc > 3 && checked < 3) {
-      const avg = fAcc / fN; fAcc = 0; fN = 0; checked++;
-      if (avg > 1 / 38) {
-        if (pixelRatio > 1.05) { pixelRatio = Math.max(1, pixelRatio * .75); renderer.setPixelRatio(pixelRatio); onResize(); }
-        else if (post.on) post.on = false;
-        else if (pixelRatio > .8) { pixelRatio = .75; renderer.setPixelRatio(pixelRatio); onResize(); }
-      }
-    }
-  }
+  watchQuality(raw);
   requestAnimationFrame(loop);
 }
 
 // ------------------------------------------------------------------ boot
 async function boot() {
   applyLang(); refreshSound();
-  await Promise.race([Promise.all([atlas.p, atlas2.p, facImg.p, sprImg.p, spr2Img.p]), new Promise((r) => setTimeout(r, 7000))]);
+  { // the loading line fills as the painted textures arrive; a slow connection gets time to finish rather than a half-painted world
+    const parts = [atlas.p, atlas2.p, facImg.p, sprImg.p, spr2Img.p, paintImgs[0].p], bar = document.querySelector('#loading .spin'); let got = 0;
+    parts.forEach((q) => q.then(() => { got++; if (bar) bar.style.setProperty('--p', (got / parts.length * 100).toFixed(0) + '%'); }));
+    await Promise.race([Promise.all(parts.slice(0, 5)), new Promise((r) => setTimeout(r, 25000))]);
+  }
   buildSharedTextures(); buildAtlasTextures(); buildPaintedAssets(); initPaint(); initLight(); initPost(); initBurst(); initFlyers();
   await Promise.race([paintImgs[0].p, new Promise((r) => setTimeout(r, 4000))]);
   loadWorld(0);

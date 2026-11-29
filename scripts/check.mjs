@@ -276,7 +276,7 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
 // 页面脚本必须能被浏览器解析：一处语法错误会让游戏卡在加载画面。
 {
   const { execFileSync } = await import('node:child_process');
-  for (const f of [gameFile, 'loader.js']) { try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }); } catch (e) { report(`${f} 有语法错误，浏览器会卡在加载画面：${String(e.stderr || e.message).split('\n').slice(0, 5).join(' ')}`); } }
+  for (const [f, type] of [[gameFile, 'module'], ['loader.js', 'commonjs']]) { try { execFileSync(process.execPath, [`--input-type=${type}`, '--check'], { input: read(f) ?? '', stdio: 'pipe' }); } catch (e) { report(`${f} 有语法错误，浏览器会卡在加载画面：${String(e.stderr || e.message).split('\n').slice(0, 5).join(' ')}`); } }
 }
 // 田野类关卡（麦田、向日葵、罗纳河、杏花）要有小路、居民和小动物；麦田的乌鸦要在小路附近成群，而不是远在天边。
 {

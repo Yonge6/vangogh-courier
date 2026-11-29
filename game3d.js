@@ -918,7 +918,7 @@ function buildTownsfolk(w, G, V) {
         if (d2 < 12 && P.speed > 15) { n.hop = 1; n.face = FACE.gasp; n.expr = 1.6; bubble(n, pick(t('npcOops')()), 1.4); AU.play('jump'); }           // a near miss: they jump clear
         else if (n.want || n.temper === 'warm') { bubble(n, n.want ? t('npcWish') : pick(t('npcGreet')())); n.greetT = 2.1; n.face = n.want ? FACE.talk : FACE.grin; n.expr = 2.3; }
         else { n.lookT = 1.4; n.face = FACE.smile; n.expr = 1.4; } }                                                                       // most just glance up and carry on
-      if (playing && n.want && d2 < 30 && P.carry > 0) { // a gift of starlight: their own little lamp, and a happy jump
+      if (playing && n.want && d2 < 30 && Math.abs(P.y - gp.y) < 6 && P.carry > 0) { // a gift of starlight: their own little lamp, and a happy jump
         n.want = false; P.carry--; score += 40; gifts++; n.hop = 1; n.cool = 6; n.face = FACE.laugh; n.expr = 3; n.mood = FACE.content; n.lamp.material.opacity = 1; bubble(n, pick(t('npcThanks')()), 2.6); AU.play('deliver', 3); burst(gp.x, gp.y + 3.4, gp.z, '#ffe27a', 16); updateHUD(); }
       if (n.lamp && !n.want) n.lamp.material.rotation = tm * 1.5;
       // --- with each other, and on their own
@@ -1026,8 +1026,7 @@ function buildCountryLife(w, G, st, C, farms) {
     ? mergeGeos([[new THREE.CylinderGeometry(.02, .02, 1.6, 5), M4(0, -.8, .3, .35), hd], [new THREE.BoxGeometry(.9, .03, .1), M4(.35, -1.55, .6, .35, 0, -.25), mt]])
     : mergeGeos([[new THREE.CylinderGeometry(.02, .02, 1.6, 5), M4(0, -.8, .3, .35), hd], [new THREE.BoxGeometry(.6, .05, .05), M4(0, -1.55, .58, .35), hd], ...[-.25, -.12, 0, .12, .25].map((dx) => [new THREE.CylinderGeometry(.012, .012, .16, 4), M4(dx, -1.62, .62, .35), hd])]);
   // the fête's haystack, which the children chase each other round
-  if (SPR.hay) spriteField(G, 'hay', 5, [[C.fountain[0], height(C.fountain[0], C.fountain[1]) - .2, C.fountain[1], 1.1]]);
-  w.colliders.push({ x: C.fountain[0], z: C.fountain[1], r: 2.4 });
+  if (SPR.hay) { spriteField(G, 'hay', 5, [[C.fountain[0], height(C.fountain[0], C.fountain[1]) - .2, C.fountain[1], 1.1]]); w.colliders.push({ x: C.fountain[0], z: C.fountain[1], r: 2.4 }); }
   buildTownsfolk(w, G, { lanes: C.lanes, lamps, seats, houses: farms, square: C.square, fountain: C.fountain, kidR: 4.8, side: 1, mainShare: st.feature === 'river' ? .55 : .2, wishAll: true, workSpots: work, toolGeo, nWalk: isMobile ? 10 : 22, nPair: isMobile ? 3 : 6 });
 }
 // The crows of "Wheatfield with Crows": flocks feeding on the field that burst up as the bike comes near and settle
@@ -1055,7 +1054,7 @@ function stepCrows(dt, time, rx, ry, rz) {
       if (c.st === 'sit') {
         const peck = Math.max(0, Math.sin(time * 5 + c.ph * 7)) > .7; c.g.position.set(c.x, height(c.x, c.z) + .02 + (Math.sin(time * 1.3 + c.ph) > .985 ? .25 : 0), c.z);
         c.g.rotation.set(peck ? .45 : 0, c.yaw, 0); flap(c, -.05);
-        if (d < 22 && c.t > 1.5) { c.st = 'fly'; c.t = 0; const k = rr(8, 12) / (d || 1); c.vx = dx * k + rr(-3, 3); c.vz = dz * k + rr(-3, 3); c.vy = rr(6, 9); if (!cawed && state === 'play') { cawed = true; AU.play('caw'); } }
+        if (d < 22 && c.t > 1.5) { c.st = 'fly'; c.t = 0; c.y = height(c.x, c.z) + .1; const k = rr(8, 12) / (d || 1); c.vx = dx * k + rr(-3, 3); c.vz = dz * k + rr(-3, 3); c.vy = rr(6, 9); if (!cawed && state === 'play' && time - (W0.cawT || -9) > 1.4) { cawed = true; W0.cawT = time; AU.play('caw'); } }
       } else if (c.st === 'fly') {
         c.vy = lerp(c.vy, .6, clamp(dt * .8, 0, 1)); c.x += c.vx * dt; c.z += c.vz * dt; c.y += c.vy * dt;
         if (c.t > 4.5) { c.st = 'back'; c.t = 0; }
@@ -1500,7 +1499,7 @@ function buildWorld(idx, night) {
   if (country) { // the dirt paths, painted in each picture's own earth
     const earth = { wheat: '#b8583a', sunflower: '#c89a5a', river: '#5a5f8a', almond: '#d8c9a0' }[st.feature] || '#b89a6a';
     const mat = new THREE.MeshLambertMaterial({ map: TX.dirt, color: earth, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-    G.add(new THREE.Mesh(mergeGeos(country.lanes.map((L) => [ribbonGeo(L, 4.2, .12), null, [1, 1, 1]])), mat));
+    G.add(new THREE.Mesh(mergeGeos(country.lanes.map((L) => [ribbonGeo(L, 4.2, .3), null, [1, 1, 1]])), mat));   // lifted a little: the ground between path points may bulge
   }
 
   // ---- brush grass (instanced)

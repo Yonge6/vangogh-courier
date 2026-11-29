@@ -273,6 +273,17 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   const over = /<div id="over"[\s\S]*?class="fb-links"[\s\S]*?<\/div>\s*<\/div>/.test(html);
   if (!links.every((l) => js.includes(l)) || !/lv soon/.test(js) || !panel || !over) report('联系方式缺了：game3d.js 的 FEEDBACK 要有 wonderelian.com、小红书、抖音、X、TikTok 五个链接，选关条末尾要有「敬请期待」卡（lv soon），index.html 要有带返回按钮的 #contact 面板，结算面板 #over 底部要有 .fb-links。');
 }
+// 页面脚本必须能被浏览器解析：一处语法错误会让游戏卡在加载画面。
+{
+  const { execFileSync } = await import('node:child_process');
+  for (const f of [gameFile, 'loader.js']) { try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }); } catch (e) { report(`${f} 有语法错误，浏览器会卡在加载画面：${String(e.stderr || e.message).split('\n').slice(0, 5).join(' ')}`); } }
+}
+// 田野类关卡（麦田、向日葵、罗纳河、杏花）要有小路、居民和小动物；麦田的乌鸦要在小路附近成群，而不是远在天边。
+{
+  const js = read(gameFile) ?? '';
+  const need = [/function planCountry\(/, /buildCountryLife\(w, G, st, country, farms\)/, /buildAmbient\(w, G, st\)/, /if \(st\.crows && country\) buildCrows\(w, G, country\)/, /stepCrows\(dt, time, rx, ry, rz\)/, /wheat: \{[^}]*crows: true/];
+  if (!need.every((r) => r.test(js))) report('田野关卡的生活气息缺了一部分：game3d.js 要保留 planCountry（小路）、buildCountryLife（居民）、buildAmbient（蝴蝶/花瓣/萤火虫）、buildCrows + stepCrows（麦田乌鸦，沿小路成群），且麦田的 crows 为 true。');
+}
 
 // 手机上要能滑动面板和选关：整页不能用 touch-action: none（只给游戏画面、摇杆、按钮用）；选关条由 game3d.js 自己处理拖动和点击。
 {

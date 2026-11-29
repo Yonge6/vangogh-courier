@@ -404,6 +404,7 @@ function buildSharedTextures() {
   TX.tiles = texFrom((() => { const cv = strokeTile(['#f0e8e0', '#d6ccc4', '#ffffff', '#beb2a8', '#e4d6c8'], 520, 256, 0, .22, [12, 24], [5, 8], 42), c = cv.getContext('2d'); c.strokeStyle = 'rgba(40,30,40,.35)'; c.lineWidth = 3; for (let y = 16; y < 256; y += 32) { c.beginPath(); c.moveTo(0, y); c.lineTo(256, y); c.stroke(); } return cv; })(), 1);
   TX.hills = texFrom(strokeTile(['#2a4a9a', '#3560b4', '#4f7fd0', '#1c3276', '#7aa2de', '#24408a'], 700, 256, -.45, .45, [18, 44], [6, 12], 43), 1);
   TX.cobble = texFrom((() => { rs = 51; const S = 256, cv = mkCanvas(S, S), c = cv.getContext('2d'); c.fillStyle = '#343d68'; c.fillRect(0, 0, S, S); for (let i = 0; i < 170; i++) { const x = rnd() * S, y = rnd() * S, rx = rr(10, 18), ry = rr(7, 12), a = rr(-.5, .5), col = jitter(pick(['#8d97c2', '#a9a3c9', '#c9b98f', '#7f8fb8', '#b0a089', '#9aa7d0', '#6f7fb0', '#d6c8a0']), 28); for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { c.fillStyle = col; c.beginPath(); c.ellipse(x + ox, y + oy, rx, ry, a, 0, TAU); c.fill(); c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 2; c.beginPath(); c.ellipse(x + ox, y + oy - 1, rx * .7, ry * .6, a, Math.PI * 1.1, Math.PI * 1.8); c.stroke(); } } return cv; })(), 1);
+  TX.dirt = texFrom((() => { rs = 57; const cv = mkCanvas(128, 256), c = cv.getContext('2d'); c.lineCap = 'round'; const g = c.createLinearGradient(0, 0, 128, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.16, 'rgba(236,228,214,.9)'); g.addColorStop(.5, 'rgba(255,250,240,1)'); g.addColorStop(.84, 'rgba(236,228,214,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 256); for (let i = 0; i < 260; i++) { const x = rr(18, 110); brush(c, x, rnd() * 256, Math.PI / 2 + rr(-.25, .25), rr(16, 40), rr(3, 7), jitter(pick(['#ffffff', '#e6d8c0', '#cdb894', '#f4ead8', '#bfa27a']), 30)); } for (let i = 0; i < 40; i++) brush(c, pick([rr(4, 20), rr(108, 124)]), rnd() * 256, Math.PI / 2 + rr(-.4, .4), rr(10, 24), rr(3, 6), jitter('#9ab86a', 40)); return cv; })()); TX.dirt.wrapT = THREE.RepeatWrapping;
   TX.water = texFrom(strokeTile(['#1c3270', '#24408a', '#2e4f9a', '#1a2e6a', '#3b5fa8'], 600, 256, 0, .15, [16, 34], [3, 6], 23), 8);
   TX.ring = texFrom((() => { rs = 31; const cv = mkCanvas(512, 64), c = cv.getContext('2d'); c.lineCap = 'round'; c.fillStyle = '#f2c84a'; c.fillRect(0, 0, 512, 64); for (let i = 0; i < 260; i++) brush(c, rr(0, 512), rr(0, 64), rr(-.2, .2), rr(18, 40), rr(4, 9), jitter(pick(['#ffe27a', '#fff6c4', '#9ec3ec', '#f2b43a', '#ffffff']), 30)); return cv; })());
 }
@@ -855,13 +856,13 @@ function buildTownsfolk(w, G, V) {
     G.add(g); const r0 = rnd(), n = { g, arms, legs, setFace, mood, blink: rr(1, 5), expr: 0, ph: rr(0, TAU), kind, hop: 0, cool: rr(0, 4), say: rr(1, 6), temper: r0 < .28 ? 'warm' : r0 < .6 ? 'glance' : 'busy', idle: rr(6, 22) }; folk.push(n); return n; // only some are the greeting kind
   };
   const place = (n, x, z, yaw) => { n.g.position.set(x, roadY(x, z), z); n.yaw0 = yaw; n.g.rotation.y = yaw; };
-  const nWalk = isMobile ? 10 : 26, nPair = isMobile ? 3 : 8;
+  const nWalk = V.nWalk ?? (isMobile ? 10 : 26), nPair = V.nPair ?? (isMobile ? 3 : 8);
   for (let k = 0; k < nWalk; k++) { // strollers keep to the edge of the lane, each side for its own direction
-    const li = rnd() < .7 ? 0 : 1 + ((rnd() * 6) | 0), L = V.lanes[li];
+    const li = rnd() < (V.mainShare ?? .7) ? 0 : 1 + ((rnd() * 6) | 0), L = V.lanes[li % V.lanes.length];
     Object.assign(make(rnd() < .5 ? 'woman' : 'man', rnd() < .14), { mode: 'walk', L, u: rr(4, L.length - 5), dir: rnd() < .5 ? 1 : -1, sp: rr(1.5, 2.4), meet: 0 });
   }
   { // a few of them are hoping for a little starlight of their own
-    const ws = folk.filter((n) => n.mode === 'walk' && n.L === V.lanes[0]); for (let k = 0; k < Math.min(isMobile ? 3 : 6, ws.length); k++) { const n = ws[(k * 3) % ws.length]; if (n.want) continue; n.want = true;
+    const ws = folk.filter((n) => n.mode === 'walk' && (V.wishAll || n.L === V.lanes[0])); for (let k = 0; k < Math.min(isMobile ? 3 : 6, ws.length); k++) { const n = ws[(k * 3) % ws.length]; if (n.want) continue; n.want = true;
       n.lamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.orb, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, color: new THREE.Color(1.1, .9, .5) })); n.lamp.scale.set(.3, .3, 1); n.lamp.position.set(.32, 2.2, .1); n.g.add(n.lamp); } }
   for (let k = 0; k < nPair; k++) { // neighbours stopped for a word under a lamp
     const l = V.lamps[(rnd() * V.lamps.length) | 0]; if (!l || l.wall) continue; const a = rr(0, TAU), pair = [];
@@ -869,7 +870,7 @@ function buildTownsfolk(w, G, V) {
     pair[0].mate = pair[1]; pair[1].mate = pair[0]; pair[0].lead = true;
   }
   // in the square: couples turning to a fiddler's tune, and children racing round the fountain
-  const DC = [23, -15];
+  const DC = V.square || [23, -15];
   for (let k = 0; k < (isMobile ? 1 : 2); k++) { const a = make('man', false), b = make('woman', false), c = [DC[0] + k * 5.5 - 2.5, DC[1] + k * 2.5]; a.mode = b.mode = 'dance'; a.c = b.c = c; a.off = 0; b.off = Math.PI; a.spin = b.spin = k ? -1 : 1; }
   { const m = make('man', false); m.mode = 'music'; place(m, DC[0] + 1, DC[1] - 5.5, 0); }
   for (let k = 0; k < (isMobile ? 2 : 3); k++) { const c = make(rnd() < .5 ? 'woman' : 'man', true); c.mode = 'kid'; c.off = k * 1.1; }
@@ -879,7 +880,8 @@ function buildTownsfolk(w, G, V) {
       n.g.children.forEach((c) => { if (c.geometry === blobGeo) c.visible = false; }); } }
   // and a few sweeping their own doorsteps
   { const broomGeo = mergeGeos([[new THREE.CylinderGeometry(.018, .018, 1.25, 5), M4(0, -.75, .25, .35), hex3('#a8733a')], [new THREE.CylinderGeometry(.05, .13, .22, 8), M4(0, -1.4, .49, .35), hex3('#b8904a')], [new THREE.CylinderGeometry(.055, .055, .04, 8), M4(0, -1.3, .455, .35), hex3('#5a3a22')]]);
-    for (let k = 0; k < (isMobile ? 2 : 6); k++) { const h = V.houses[(rnd() * V.houses.length) | 0]; if (h.shop || h.lx === undefined) continue; const n = make(rnd() < .6 ? 'woman' : 'man', false); n.mode = 'sweep'; place(n, h.lx + Math.cos(h.yaw) * 1.6, h.lz - Math.sin(h.yaw) * 1.6, h.yaw + rr(-.5, .5)); { const br = new THREE.Mesh(broomGeo, mat); br.position.y = .33; n.arms[0].j.add(br); } n.temper = rnd() < .3 ? 'glance' : 'busy'; } }
+    if (V.workSpots) for (const sp of V.workSpots) { const n = make(rnd() < .5 ? 'woman' : 'man', false); n.mode = 'sweep'; place(n, sp.x, sp.z, sp.yaw); const br = new THREE.Mesh(V.toolGeo || broomGeo, mat); br.position.y = .33; n.arms[0].j.add(br); n.temper = rnd() < .45 ? 'glance' : 'busy'; } // out in the fields, at work
+    else for (let k = 0; k < (isMobile ? 2 : 6); k++) { const h = V.houses[(rnd() * V.houses.length) | 0]; if (h.shop || h.lx === undefined) continue; const n = make(rnd() < .6 ? 'woman' : 'man', false); n.mode = 'sweep'; place(n, h.lx + Math.cos(h.yaw) * 1.6, h.lz - Math.sin(h.yaw) * 1.6, h.yaw + rr(-.5, .5)); { const br = new THREE.Mesh(broomGeo, mat); br.position.y = .33; n.arms[0].j.add(br); } n.temper = rnd() < .3 ? 'glance' : 'busy'; } }
   // cats on the doorsteps
   { const parts = []; for (let k = 0; k < (isMobile ? 5 : 12); k++) { const h = V.houses[(rnd() * V.houses.length) | 0], H = M4(h.x, height(h.x, h.z) - .5, h.z, 0, h.yaw, 0, HS), c = hex3(pick(['#2a2430', '#d8843a', '#e8e0d0', '#6a6a72'])), at = (g, m) => parts.push([g, H.clone().multiply(M4(h.doorX + 1.1, .22, h.d / HS / 2 + .5, 0, rr(-.6, .6))).multiply(m), c]);
       at(new THREE.SphereGeometry(.2, 10, 8), M4(0, .16, 0, 0, 0, 0, 1, 1.25)); at(new THREE.SphereGeometry(.13, 10, 8), M4(0, .46, .1)); for (const sx of [1, -1]) at(new THREE.ConeGeometry(.05, .1, 4), M4(sx * .07, .6, .1)); at(new THREE.CapsuleGeometry(.03, .3, 3, 6), M4(.16, .1, -.14, 0, 0, 1.2)); }
@@ -902,7 +904,7 @@ function buildTownsfolk(w, G, V) {
     if (n.wv > 0) { const e = n.wv * n.wv * (3 - 2 * n.wv), j = n.arms[1].j; j.rotation.x = -.35 * e; j.rotation.z = Math.sin(tm * 6.5 + n.ph) * .55 * e; } // the hand does the waving
   };
   w.anim.push((dt, tm) => {
-    const playing = state === 'play', FX = 20, FZ = 18;
+    const playing = state === 'play', FX = V.fountain ? V.fountain[0] : 20, FZ = V.fountain ? V.fountain[1] : 18, KR = V.kidR ?? 5.4;
     for (const n of folk) {
       const gp = n.g.position, dx = P.x - gp.x, dz = P.z - gp.z, d2 = dx * dx + dz * dz, near = d2 < 120 && P.y - gp.y < 9, k3 = clamp(dt * 3, 0, 1);
       n.cool -= dt; n.hop = Math.max(0, n.hop - dt * 2.6); const hopY = Math.sin(n.hop * Math.PI) * .9;
@@ -925,7 +927,7 @@ function buildTownsfolk(w, G, V) {
         n.idle -= dt; if (n.idle <= 0) { n.idle = rr(14, 34); n.browse = rr(2.5, 5.5); } n.browse = Math.max(0, (n.browse || 0) - dt); n.lookT = Math.max(0, (n.lookT || 0) - dt);
         n.pace = lerp(n.pace ?? 1, (near && n.greetT > 0) || n.browse > 0 ? 0 : 1, clamp(dt * 3, 0, 1));
         n.u += n.dir * n.sp * n.pace * dt / 3.6; if (n.u > n.L.length - 3) { n.u = n.L.length - 3; n.dir = -1; } if (n.u < 2) { n.u = 2; n.dir = 1; }
-        const i = Math.floor(n.u), f = n.u - i, a = n.L[i], b = n.L[i + 1], tx = (b[0] - a[0]), tz = (b[1] - a[1]), tl = Math.hypot(tx, tz) || 1, side = 2.8 * n.dir;
+        const i = Math.floor(n.u), f = n.u - i, a = n.L[i], b = n.L[i + 1], tx = (b[0] - a[0]), tz = (b[1] - a[1]), tl = Math.hypot(tx, tz) || 1, side = (V.side ?? 2.8) * n.dir;
         const x = lerp(a[0], b[0], f) - tz / tl * side, z = lerp(a[1], b[1], f) + tx / tl * side;
         n.ph += dt * n.sp * 2.3 * n.pace; const sw = Math.sin(n.ph) * n.pace;
         gp.set(x, roadY(x, z) + Math.abs(sw) * .035 * NPC_S + hopY, z); face(n, near && (n.greetT > 0 || n.lookT > 0) ? Math.atan2(dx, dz) : n.browse > 0 ? Math.atan2(-tz * n.dir, tx * n.dir) : Math.atan2(tx * n.dir, tz * n.dir), clamp(dt * (n.browse > 0 ? 2.5 : 5), 0, 1)); // browsing: turn to the house fronts
@@ -957,13 +959,153 @@ function buildTownsfolk(w, G, V) {
         if (n.legs) n.legs[0].rotation.x = Math.max(0, Math.sin(tm * 6)) * .3;
         n.say -= dt; if (n.say <= 0) { n.say = 1.6; if (d2 < 3600 && playing) bubble(n, pick(['♪', '♫', '♪ ♫']), 1.3); }
       } else if (n.mode === 'kid') { // round and round the fountain, the last one never quite catching up
-        const a = tm * 1.25 + n.off, x = FX + Math.cos(a) * 5.4, z = FZ + Math.sin(a) * 5.4; n.ph += dt * 9; const sw = Math.sin(n.ph);
+        const a = tm * 1.25 + n.off, x = FX + Math.cos(a) * KR, z = FZ + Math.sin(a) * KR; n.ph += dt * 9; const sw = Math.sin(n.ph);
         gp.set(x, roadY(x, z) + Math.abs(sw) * .12, z); n.g.rotation.y = Math.atan2(-Math.sin(a), Math.cos(a));
         if (n.legs) { n.legs[0].rotation.x = sw * .8; n.legs[1].rotation.x = -sw * .8; } n.arms[0].rotation.x = -sw * .9; n.arms[1].rotation.x = n.off === 0 ? sw * .9 : -1.5;
       }
       joints(n, tm);
     }
   });
+}
+
+// ------------------------------------------------------------------ the countryside paintings: paths, people, birds
+// Dirt paths wander out from where the ride begins to every farmhouse (and the frame), the way the three paths cut
+// through "Wheatfield with Crows"; the Rhône gets a riverside promenade. The paths carry the people, keep the crops
+// off the way, and lead the eye to the houses that need lighting.
+function planCountry(st, housePos, portalPos) {
+  const lanes = [], clear = [];
+  const spoke = (tx, tz, k) => {
+    const d = Math.hypot(tx, tz), ux = tx / d, uz = tz / d, wob = rr(8, 16) * (k % 2 ? 1 : -1), pts = [];
+    for (let s = 5; s <= d; s += 3.6) {
+      const q = s / d, off = Math.sin(q * Math.PI) * wob + (vnoise(s / 30 + k * 7, k) - .5) * 6 * Math.sin(q * Math.PI), x = ux * s - uz * off, z = uz * s + ux * off;
+      if (st.feature === 'river' && Math.abs(z - riverZ(x)) < 22) break;   // the path stops at the bank
+      pts.push([x, z]);
+    }
+    if (pts.length > 7) lanes.push(pts);
+  };
+  housePos.forEach(([x, z], k) => { const d = Math.hypot(x, z); spoke(x * (d - 11) / d, z * (d - 11) / d, k); });
+  { const [x, z] = portalPos, d = Math.hypot(x, z); spoke(x * (d - 6) / d, z * (d - 6) / d, 9); }
+  if (st.feature === 'river') { const pts = []; for (let x = -230; x <= 230; x += 3.6) pts.push([x, riverZ(x) - 21]); lanes.unshift(pts); }   // the promenade the lovers walk
+  // a clearing near the start for a little country fête: dancers, a fiddler, children round a haystack
+  const gaps = lanes.map((L) => Math.atan2(L[Math.min(6, L.length - 1)][1], L[Math.min(6, L.length - 1)][0])).sort((a, b) => a - b);
+  let best = 0, ga = 0; gaps.forEach((a, k) => { const b = k + 1 < gaps.length ? gaps[k + 1] : gaps[0] + TAU; if (b - a > best) { best = b - a; ga = (a + b) / 2; } });
+  if (st.feature === 'river') ga = -Math.PI / 2;   // away from the water
+  const square = [Math.cos(ga) * 30, Math.sin(ga) * 30], fountain = [Math.cos(ga + .45) * 44, Math.sin(ga + .45) * 44];
+  clear.push([square[0], square[1], 9], [fountain[0], fountain[1], 8.5]);
+  const near = (x, z, d) => {
+    for (const [cx, cz, r] of clear) if (Math.hypot(x - cx, z - cz) < r + d * .3) return true;
+    for (const L of lanes) for (let k = 0; k < L.length; k += 1) { const ex = L[k][0] - x, ez = L[k][1] - z; if (ex * ex + ez * ez < (d + 1.8) * (d + 1.8)) return true; }
+    return false;
+  };
+  return { lanes, clear, near, square, fountain };
+}
+const CROW_BODY = (() => { const c = [.07, .075, .1], parts = [[new THREE.SphereGeometry(.2, 10, 8).scale(1, .85, 1.9), null, c], [new THREE.SphereGeometry(.13, 10, 8), M4(0, .08, .38), c], [new THREE.ConeGeometry(.045, .2, 6), M4(0, .06, .55, Math.PI / 2), [.03, .03, .04]], [new THREE.ConeGeometry(.13, .34, 4).scale(1, 1, .35), M4(0, .02, -.42, -Math.PI / 2), c]]; return mergeGeos(parts); })();
+const CROW_WING = (() => { const sh = new THREE.Shape(); sh.moveTo(0, .12); sh.quadraticCurveTo(.5, .2, 1.05, -.02); sh.lineTo(.92, -.1); sh.lineTo(.8, -.06); sh.lineTo(.68, -.16); sh.lineTo(.55, -.1); sh.lineTo(.42, -.2); sh.quadraticCurveTo(.2, -.18, 0, -.16); const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); return g; })();
+function makeCrow(G, mat, s) { // a little 3D crow: body, and two wings that beat
+  const g = new THREE.Group(), body = new THREE.Mesh(CROW_BODY, mat), wl = new THREE.Mesh(CROW_WING, mat), wr = new THREE.Mesh(CROW_WING, mat);
+  wr.scale.x = -1; wl.position.y = wr.position.y = .1; g.add(body, wl, wr); g.scale.setScalar(s); G.add(g); return { g, wl, wr };
+}
+function flap(c, a) { c.wl.rotation.z = a; c.wr.rotation.z = -a; }
+function buildCountryLife(w, G, st, C, farms) {
+  // where people sit, chat and work, all along the paths
+  const side = (L, k, d) => { const a = L[Math.max(0, k - 1)], b = L[Math.min(L.length - 1, k + 1)], sg = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / sg, nz = (b[0] - a[0]) / sg; return [L[k][0] + nx * d, L[k][1] + nz * d, Math.atan2(-nx * Math.sign(d), -nz * Math.sign(d))]; };
+  const lamps = [], seats = [], work = [], benchParts = [], wood = hex3('#8a5a32'), dark = hex3('#5a3a22');
+  C.lanes.forEach((L, li) => {
+    for (let n = 0; n < 2; n++) { const k = (rr(.2, .85) * L.length) | 0, [x, z] = side(L, k, 2.4 * (n ? 1 : -1)); lamps.push({ x, z }); }
+    { const k = (rr(.3, .7) * L.length) | 0, sd = li % 2 ? 2.9 : -2.9, [x, z, yaw] = side(L, k, sd), y = height(x, z), H = M4(x, y, z, 0, yaw, 0);   // a bench by the way, facing the path
+      for (const [g, m, c] of [[new THREE.BoxGeometry(2.4, .1, .55), M4(0, .9, 0), wood], [new THREE.BoxGeometry(2.4, .5, .08), M4(0, 1.25, -.26, -.12), wood], [new THREE.BoxGeometry(.1, .9, .5), M4(-1, .45, 0), dark], [new THREE.BoxGeometry(.1, .9, .5), M4(1, .45, 0), dark]]) benchParts.push([g, H.clone().multiply(m), c]);
+      for (const sx of [-.55, .55]) seats.push({ x: x + Math.cos(yaw) * sx, z: z - Math.sin(yaw) * sx, y: y + .95, yaw });
+      w.colliders.push({ x, z, r: 1.3 }); }
+  });
+  if (benchParts.length) G.add(new THREE.Mesh(mergeGeos(benchParts), paintable(new THREE.MeshLambertMaterial({ vertexColors: true }))));
+  const nWork = st.night ? 0 : isMobile ? 4 : 9;
+  for (let t = 0; t < nWork * 6 && work.length < nWork; t++) { const L = pick(C.lanes), k = (rr(.25, .95) * L.length) | 0, [x, z] = side(L, k, rr(5, 9) * (rnd() < .5 ? 1 : -1)); if (waterAt(x, z)) continue; work.push({ x, z, yaw: rr(0, TAU) }); }
+  // the tool in hand: a scythe in the wheat, a hay rake everywhere else
+  const hd = hex3('#a8733a'), mt = hex3('#c8ccd4');
+  const toolGeo = st.feature === 'wheat'
+    ? mergeGeos([[new THREE.CylinderGeometry(.02, .02, 1.6, 5), M4(0, -.8, .3, .35), hd], [new THREE.BoxGeometry(.9, .03, .1), M4(.35, -1.55, .6, .35, 0, -.25), mt]])
+    : mergeGeos([[new THREE.CylinderGeometry(.02, .02, 1.6, 5), M4(0, -.8, .3, .35), hd], [new THREE.BoxGeometry(.6, .05, .05), M4(0, -1.55, .58, .35), hd], ...[-.25, -.12, 0, .12, .25].map((dx) => [new THREE.CylinderGeometry(.012, .012, .16, 4), M4(dx, -1.62, .62, .35), hd])]);
+  // the fête's haystack, which the children chase each other round
+  if (SPR.hay) spriteField(G, 'hay', 5, [[C.fountain[0], height(C.fountain[0], C.fountain[1]) - .2, C.fountain[1], 1.1]]);
+  w.colliders.push({ x: C.fountain[0], z: C.fountain[1], r: 2.4 });
+  buildTownsfolk(w, G, { lanes: C.lanes, lamps, seats, houses: farms, square: C.square, fountain: C.fountain, kidR: 4.8, side: 1, mainShare: st.feature === 'river' ? .55 : .2, wishAll: true, workSpots: work, toolGeo, nWalk: isMobile ? 10 : 22, nPair: isMobile ? 3 : 6 });
+}
+// The crows of "Wheatfield with Crows": flocks feeding on the field that burst up as the bike comes near and settle
+// again behind it, a few circling low over the paths, and every so often a great flock sweeping overhead.
+function buildCrows(w, G, C) {
+  const mat = new THREE.MeshBasicMaterial({ color: '#0d0e16', side: THREE.DoubleSide }); mat.userData.noLit = true;   // ink-black against any sky, as he painted them
+  const lanes = C.lanes;
+  for (let f = 0; f < (isMobile ? 6 : 11); f++) {   // feeding flocks, near the paths so the rider meets them
+    const L = pick(lanes), k = (rr(.15, .95) * L.length) | 0, sd = rr(4, 12) * (rnd() < .5 ? 1 : -1), hx = L[k][0] + sd * .7, hz = L[k][1] + sd;
+    for (let n = 0; n < 5 + ((rnd() * 4) | 0); n++) { const c = makeCrow(G, mat, rr(1.05, 1.3)), x = hx + rr(-4, 4), z = hz + rr(-4, 4); w.crows.push(Object.assign(c, { kind: 'ground', hx: x, hz: z, x, y: height(x, z), z, st: 'sit', t: rr(0, 3), yaw: rr(0, TAU), vx: 0, vy: 0, vz: 0, ph: rr(0, TAU) })); }
+  }
+  for (let f = 0; f < (isMobile ? 3 : 4); f++) {   // circling low over the paths: these can knock starlight from a flying rider
+    const L = pick(lanes), k = (rr(.3, .9) * L.length) | 0, cx = L[k][0], cz = L[k][1], rad = rr(12, 24), alt = rr(8, 13);
+    for (let n = 0; n < 6; n++) { const c = makeCrow(G, mat, rr(1.5, 1.8)); w.crows.push(Object.assign(c, { kind: 'orbit', cx, cz, rad: rad + rr(-3, 3), alt: alt + rr(-1, 2), ph: n / 6 * TAU + rr(0, .4), sp: rr(.35, .5) * (f % 2 ? 1 : -1), cool: 0 })); }
+  }
+  w.swoop = { t: 9, list: [] };
+  for (let n = 0; n < (isMobile ? 12 : 24); n++) { const c = makeCrow(G, mat, rr(1.6, 2)); c.g.visible = false; w.swoop.list.push(Object.assign(c, { ox: rr(-14, 14), oy: rr(-3, 4), oz: rr(-10, 10), ph: rr(0, TAU) })); }
+}
+function stepCrows(dt, time, rx, ry, rz) {
+  const W0 = W; let cawed = false;
+  for (const c of W0.crows) {
+    if (c.kind === 'ground') {
+      c.t += dt; const dx = c.x - rx, dz = c.z - rz, d = Math.hypot(dx, dz);
+      c.g.visible = d < 150;   // far-off flocks cost nothing
+      if (c.st === 'sit') {
+        const peck = Math.max(0, Math.sin(time * 5 + c.ph * 7)) > .7; c.g.position.set(c.x, height(c.x, c.z) + .02 + (Math.sin(time * 1.3 + c.ph) > .985 ? .25 : 0), c.z);
+        c.g.rotation.set(peck ? .45 : 0, c.yaw, 0); flap(c, -.05);
+        if (d < 22 && c.t > 1.5) { c.st = 'fly'; c.t = 0; const k = rr(8, 12) / (d || 1); c.vx = dx * k + rr(-3, 3); c.vz = dz * k + rr(-3, 3); c.vy = rr(6, 9); if (!cawed && state === 'play') { cawed = true; AU.play('caw'); } }
+      } else if (c.st === 'fly') {
+        c.vy = lerp(c.vy, .6, clamp(dt * .8, 0, 1)); c.x += c.vx * dt; c.z += c.vz * dt; c.y += c.vy * dt;
+        if (c.t > 4.5) { c.st = 'back'; c.t = 0; }
+      } else { // circle round and drop back onto the field behind the rider
+        const ex = c.hx - c.x, ez = c.hz - c.z, ed = Math.hypot(ex, ez) || 1, sp = 10; c.vx = lerp(c.vx, ex / ed * sp, clamp(dt * 1.2, 0, 1)); c.vz = lerp(c.vz, ez / ed * sp, clamp(dt * 1.2, 0, 1));
+        const gy = height(c.x, c.z); c.vy = lerp(c.vy, clamp((gy + Math.min(10, ed * .35) - c.y) * 1.2, -5, 4), clamp(dt * 2, 0, 1)); c.x += c.vx * dt; c.z += c.vz * dt; c.y += c.vy * dt;
+        if (ed < 1.2 || c.y < gy) { c.st = 'sit'; c.t = 0; c.x = c.hx; c.z = c.hz; c.yaw = Math.atan2(c.vx, c.vz); }
+      }
+      if (c.st !== 'sit') { c.g.position.set(c.x, c.y, c.z); c.g.rotation.set(-c.vy * .04, Math.atan2(c.vx, c.vz), 0); flap(c, Math.sin(time * 16 + c.ph) * .75); }
+    } else if (c.kind === 'orbit') {
+      c.ph += dt * c.sp; c.cool = Math.max(0, c.cool - dt);
+      const x = c.cx + Math.cos(c.ph) * c.rad, z = c.cz + Math.sin(c.ph) * c.rad, y = Math.max(height(x, z), 0) + c.alt + Math.sin(time * 2 + c.ph * 3) * 1.2;
+      c.g.position.set(x, y, z); c.g.rotation.set(0, Math.atan2(-Math.sin(c.ph) * c.sp, Math.cos(c.ph) * c.sp), -Math.sign(c.sp) * .3); flap(c, Math.sin(time * 9 + c.ph * 5) * .6);
+      if (c.cool <= 0 && P.hitT <= 0 && Math.hypot(x - rx, y - ry, z - rz) < 2.4) {
+        c.cool = 3; P.hitT = 1.5; const lost = Math.min(P.carry, 3); P.carry -= lost; streak = 0; AU.play('hit'); if (lost) toast(t('crow'), 1300); burst(x, y, z, '#202030', 14);
+        try { navigator.vibrate && navigator.vibrate(50); } catch (e) {}
+      }
+    }
+  }
+  const S = W0.swoop; if (!S) return;
+  S.t -= dt;
+  if (S.t <= 0 && !S.on && state === 'play') { const a = P.yaw + Math.PI / 2 + rr(-.6, .6), fx = Math.sin(P.yaw), fz = Math.cos(P.yaw); S.on = true; S.u = -75; S.dx = Math.sin(a); S.dz = Math.cos(a); S.cx = rx + fx * 42; S.cz = rz + fz * 42; S.cy = ry + rr(9, 14); S.list.forEach((c) => { c.g.visible = true; }); AU.play('caw'); }
+  if (S.on) {
+    S.u += dt * 13;
+    for (const c of S.list) { const u = S.u + c.oz, x = S.cx + S.dx * u - S.dz * c.ox, z = S.cz + S.dz * u + S.dx * c.ox, y = S.cy + c.oy + Math.sin(time * 1.5 + c.ph) * .8; c.g.position.set(x, y, z); c.g.rotation.set(0, Math.atan2(S.dx, S.dz), Math.sin(time * 1.1 + c.ph) * .2); flap(c, Math.sin(time * 11 + c.ph) * .7); }
+    if (S.u > 90) { S.on = false; S.t = rr(22, 34); S.list.forEach((c) => { c.g.visible = false; }); }
+  }
+}
+// small lives around the rider: butterflies over the sunny fields, blossom petals drifting in the almond orchard,
+// fireflies over the Rhône at night. They stay within a few metres of the bike, so they cost little.
+function buildAmbient(w, G, st) {
+  const kind = st.feature === 'river' ? 'firefly' : st.night ? null : 'butterfly'; if (!kind && st.feature !== 'almond') return;
+  if (kind === 'butterfly') {
+    const cols = st.feature === 'wheat' ? ['#f4f0e6', '#f2c94a', '#ffffff'] : st.feature === 'almond' ? ['#ffffff', '#bfe4ff', '#f6d8e8'] : ['#f2c94a', '#ffffff', '#f08a3a'];
+    const geo = new THREE.PlaneGeometry(.32, .26); geo.translate(.16, 0, 0); geo.rotateX(-Math.PI / 2);
+    const bs = []; for (let n = 0; n < (isMobile ? 8 : 14); n++) { const mat = new THREE.MeshBasicMaterial({ color: pick(cols), side: THREE.DoubleSide, transparent: true, opacity: .95 }); mat.userData.noLit = true; const g = new THREE.Group(), l = new THREE.Mesh(geo, mat), r = new THREE.Mesh(geo, mat); r.scale.x = -1; g.add(l, r); G.add(g); bs.push({ g, l, r, x: 0, z: 0, y: 0, a: rr(0, TAU), ph: rr(0, TAU), init: false }); }
+    w.anim.push((dt, tm) => { for (const b of bs) {
+      const dx = b.x - P.x, dz = b.z - P.z, cd = Math.hypot(b.x - camera.position.x, b.z - camera.position.z); if (!b.init || dx * dx + dz * dz > 34 * 34 || cd < 5) { // (never right in front of the lens)
+        const a = P.yaw + rr(-1.2, 1.2), d = rr(8, 26); b.x = P.x + Math.sin(a) * d; b.z = P.z + Math.cos(a) * d; b.init = true; }
+      b.a += Math.sin(tm * .7 + b.ph) * dt * 1.6; b.x += Math.sin(b.a) * dt * 1.6; b.z += Math.cos(b.a) * dt * 1.6;
+      b.g.position.set(b.x, height(b.x, b.z) + 1.4 + Math.sin(tm * 2.2 + b.ph) * .5, b.z); b.g.rotation.y = b.a; const f = Math.sin(tm * 18 + b.ph) * 1.1; b.l.rotation.z = f; b.r.rotation.z = -f; } });
+  }
+  const drift = (n, map, size, col, add, step) => {   // a box of particles that follows the rider and wraps round
+    const pos = new Float32Array(n * 3), base = []; for (let k = 0; k < n; k++) base.push([rr(-30, 30), rr(0, 14), rr(-30, 30), rr(0, TAU)]);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const m = new THREE.Points(g, new THREE.PointsMaterial({ map, size, color: col, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, sizeAttenuation: true })); m.frustumCulled = false; G.add(m);
+    w.anim.push((dt, tm) => { for (let k = 0; k < n; k++) { const b = base[k]; step(b, dt, tm); const wrap = (v, c) => c + ((((v - c + 30) % 60) + 60) % 60) - 30, x = wrap(b[0], P.x), z = wrap(b[2], P.z); pos[k * 3] = x; pos[k * 3 + 1] = height(x, z) + b[1]; pos[k * 3 + 2] = z; } g.attributes.position.needsUpdate = true; if (add) m.material.opacity = .55 + Math.sin(tm * 3) * .25; });
+  };
+  if (st.feature === 'almond') drift(isMobile ? 160 : 320, TX.blossom, .5, '#ffffff', false, (b, dt, tm) => { b[1] -= dt * .9; b[0] += dt * (1.2 + Math.sin(tm + b[3]) * .8); b[2] += dt * Math.cos(tm * .7 + b[3]) * .6; if (b[1] < 0) b[1] += 14; });
+  if (kind === 'firefly') drift(isMobile ? 70 : 130, TX.orb, .55, new THREE.Color(1.6, 1.4, .6), true, (b, dt, tm) => { b[1] = 1 + (Math.sin(tm * .5 + b[3]) + 1) * 2.2; b[0] += Math.sin(tm * .8 + b[3] * 3) * dt * .8; b[2] += Math.cos(tm * .6 + b[3] * 2) * dt * .8; });
 }
 
 function ribbonGeo(L, width, lift) {
@@ -1352,7 +1494,14 @@ function buildWorld(idx, night) {
     housePos.push([x, z]);
   }
   const portalA = baseA + Math.PI / nH; const portalPos = village ? [-16, -24] : [Math.cos(portalA) * 60, Math.sin(portalA) * 60];
-  const nearSpecial = (x, z, d) => (village && village.blocked(x, z, d)) || housePos.some(([hx, hz]) => Math.hypot(hx - x, hz - z) < d) || Math.hypot(x, z) < 26 || Math.hypot(x - portalPos[0], z - portalPos[1]) < d;
+  const nearSpecial = (x, z, d) => (village && village.blocked(x, z, d)) || housePos.some(([hx, hz]) => Math.hypot(hx - x, hz - z) < d) || Math.hypot(x, z) < (village ? 26 : 15) || Math.hypot(x - portalPos[0], z - portalPos[1]) < d;
+  const country = village ? null : planCountry(st, housePos, portalPos); w.country = country;
+  const offPath = (x, z, d) => !country || !country.near(x, z, d);
+  if (country) { // the dirt paths, painted in each picture's own earth
+    const earth = { wheat: '#b8583a', sunflower: '#c89a5a', river: '#5a5f8a', almond: '#d8c9a0' }[st.feature] || '#b89a6a';
+    const mat = new THREE.MeshLambertMaterial({ map: TX.dirt, color: earth, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    G.add(new THREE.Mesh(mergeGeos(country.lanes.map((L) => [ribbonGeo(L, 4.2, .12), null, [1, 1, 1]])), mat));
+  }
 
   // ---- brush grass (instanced)
   {
@@ -1379,7 +1528,7 @@ function buildWorld(idx, night) {
     const mat = addWind(new THREE.MeshLambertMaterial({ map: TX.cypress }), .02);
     const im = new THREE.InstancedMesh(cypressGeo, mat, n); const m = new THREE.Matrix4();
     for (let k = 0; k < n; k++) {
-      let x, z, tries = 0; do { const r = rr(minR, maxR), a = rr(0, TAU); x = Math.cos(a) * r; z = Math.sin(a) * r; } while ((nearSpecial(x, z, 22) || waterAt(x, z)) && tries++ < 30);
+      let x, z, tries = 0; do { const r = rr(minR, maxR), a = rr(0, TAU); x = Math.cos(a) * r; z = Math.sin(a) * r; } while ((nearSpecial(x, z, 22) || waterAt(x, z) || !offPath(x, z, 5)) && tries++ < 30);
       const s = rr(.8, 1.5); m.compose(new THREE.Vector3(x, height(x, z) - .5, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rr(-.05, .05), rr(0, TAU), rr(-.05, .05))), new THREE.Vector3(s, s * rr(.9, 1.3), s));
       im.setMatrixAt(k, m); w.colliders.push({ x, z, r: 2.4 * s });
     }
@@ -1486,19 +1635,19 @@ function buildWorld(idx, night) {
       rec(bx, by - .3, bz, new THREE.Vector3(rr(-.1, .1), 1, rr(-.1, .1)).normalize(), rr(4, 6), .55, 4);
       w.colliders.push({ x: bx, z: bz, r: 1 });
     };
-    let n = 0, tries = 0; while (n < 26 && tries++ < 300) { const r = rr(30, 300), a = rr(0, TAU), x = Math.cos(a) * r, z = Math.sin(a) * r; if (nearSpecial(x, z, 16)) continue; growTree(x, z); n++; }
+    let n = 0, tries = 0; while (n < 26 && tries++ < 300) { const r = rr(30, 300), a = rr(0, TAU), x = Math.cos(a) * r, z = Math.sin(a) * r; if (nearSpecial(x, z, 16) || !offPath(x, z, 4)) continue; growTree(x, z); n++; }
     G.add(new THREE.Mesh(mergeGeos(branchParts), new THREE.MeshLambertMaterial({ map: TX.bark, color: '#8a6a5a' })));
     const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(blossomPts, 3));
     G.add(new THREE.Points(bg, new THREE.PointsMaterial({ map: TX.blossom, size: 1.1, sizeAttenuation: true, transparent: true, alphaTest: .35, depthWrite: true })));
   }
 
   if (painted2 && !village) { // every countryside painting dressed in painted plants
-    const scat = (n, r0, r1, d, mask, smin = .8, smax = 1.3) => { const out = []; let tries = 0; while (out.length < n && tries++ < n * 12) { const r = Math.sqrt(rr(r0 * r0, r1 * r1)), a = rr(0, TAU), x = Math.cos(a) * r, z = Math.sin(a) * r; if (nearSpecial(x, z, d) || waterAt(x, z) || (mask && !mask(x, z))) continue; out.push([x, height(x, z) - .25, z, rr(smin, smax)]); } return out; };
+    const scat = (n, r0, r1, d, mask, smin = .8, smax = 1.3) => { const out = []; let tries = 0; while (out.length < n && tries++ < n * 12) { const r = Math.sqrt(rr(r0 * r0, r1 * r1)), a = rr(0, TAU), x = Math.cos(a) * r, z = Math.sin(a) * r; if (nearSpecial(x, z, d) || waterAt(x, z) || !offPath(x, z, 1.4) || (mask && !mask(x, z))) continue; out.push([x, height(x, z) - .25, z, rr(smin, smax)]); } return out; };
     const mob = isMobile ? .45 : 1;
     if (st.feature === 'wheat') { addCypresses(4, 150, 300); spriteField(G, 'wheat', 3.1, scat(1500 * mob, 14, 330, 7, (x, z) => vnoise(x / 40 + 9, z / 40) > .36)); spriteField(G, 'sheaf', 3.4, scat(40, 30, 300, 9)); spriteField(G, 'reeds', 3.2, scat(160 * mob, 20, 330, 7, (x, z) => vnoise(x / 40 + 9, z / 40) <= .36)); }
-    if (st.feature === 'sunflower') { addCypresses(5, 160, 300); spriteField(G, 'sunflower', 4.4, scat(900 * mob, 14, 320, 6, (x, z) => vnoise(x / 35 + 3, z / 35) > .42)); spriteField(G, 'hay', 5, scat(18, 60, 300, 10)); spriteField(G, 'wheat', 2.8, scat(400 * mob, 14, 320, 6, (x, z) => vnoise(x / 35 + 3, z / 35) <= .42)); }
+    if (st.feature === 'sunflower') { addCypresses(5, 160, 300); spriteField(G, 'sunflower', 4.4, scat(1300 * mob, 14, 320, 6, (x, z) => vnoise(x / 35 + 3, z / 35) > .42)); spriteField(G, 'hay', 5, scat(18, 60, 300, 10)); spriteField(G, 'wheat', 2.8, scat(400 * mob, 14, 320, 6, (x, z) => vnoise(x / 35 + 3, z / 35) <= .42)); }
     if (st.feature === 'almond') { const tr = scat(60, 26, 300, 14, null, .9, 1.5); spriteField(G, 'almondtree', 11, tr); tr.forEach(([x, , z, sc]) => w.colliders.push({ x, z, r: .8 * sc })); spriteField(G, 'blossom', 2.6, scat(260 * mob, 14, 320, 6)); }
-    if (st.feature === 'river') { const bank = []; for (let x = -300; x <= 300; x += 4) for (const sd of [1, -1]) if (rnd() < .6) { const z = riverZ(x) + sd * rr(15, 22); bank.push([x + rr(-1.5, 1.5), height(x, z) - .2, z, rr(.8, 1.3)]); } spriteField(G, 'reeds', 3, bank);
+    if (st.feature === 'river') { const bank = []; for (let x = -300; x <= 300; x += 4) for (const sd of [1, -1]) if (rnd() < .6) { const z = riverZ(x) + sd * rr(15, 22); if (offPath(x, z, 1.4)) bank.push([x + rr(-1.5, 1.5), height(x, z) - .2, z, rr(.8, 1.3)]); } spriteField(G, 'reeds', 3, bank);
       const boats = []; for (let k = 0; k < 7; k++) { const x = rr(-260, 260), z = riverZ(x) + rr(-6, 6); boats.push([x, -1.75, z, rr(.9, 1.2), Math.atan2(Math.cos(x / 110) * 45 / 110, 1) + (rnd() < .5 ? 0 : Math.PI)]); } spriteField(G, 'boat', 2.2, boats, '#ffffff', true); }
     if (st.feature !== 'river' && st.feature !== 'cafe') spriteField(G, 'lavender', 2.1, scat(120 * mob, 20, 300, 6));
   }
@@ -1528,17 +1677,18 @@ function buildWorld(idx, night) {
   };
   if (village) village.light.forEach(addLightHouse);
   else { // the countryside paintings: farmhouses built the same way as the village's, each with its door lamp and flowers
-    const M = townMats(), Pc = { walls: [], plaster: [], roofs: [], wood: [], shut: [], awn: [], wins: [], lant: [], flowers: [] };
+    const M = townMats(), Pc = { walls: [], plaster: [], roofs: [], wood: [], shut: [], awn: [], wins: [], lant: [], flowers: [] }, farms = [];
     for (const [x, z] of housePos) {
       const yaw = Math.atan2(-x, -z), h = { x, z, yaw, w: rr(12, 16), d: rr(8.5, 10.5), h: rr(5.8, 7), rh: rr(3, 4.2), plaster: rnd() < .65, wallC: pick(WALLS), roofC: pick(ROOFS), doorC: pick(DOORS), shutC: pick(['#4f9a8a', '#5a7fd0', '#c85a48', '#6a9a5a', '#3a6ab8']), doorX: 0, chx: rr(-.3, .3) };
       h.r = Math.max(h.w, h.d) * .52; h.winParts = [];
       const H = M4(x, height(x, z) - .5, z, 0, yaw, 0, HS); houseParts({ ...h, w: h.w / HS, d: h.d / HS }, { ...Pc, wins: h.winParts }, H, H);
       const lp = new THREE.Vector3(0, 0, h.d / HS / 2 + 1.6).applyMatrix4(H); h.lx = lp.x; h.lz = lp.z; w.lights.push({ x: lp.x, z: lp.z, r: 8, I: .45 });
       w.colliders.push({ x, z, r: h.r, box: [Math.cos(yaw), Math.sin(yaw), h.w / 2 + 1.25, h.d / 2 + 1.25] });
-      addLightHouse(h);
+      addLightHouse(h); farms.push(h);
     }
     for (const [list, mat] of [[Pc.walls, M.wallMat], [Pc.plaster, M.plasterMat], [Pc.roofs, M.roofMat], [Pc.wood, M.woodMat], [Pc.shut, M.shutMat], [Pc.awn, M.awnMat], [Pc.wins, M.winMat], [Pc.lant, M.lantMat]]) if (list && list.length) G.add(new THREE.Mesh(mergeGeos(list), mat));
     if (TX.sprites) for (const kind of ['lavender', 'rose']) spriteField(G, kind, .95, Pc.flowers.filter((f) => f[4] === kind));
+    buildCountryLife(w, G, st, country, farms); buildAmbient(w, G, st);
   }
 
   // ---- starlight orbs (Points) & rings
@@ -1568,16 +1718,7 @@ function buildWorld(idx, night) {
   G.add(w.stars);
 
   // ---- crows
-  if (st.crows) {
-    const mat = new THREE.MeshBasicMaterial({ map: TX.crow, transparent: true, alphaTest: .3, side: THREE.DoubleSide });
-    for (let f = 0; f < 3; f++) {
-      const cx = rr(-180, 180), cz = rr(-180, 180), rad = rr(25, 45), alt = rr(4, 9);
-      for (let k = 0; k < 6; k++) {
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), mat); G.add(m);
-        w.crows.push({ m, cx, cz, rad: rad + rr(-5, 5), alt: alt + rr(-1, 2), ph: k / 6 * TAU + rr(0, .4), sp: rr(.35, .5) * (f % 2 ? 1 : -1), cool: 0 });
-      }
-    }
-  }
+  if (st.crows && country) buildCrows(w, G, country);
 
   // ---- portal (hidden until all lit)
   {
@@ -1755,6 +1896,7 @@ const AU = {
     if (!this.ac || !this.on) return; const n = this.ac.currentTime;
     if (name === 'orb') { const m = 79 + [0, 2, 4, 7, 9, 12, 14, 16][(k | 0) % 8]; this.tone(this.mt(m), n, .3, 'sine', .16); this.tone(this.mt(m + 12), n + .02, .18, 'triangle', .04); }
     else if (name === 'jump') { this.tone(130, n, .12, 'sine', .14, null, 70); this.noise(n, .05, .09, 420); [0, .028, .052, .074].forEach((d, i) => this.noise(n + .03 + d, .012, .11 - i * .02, 3600)); this.tone(1900, n + .03, .02, 'square', .012); } // a hard push on the pedal: a thump, and the chain ratcheting round
+    else if (name === 'caw') { [0, .2].forEach((d) => { this.tone(560, n + d, .16, 'sawtooth', .035, null, 360); this.noise(n + d, .14, .05, 1300); }); }   // two rough calls from the field
     else if (name === 'fly') { this.noise(n, .5, .18, 1600); this.tone(420, n, .4, 'sine', .06, null, 900); }
     else if (name === 'ring') { [0, 4, 7, 11, 14].forEach((s, i) => this.tone(this.mt(76 + s), n + i * .04, .5, 'sine', .1)); }
     else if (name === 'deliver') { [0, 4, 7, 12, 16].forEach((s, i) => this.tone(this.mt(67 + s + (k || 0)), n + i * .08, .8, 'triangle', .11)); }
@@ -2577,15 +2719,7 @@ function gameplay(dt) {
     }
   }
   // crows
-  for (const c of W.crows) {
-    c.ph += dt * c.sp; c.cool = Math.max(0, c.cool - dt);
-    const x = c.cx + Math.cos(c.ph) * c.rad, z = c.cz + Math.sin(c.ph) * c.rad, y = Math.max(height(x, z), 0) + c.alt + Math.sin(time * 2 + c.ph * 3) * 1.2;
-    c.m.position.set(x, y, z); c.m.rotation.y = -c.ph + (c.sp > 0 ? 0 : Math.PI); c.m.scale.y = .7 + Math.abs(Math.sin(time * 10 + c.ph)) * .6;
-    if (c.cool <= 0 && P.hitT <= 0 && Math.hypot(x - rx, y - ry, z - rz) < 2.4) {
-      c.cool = 3; P.hitT = 1.5; const lost = Math.min(P.carry, 3); P.carry -= lost; streak = 0; AU.play('hit'); if (lost) toast(t('crow'), 1300); burst(x, y, z, '#202030', 14);
-      try { navigator.vibrate && navigator.vibrate(50); } catch (e) {}
-    }
-  }
+  stepCrows(dt, time, rx, ry, rz);
   // portal
   const po = W.portal;
   if (po.open) {

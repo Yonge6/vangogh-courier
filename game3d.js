@@ -2956,14 +2956,15 @@ function stepRibbons(r, dt) {
   r.flow = lerp(r.flow ?? 0, state === 'menu' || state === 'over' ? .62 : tgt, clamp(dt * 2.5, 0, 1));
   r.swing = lerp(r.swing ?? 0, -P.roll * 2.2, clamp(dt * 3, 0, 1));
   const f = r.flow, sp = 1.5 + f * 1.6; // heavy cloth: about one slow roll a second at full speed, never a flutter
+  r.clothPh = (r.clothPh || 0) + dt * sp; const ph0 = r.clothPh; // the wave runs on its own clock, so speeding up changes its pace smoothly instead of jumping
   for (const R of r.ribbons) {
     for (let k = 0; k < R.n; k++) {
       const t = k / R.segs, L = R.len * t * (.72 + .28 * f), amp = t * R.len * R.wave * (.025 + .085 * f); // at rest the cloth gathers a little shorter
       const cz = R.az - L * (.22 + .78 * f) * (1 - (R.sag ?? .16) * .5);
-      const cy = R.ay - L * ((1 - f) * (.9 - (R.sag ?? .16)) * R.droop + (R.sag ?? .16)) - Math.sin(t * Math.PI) * R.len * .07 * f + Math.sin(time * sp - t * 3.4 + R.ph) * amp;
-      let cx = R.ax + R.side * L * (.1 + .32 * f) + Math.sign(R.side) * (1 - f) * Math.min(t * 3, 1) * R.w1 * .3 + Math.sin(time * sp * .73 - t * 2.6 + R.ph * 1.7) * amp * .7 + r.swing * t * t * R.len;
+      const cy = R.ay - L * ((1 - f) * (.9 - (R.sag ?? .16)) * R.droop + (R.sag ?? .16)) - Math.sin(t * Math.PI) * R.len * .07 * f + Math.sin(ph0 - t * 3.4 + R.ph) * amp;
+      let cx = R.ax + R.side * L * (.1 + .32 * f) + Math.sign(R.side) * (1 - f) * Math.min(t * 3, 1) * R.w1 * .3 + Math.sin(ph0 * .73 - t * 2.6 + R.ph * 1.7) * amp * .7 + r.swing * t * t * R.len;
       if (R.clear) { const lim = R.clear * Math.min(t * 4, 1) * (1 - .5 * f); cx = R.side > 0 ? Math.max(cx, lim) : Math.min(cx, -lim); } // coat tails stay each on its own side of the back wheel
-      const w = lerp(R.w0, R.w1, Math.sin(Math.min(t * 1.3, 1) * Math.PI / 2)) * (1 - smooth(.62, 1, t) * R.tip) * .5, tw = R.tilt + Math.sin(time * sp * .6 - t * 2.2 + R.ph) * .4 * t, dx = Math.cos(tw) * w, dy = Math.sin(tw) * w;
+      const w = lerp(R.w0, R.w1, Math.sin(Math.min(t * 1.3, 1) * Math.PI / 2)) * (1 - smooth(.62, 1, t) * R.tip) * .5, tw = R.tilt + Math.sin(ph0 * .6 - t * 2.2 + R.ph) * .4 * t, dx = Math.cos(tw) * w, dy = Math.sin(tw) * w;
       const q = R.pos, i = k * 6; q[i] = cx - dx; q[i + 1] = cy - dy; q[i + 2] = cz; q[i + 3] = cx + dx; q[i + 4] = cy + dy; q[i + 5] = cz;
     }
     R.geo.attributes.position.needsUpdate = true; R.geo.computeVertexNormals();

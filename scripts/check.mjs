@@ -301,6 +301,8 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
 // 衣摆、围巾、帽带是厚布：飘动要慢。基础频率写在 stepRibbons 的 sp 里，超过每秒约半圈（sp 的两项相加大于 4）就成了抖动。
 {
   const m = /const f = r\.flow, sp = ([\d.]+) \+ f \* ([\d.]+);/.exec(read(gameFile) ?? '');
+  const fn = /function stepRibbons[\s\S]*?\n\}/.exec(read(gameFile) ?? '')?.[0] ?? '';
+  if (/time \* sp/.test(fn)) report('stepRibbons 里的波动要用累积相位（r.clothPh += dt * sp），不能写 time * sp：频率随车速变化时，用总时间乘频率会让衣摆突然跳一下。');
   if (!m || Number(m[1]) + Number(m[2]) > 4) report('stepRibbons 的飘动频率 sp（game3d.js）要保持在 "基础 + f × 增量" 且两者之和不超过 4：再快衣摆就不是飘而是抖。');
 }
 // 页面脚本必须能被浏览器解析：一处语法错误会让游戏卡在加载画面。

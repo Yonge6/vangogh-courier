@@ -1940,8 +1940,8 @@ function buildGallery() {
     const img = document.createElement('img'); img.src = paintSrc(i); img.alt = p.title[lang]; img.loading = 'lazy'; th.appendChild(img);
     if (locked) { const l = document.createElement('div'); l.className = 'g-lock'; l.innerHTML = LOCK_SVG; th.appendChild(l); }
     item.appendChild(th);
-    const nm = document.createElement('div'); nm.className = 'g-name'; nm.textContent = locked ? t('locked') : p.title[lang]; item.appendChild(nm);
-    const yr = document.createElement('div'); yr.className = 'g-year'; yr.textContent = locked ? '?' : p.year; item.appendChild(yr);
+    const nm = document.createElement('div'); nm.className = 'g-name'; nm.textContent = p.title[lang]; item.appendChild(nm);
+    const yr = document.createElement('div'); yr.className = 'g-year'; yr.textContent = locked ? `${p.year} · ${t('lvLocked')}` : p.year; item.appendChild(yr);
     if (!locked) item.addEventListener('click', () => openDetail(i));
     grid.appendChild(item);
   });

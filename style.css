@@ -393,3 +393,26 @@ html:lang(en) .rent-list { font: 400 13px/1.5 var(--label); letter-spacing: 0; }
 .card > .row { align-self: stretch; flex-wrap: nowrap; }
 .card > .row > .btn { flex: 1 1 0; min-width: 0; padding-left: 10px; padding-right: 10px; }
 .card .btn.ghost { border-color: var(--line); color: var(--ink-3); }
+
+/* phones: the menu fits the part of the screen the browser bars leave visible (svh), so the painting strip is never under the toolbar */
+#menu { bottom: auto; height: 100vh; height: 100svh; }
+@media (max-width: 640px) {
+  #menu { padding-bottom: calc(22px + var(--safe-b)); }
+}
+@media (max-width: 640px) and (max-height: 700px) {
+  .logo { margin-top: 14px; }
+  .logo-zh { font-size: 44px; }
+  .logo-en { margin-top: 10px; font-size: 20px; }
+  .tagline { margin-top: 12px; }
+  .menu-body .btn.cta { margin-top: 22px; padding: 13px 32px; }
+  .best { margin-top: 10px; }
+  .lv { height: 76px; }
+}
+
+/* locked paintings stay visible, just without colour */
+.lv.locked .lv-art img { filter: grayscale(1) brightness(.82) contrast(.95); opacity: .9; }
+.lv.locked .lv-name { color: rgba(244, 239, 226, .72); }
+.g-item.locked img, .g-item.locked canvas { filter: grayscale(1) brightness(.78); }
+.g-item.locked .g-name { color: var(--ink-2); }
+.g-item.locked .g-year { color: var(--ink-3); font-style: normal; font-family: var(--sans); font-size: 11px; letter-spacing: .08em; }
+.g-lock { color: rgba(244, 239, 226, .85); filter: drop-shadow(0 1px 4px rgba(0,0,0,.6)); }

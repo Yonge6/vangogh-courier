@@ -1874,11 +1874,11 @@ function buildRider() {
   const ribbon = (ax, ay, az, w0, w1, len, segs, mat, o = {}) => {
     const n = segs + 1, pos = new Float32Array(n * 6), uv = new Float32Array(n * 4), idx = [];
     for (let k = 0; k < n; k++) { const v = k / segs * (o.uv || 1); uv.set([0, v, o.uw || 1, v], k * 4); if (k < segs) { const a = k * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 6), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 6), 3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
     const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; body.add(m);
-    ribbons.push({ geo, pos, n, segs, ax, ay, az, w0, w1, len, ph: o.ph || 0, side: o.side || 0, tilt: o.tilt || 0, droop: o.droop ?? 1, wave: o.wave ?? 1, tip: o.tip || 0 });
+    ribbons.push({ geo, pos, n, segs, ax, ay, az, w0, w1, len, ph: o.ph || 0, side: o.side || 0, tilt: o.tilt || 0, droop: o.droop ?? 1, wave: o.wave ?? 1, tip: o.tip || 0, clear: o.clear || 0 });
   };
-  for (const sx of [1, -1]) ribbon(sx * .15, 1.46, -.48, .36, .7, 1.7, 12, night, { side: sx * .5, tilt: -sx * .55, ph: sx > 0 ? 0 : 1.9, uv: 1.5, uw: .6, wave: 1.3, tip: .8 });   // coat tails
+  for (const sx of [1, -1]) ribbon(sx * .15, 1.46, -.48, .36, .7, 1.7, 12, night, { side: sx * .5, tilt: -sx * .55, ph: sx > 0 ? 0 : 1.9, uv: 1.5, uw: .6, wave: 1.3, tip: .8, clear: .3 });   // coat tails
   ribbon(.06, 2.3, -.04, .18, .27, 2.0, 12, pale, { side: .25, tilt: .25, ph: .7, uv: 2, uw: .3, droop: .8, wave: 1.3, tip: .6 });                                // scarf
   { const band = toon('#2f4fae'); band.side = THREE.DoubleSide; for (const sx of [1, -1]) ribbon(sx * .04, 2.7, -.07, .1, .08, .8, 7, band, { side: sx * .45, tilt: sx * .35, ph: 2.6 + sx, droop: .7, wave: 1.4, tip: .5 }); } // hat ribbons
   // long and lean, as in the design: the whole upper body drawn a little taller and narrower about the saddle
@@ -2902,9 +2902,10 @@ function stepRibbons(r, dt) {
       const t = k / R.segs, L = R.len * t * (.72 + .28 * f), amp = t * R.len * R.wave * (.025 + .085 * f); // at rest the cloth gathers a little shorter
       const cz = R.az - L * (.22 + .78 * f);
       const cy = R.ay - L * ((1 - f) * .9 * R.droop + .16) - Math.sin(t * Math.PI) * R.len * .07 * f + Math.sin(time * sp - t * 5.5 + R.ph) * amp;
-      const cx = R.ax + R.side * L * (.1 + .32 * f) + Math.sign(R.side) * (1 - f) * Math.min(t * 3, 1) * R.w1 * .3 + Math.sin(time * sp * .73 - t * 4 + R.ph * 1.7) * amp * .8 + r.swing * t * t * R.len;
+      let cx = R.ax + R.side * L * (.1 + .32 * f) + Math.sign(R.side) * (1 - f) * Math.min(t * 3, 1) * R.w1 * .3 + Math.sin(time * sp * .73 - t * 4 + R.ph * 1.7) * amp * .8 + r.swing * t * t * R.len;
+      if (R.clear) { const lim = R.clear * Math.min(t * 4, 1) * (1 - .5 * f); cx = R.side > 0 ? Math.max(cx, lim) : Math.min(cx, -lim); } // coat tails stay each on its own side of the back wheel
       const w = lerp(R.w0, R.w1, Math.sin(Math.min(t * 1.3, 1) * Math.PI / 2)) * (1 - smooth(.62, 1, t) * R.tip) * .5, tw = R.tilt + Math.sin(time * sp * .6 - t * 3.2 + R.ph) * .55 * t, dx = Math.cos(tw) * w, dy = Math.sin(tw) * w;
-      R.pos.set([cx - dx, cy - dy, cz, cx + dx, cy + dy, cz], k * 6);
+      const q = R.pos, i = k * 6; q[i] = cx - dx; q[i + 1] = cy - dy; q[i + 2] = cz; q[i + 3] = cx + dx; q[i + 4] = cy + dy; q[i + 5] = cz;
     }
     R.geo.attributes.position.needsUpdate = true; R.geo.computeVertexNormals();
   }

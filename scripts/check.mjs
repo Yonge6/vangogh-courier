@@ -268,8 +268,11 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
 // iPhone 上所有浏览器（含微信、Chrome）都用苹果的排版引擎：它算选关条宽度时不看 flex-basis，卡片不写死 width 就会缩成一条细缝。
 {
   const css = read('style.css') ?? '';
-  const lvRules = [...css.matchAll(/(?:^|\n)\s*\.lv \{([^}]*)\}/g)].map((m) => m[1]);
-  if (!/\.levels \{[^}]*align-self: stretch/.test(css) || !/width: var\(--lvw\); min-width: var\(--lvw\)/.test(lvRules[0] ?? '') || lvRules.some((r) => /flex-basis|flex:/.test(r) && !/var\(--lvw\)/.test(r)))
+  const decls = (body) => Object.fromEntries(body.split(';').map((d) => d.split(':')).filter((d) => d.length > 1).map(([k, ...v]) => [k.trim(), v.join(':').replace(/\s+/g, ' ').trim()]));
+  const lvRules = [...css.matchAll(/(?:^|\n)\s*\.lv\s*\{([^}]*)\}/g)].map((m) => decls(m[1]));
+  const strip = decls(/\.levels\s*\{([^}]*)\}/.exec(css)?.[1] ?? '');
+  const base = lvRules[0] ?? {};
+  if (strip['align-self'] !== 'stretch' || base.width !== 'var(--lvw)' || base['min-width'] !== 'var(--lvw)' || lvRules.some((r) => 'flex-basis' in r || (r.flex && r.flex !== '0 0 var(--lvw)') || ('width' in r && r.width !== 'var(--lvw)')))
     report('选关卡片的尺寸只能改 --lvw（style.css 的 .lv）：基础 .lv 要有 width 和 min-width 都等于 var(--lvw)，.levels 要 align-self: stretch；别再单独写 flex-basis，否则 iPhone 上选关条会缩成一条细缝。');
 }
 // 和 noon 一样留联系方式：选关条最后一张「敬请期待」卡打开联系面板，结算面板底部也有；面板要有返回按钮。

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
@@ -25,7 +25,7 @@
   <div class="hud-left">
     <div class="stat score"><small data-i="hudScore">得分</small><b id="hScore">0</b></div>
     <div class="hud-world" id="hWorld"></div>
-    <div class="easel"><canvas id="miniMap" width="128" height="128"></canvas><div class="pct" hidden><b id="hPct">0</b>%</div></div>
+    <div class="easel" role="button" tabindex="0" aria-label="map"><canvas id="miniMap" width="128" height="128"></canvas><div class="pct" hidden><b id="hPct">0</b>%</div></div>
   </div>
   <div class="hud-mid">
     <div class="compass" id="compass"><div class="arrow" id="cArrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17"/><path d="M14 6l6 6-6 6"/></svg></div><div class="cdist" id="cDist"></div></div>
@@ -51,6 +51,11 @@
 <div id="banner" class="banner"><div class="banner-k" id="bannerK"></div><div class="banner-t" id="bannerT"></div></div>
 <button id="shopPrompt" class="shop-prompt hidden"></button>
 <div id="toast" class="toast"></div>
+<div id="bigMap" class="big-map hidden" role="dialog" aria-label="map">
+  <div class="bm-frame"><canvas id="bigMapC" width="512" height="512"></canvas></div>
+  <div class="bm-legend"><span><i class="lg-house"></i><b data-i="mapHouse">待点亮的小屋</b></span><span><i class="lg-lit"></i><b data-i="mapLit">已点亮</b></span><span><i class="lg-shop"></i><b data-i="mapShop">店铺</b></span><span><i class="lg-you"></i><b data-i="mapYou">你</b></span></div>
+  <div class="bm-close" data-i="mapClose">点任意处收起</div>
+</div>
 <div id="coach" class="coach" role="status" aria-live="polite"><span class="coach-dot"></span><span id="coachT"></span></div>
 
 <!-- Painting intro -->
@@ -185,8 +190,8 @@
   </div>
 </div>
 
-<script src="paintings.js?v=18"></script>
-<script src="shops.js?v=18"></script>
-<script type="module" src="game3d.js?v=18"></script>
+<script src="paintings.js?v=19"></script>
+<script src="shops.js?v=19"></script>
+<script type="module" src="game3d.js?v=19"></script>
 </body>
 </html>

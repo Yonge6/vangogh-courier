@@ -305,6 +305,11 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (/time \* sp/.test(fn)) report('stepRibbons 里的波动要用累积相位（r.clothPh += dt * sp），不能写 time * sp：频率随车速变化时，用总时间乘频率会让衣摆突然跳一下。');
   if (!m || Number(m[1]) + Number(m[2]) > 4) report('stepRibbons 的飘动频率 sp（game3d.js）要保持在 "基础 + f × 增量" 且两者之和不超过 4：再快衣摆就不是飘而是抖。');
 }
+// 雕塑模型的外套自己有下摆：额外的两片衣摆只会像从座位上长出来，所以换上模型后必须藏起来（用户指出过“像从屁股出来的”）。
+{
+  const fn = /async function loadRiderModel\(r\) \{[\s\S]*?\n\}/.exec(read(gameFile) ?? '')?.[0] ?? '';
+  if (!/for \(const R of \[tl, tr\]\) \{ R\.mesh\.visible = false; R\.off = true; \}/.test(fn)) report('loadRiderModel 换上模型后要把两片衣摆（tl、tr）藏起来并停算：模型外套自带下摆，额外的衣摆会像从座位上长出来。');
+}
 // 页面脚本必须能被浏览器解析：一处语法错误会让游戏卡在加载画面。
 {
   const { execFileSync } = await import('node:child_process');

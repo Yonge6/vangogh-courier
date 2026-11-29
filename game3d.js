@@ -1944,8 +1944,10 @@ async function loadRiderModel(r) {
       const U = r.g.userData, [tl, tr, sc, hl, hr] = r.ribbons, set = (R, x, y, z, w0, w1, len, mat) => { R.ax = x; R.ay = y; R.az = z; R.w0 = w0; R.w1 = w1; R.len = len; R.mesh.material = mat; };
       const coatM = U.cloth(U.swirlTex('#2d2c6e', ['#34338a', '#272660', '#3b3b98', '#2a2968'], 11, ['#d9953a', '#c9802f', '#e6ab4a']), '#1c1c4a'), scarfM = U.cloth(U.swirlTex('#2a2a68', ['#32327c', '#252560', '#2e2e72'], 5), '#1a1a44');
       const bandM = U.toon('#333478'); bandM.side = THREE.DoubleSide;
-      set(tl, .1, 1.5, -.46, .2, .36, .95, coatM); set(tr, -.1, 1.5, -.46, .2, .36, .95, coatM); tl.side = .3; tr.side = -.3; tl.tilt = -.85; tr.tilt = .85; tl.clear = tr.clear = .12; tl.wave = tr.wave = .8; tl.sag = tr.sag = .5; // even at speed the tails fall away at a slant, their faces turned outward, like the skirt of a coat
-      set(sc, .13, 2.13, -.27, .11, .16, 1.1, scarfM); sc.side = .38; sc.wave = .9;
+      // the sculpted coat ends at his hips with its own hem: separate tails could only ever hang off the seat like an extra piece, so on this figure
+      // they are left off and the movement is carried by the scarf and the hat ribbons, which really are loose ends
+      for (const R of [tl, tr]) { R.mesh.visible = false; R.off = true; }
+      set(sc, .13, 2.13, -.27, .13, .2, 1.3, scarfM); sc.side = .38; sc.wave = .9;
       set(hl, .04, 2.42, -.36, .06, .05, .45, bandM); set(hr, -.04, 2.42, -.36, .06, .05, .45, bandM); hl.wave = hr.wave = .9; }
     r.g.scale.setScalar(RIDER_SCALE * RIDER_MODEL.grow); // he is slighter than the hand-built rider on the same bicycle, so the pair is drawn a little larger to stand level with the townsfolk
     r.model = { holder, B, k };
@@ -2958,6 +2960,7 @@ function stepRibbons(r, dt) {
   const f = r.flow, sp = 1.5 + f * 1.6; // heavy cloth: about one slow roll a second at full speed, never a flutter
   r.clothPh = (r.clothPh || 0) + dt * sp; const ph0 = r.clothPh; // the wave runs on its own clock, so speeding up changes its pace smoothly instead of jumping
   for (const R of r.ribbons) {
+    if (R.off) continue;
     for (let k = 0; k < R.n; k++) {
       const t = k / R.segs, L = R.len * t * (.72 + .28 * f), amp = t * R.len * R.wave * (.025 + .085 * f); // at rest the cloth gathers a little shorter
       const cz = R.az - L * (.22 + .78 * f) * (1 - (R.sag ?? .16) * .5);

@@ -767,7 +767,7 @@ function addFace(g, start) { // a curved patch over the front of the head; setFa
 // ------------------------------------------------------------------ townsfolk
 // People of the town, built with the same care as the rider: proper limbs that swing, faces, hats, shawls, aprons,
 // baskets. Strollers along the lanes, neighbours talking under the lamps, cats on the steps.
-const NPC_S = 1.95;
+const NPC_S = 1.67; // a standing townsperson is as tall as Vincent seated on his bicycle (rider ≈ 3.2 units, NPC ≈ 3.2–3.9 with hats)
 function npcParts(kind, vincent) {
   const body = [], skin = hex3(vincent ? '#f1c9a0' : pick(['#f1c9a0', '#e8b890', '#f4d2b0', '#d8a47c'])), add = (g, m, c, list = body) => list.push([g, m, c]);
   const hairC = hex3(vincent ? '#d2601c' : pick(['#4a3020', '#2a2018', '#a86a2a', '#7a2a1a', '#c8c0b8', '#8a5a2a']));
@@ -2170,7 +2170,7 @@ function makeCard(s) {
 let shopNear = null, shopNow = null, shopPhase = '', shopT = 0, vincent = null, shopFrom = null;
 function buildVincentOnFoot() {
   const mat = paintable(Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true }), { userData: { rim: true } })), p = npcParts('man', true), g = new THREE.Group();
-  g.add(new THREE.Mesh(p.body, mat)); g.scale.setScalar(NPC_S * .94);
+  g.add(new THREE.Mesh(p.body, mat)); g.scale.setScalar(NPC_S); // Vincent on foot: the same size as everyone else in town
   const { arms, legs } = rigFigure(g, p, mat, 'man');
   addFace(g, FACE.smile); g.visible = false; scene.add(g); return { g, arms, legs };
 }

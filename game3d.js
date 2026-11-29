@@ -1841,7 +1841,7 @@ const actEnd = () => { actUp(); btnAct.classList.remove('on'); };
 btnAct.addEventListener('pointerup', actEnd); btnAct.addEventListener('pointercancel', actEnd);
 window.addEventListener('keydown', (e) => {
   if (e.repeat) return; input.keys[e.code] = true;
-  if (e.code === 'Space') { const tag = document.activeElement?.tagName; if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT') return; e.preventDefault(); if (state === 'menu') startGame(); else actDown(); }
+  if (e.code === 'Space') { const tag = document.activeElement?.tagName; if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT') return; e.preventDefault(); if (state === 'menu') { if (!document.querySelector('.modal:not(.hidden)')) startGame(); } else actDown(); }
   if ((e.code === 'KeyE' || e.code === 'Enter') && state === 'play' && shopNear) { e.preventDefault(); enterShop(); }
   if (e.code === 'KeyM' && (state === 'play' || bigMap.open)) { bigMap.toggle(); return; }
   if (e.code === 'Escape' && bigMap.open) { bigMap.hide(); return; }
@@ -2025,7 +2025,7 @@ function fillFeedback() {
     for (const f of FEEDBACK) { if (f.zh && lang !== 'zh') continue; const a = document.createElement('a'); a.href = f.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = f.label; box.appendChild(a); }
   });
 }
-function openContact() { fillFeedback(); show($('#contact')); }
+function openContact() { fillFeedback(); show($('#contact')); $('#contact .card-back').focus(); }
 const LOCK_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 // The painting strip scrolls and taps through our own pointer handling: some phone browsers apply the page's
 // "no touch scrolling" (needed for the game) to the strip as well, so native swiping and taps there are unreliable.

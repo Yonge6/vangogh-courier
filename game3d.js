@@ -1782,10 +1782,10 @@ function buildRider() {
   const g = new THREE.Group(), body = new THREE.Group();
   const toon = (c) => paintable(Object.assign(new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: .1 }), { userData: { rim: true } }));
   const ink = toon('#16203f');
-  const wheel = (z) => { const wg = new THREE.Group(); const tire = new THREE.Mesh(new THREE.TorusGeometry(.62, .07, 6, 24), ink); wg.add(tire); const rim = new THREE.Mesh(new THREE.TorusGeometry(.52, .025, 4, 20), toon('#f2d470')); wg.add(rim); for (let k = 0; k < 3; k++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, 1.04, 3), toon('#cfd6e8')); s.rotation.z = k / 3 * Math.PI; wg.add(s); } wg.rotation.y = Math.PI / 2; wg.position.set(0, .62, z); return wg; };
+  const wheel = (z) => { const wg = new THREE.Group(); const tire = new THREE.Mesh(new THREE.TorusGeometry(.63, .045, 6, 30), ink); wg.add(tire); const rim = new THREE.Mesh(new THREE.TorusGeometry(.57, .018, 4, 28), toon('#c9a55a')); wg.add(rim); const spokeM = toon('#d8d2c0'); for (let k = 0; k < 9; k++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(.007, .007, 1.14, 3), spokeM); s.rotation.z = k / 9 * Math.PI; wg.add(s); } const hub = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .1, 8), toon('#c9a55a')); hub.rotation.x = Math.PI / 2; wg.add(hub); wg.rotation.y = Math.PI / 2; wg.position.set(0, .62, z); return wg; };
   const wb = wheel(-.85), wf = wheel(.85); g.add(wb, wf);
   const red = toon('#c0392b');
-  const bar = (a, b, r = .05, m = red) => { const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b); const len = va.distanceTo(vb); const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 6), m); c.position.copy(va).add(vb).multiplyScalar(.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize()); return c; };
+  const bar = (a, b, r = .038, m = red) => { const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b); const len = va.distanceTo(vb); const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 6), m); c.position.copy(va).add(vb).multiplyScalar(.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize()); return c; };
   const RH = [0, .62, -.85], FH = [0, .62, .85], C = [0, .55, 0], SE = [0, 1.3, -.35], HD = [0, 1.35, .65];
   g.add(bar(RH, C), bar(C, SE), bar(SE, RH), bar(SE, HD), bar(HD, C), bar(HD, FH), bar(HD, [0, 1.6, .55], .04, ink));
   const hb = bar([-.35, 1.6, .55], [.35, 1.6, .55], .035, ink); g.add(hb);
@@ -1807,7 +1807,7 @@ function buildRider() {
         pt.position.set(Math.cos(a) * (r * .5 + len * .42), Math.sin(a) * (r * .5 + len * .42), -.004 - ring * .006); pt.rotation.set(0, (ring ? .3 : .18), a); fl.add(pt); }
       for (const sd of [1, -1]) { const lf = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), leafM); lf.scale.set(.07, .025, .035); lf.position.set(x + sd * .06, 1.62, z); lf.rotation.z = sd * .5; g.add(lf); }
     } }
-  { const ring = new THREE.Mesh(new THREE.TorusGeometry(.2, .025, 6, 22), toon('#cfd6e8')); ring.rotation.y = Math.PI / 2; ring.position.set(.07, .55, 0); g.add(ring);
+  { const ring = new THREE.Mesh(new THREE.TorusGeometry(.2, .025, 6, 22), toon('#b9975a')); ring.rotation.y = Math.PI / 2; ring.position.set(.07, .55, 0); g.add(ring);
     const chain = new THREE.Mesh(new THREE.TorusGeometry(.5, .012, 4, 24), toon('#3a3a48')); chain.scale.set(1, .28, 1); chain.rotation.y = Math.PI / 2; chain.position.set(.07, .6, -.43); g.add(chain);
     const cranks = new THREE.Group(); cranks.position.set(0, .55, 0); g.add(cranks); g.userData.cranks = cranks;
     for (const sd of [1, -1]) { const arm = new THREE.Mesh(new THREE.BoxGeometry(.03, .26, .045), toon('#cfd6e8')); arm.position.set(sd * .12, sd * .12, 0); cranks.add(arm); const ped = new THREE.Mesh(new THREE.BoxGeometry(.13, .03, .07), ink); ped.position.set(sd * .18, sd * .25, 0); cranks.add(ped); } }
@@ -1815,15 +1815,25 @@ function buildRider() {
   const basket = new THREE.Mesh(new THREE.CylinderGeometry(.32, .26, .3, 10, 1, true), new THREE.MeshToonMaterial({ color: '#b07a32', side: THREE.DoubleSide })); basket.position.set(0, 1.5, .95); g.add(basket);
   const bglow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.orb, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); bglow.position.set(0, 1.62, .95); bglow.scale.set(0, 0, 1); g.add(bglow);
   // rider
-  const coat = toon('#3560c4'), coatD = toon('#2a4ea4'), skin = toon('#f1c9a0'), straw = toon('#f0cf62');
+  const swirlTex = (base, cols, seed) => { // brush swirls on cloth: rings of short curved dabs round a few centres
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d'); c.fillStyle = base; c.fillRect(0, 0, 256, 256); c.lineCap = 'round';
+    let q = seed; const rn = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+    for (let n = 0; n < 7; n++) { const cx = rn() * 256, cy = rn() * 256, tw = rn() * TAU;
+      for (let r = 6; r < 66; r += 9) for (let a = 0; a < TAU; a += .62 + 4.2 / (r + 4)) { c.strokeStyle = cols[Math.floor(rn() * cols.length)]; c.globalAlpha = .6 + rn() * .4; c.lineWidth = 4.2 + rn() * 3.6; const a0 = a + tw + r * .05;
+        for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { if (cx + ox < -70 || cx + ox > 326 || cy + oy < -70 || cy + oy > 326) continue; c.beginPath(); c.arc(cx + ox, cy + oy, r, a0, a0 + .42); c.stroke(); } } }
+    const tx = texFrom(cv); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; return tx; };
+  const cloth = (tx, em) => paintable(Object.assign(new THREE.MeshLambertMaterial({ map: tx, emissive: em, emissiveIntensity: .1, side: THREE.DoubleSide }), { userData: { rim: true } }));
+  const nightTx = swirlTex('#2a37a6', ['#3f55cc', '#4d6ae0', '#222b8c', '#e2b94a', '#efd070', '#3448bc', '#e2b94a'], 7), paleTx = swirlTex('#8fa3dc', ['#b9c6ee', '#6f86cc', '#e6c96a', '#a3b4e6', '#dfe6f8'], 23);
+  const night = cloth(nightTx, '#2a36a0'), pale = cloth(paleTx, '#3a4a90');
+  const coat = toon('#3448bc'), coatD = night, skin = toon('#f1c9a0'), straw = toon('#f0cf62');
   const cap = (r, len, m, x, y, z, rx = 0, rz = 0) => { const c = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 14), m); c.position.set(x, y, z); c.rotation.set(rx, 0, rz); body.add(c); return c; };
   { // the blue jacket: hips, waist, chest and shoulders in one turned form, leaning to the bars; its skirt falls over the saddle
     const prof = [[.0, -.5], [.2, -.5], [.275, -.44], [.262, -.3], [.228, -.12], [.236, .04], [.268, .2], [.262, .32], [.2, .41], [.11, .46], [.0, .47]].map(([r, y]) => new THREE.Vector2(r, y));
-    const jk = new THREE.Mesh(new THREE.LatheGeometry(prof, 22), coat); jk.scale.set(1.12, 1, .84); jk.position.set(0, 1.9, -.1); jk.rotation.x = .5; body.add(jk);
+    const jk = new THREE.Mesh(new THREE.LatheGeometry(prof, 22), night); jk.scale.set(1.04, 1, .8); jk.position.set(0, 1.9, -.1); jk.rotation.x = .5; body.add(jk);
     const skirt = new THREE.Mesh(new THREE.CylinderGeometry(.25, .37, .3, 20, 1, true), coatD); skirt.scale.set(1.08, 1, .9); skirt.position.set(0, 1.43, -.37); skirt.rotation.x = .5; body.add(skirt);
     const seam = new THREE.Mesh(new THREE.BoxGeometry(.018, .7, .02), coatD); seam.position.set(0, 1.9, -.33); seam.rotation.x = .5; body.add(seam);
     for (const sx of [1, -1]) { const pad = new THREE.Mesh(new THREE.SphereGeometry(.125, 12, 10), coat); pad.scale.set(1.1, .8, 1); pad.position.set(sx * .27, 2.17, .1); body.add(pad); }   // shoulder caps the sleeves grow from
-    const knot = new THREE.Mesh(new THREE.TorusGeometry(.125, .04, 6, 14), toon('#e8b83a')); knot.rotation.x = Math.PI / 2 - .35; knot.position.set(0, 2.29, .14); body.add(knot);            // a yellow neckerchief
+    const knot = new THREE.Mesh(new THREE.TorusGeometry(.13, .05, 6, 14), pale); knot.rotation.x = Math.PI / 2 - .35; knot.position.set(0, 2.29, .14); body.add(knot);            // the scarf wound once round his neck; its long end streams behind
   }
   { // on his back: tonight's canvas, strapped to a folded easel, brushes poking from the roll
     const kit = new THREE.Group(); kit.position.set(0, 1.98, -.42); kit.rotation.x = .5; body.add(kit);
@@ -1859,14 +1869,34 @@ function buildRider() {
     const cuff = new THREE.Mesh(new THREE.CylinderGeometry(.082, .082, .07, 12), toon('#e8e2d2')); cuff.position.set(lerp(el[0], hd[0], .82), lerp(el[1], hd[1], .82), lerp(el[2], hd[2], .82)); cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(hd[0] - el[0], hd[1] - el[1], hd[2] - el[2]).normalize()); body.add(cuff);
     const hand = new THREE.Mesh(new THREE.SphereGeometry(.075, 10, 8), skin); hand.position.set(...hd); body.add(hand);
   }
+  // cloth that flies: two long coat tails, the end of the scarf, the ribbons of the hat. Each is a strip of quads redrawn every frame in updateRider().
+  const ribbons = [];
+  const ribbon = (ax, ay, az, w0, w1, len, segs, mat, o = {}) => {
+    const n = segs + 1, pos = new Float32Array(n * 6), uv = new Float32Array(n * 4), idx = [];
+    for (let k = 0; k < n; k++) { const v = k / segs * (o.uv || 1); uv.set([0, v, o.uw || 1, v], k * 4); if (k < segs) { const a = k * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 6), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
+    const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; body.add(m);
+    ribbons.push({ geo, pos, n, segs, ax, ay, az, w0, w1, len, ph: o.ph || 0, side: o.side || 0, tilt: o.tilt || 0, droop: o.droop ?? 1, wave: o.wave ?? 1, tip: o.tip || 0 });
+  };
+  for (const sx of [1, -1]) ribbon(sx * .15, 1.46, -.48, .36, .7, 1.7, 12, night, { side: sx * .5, tilt: -sx * .55, ph: sx > 0 ? 0 : 1.9, uv: 1.5, uw: .6, wave: 1.3, tip: .8 });   // coat tails
+  ribbon(.06, 2.3, -.04, .18, .27, 2.0, 12, pale, { side: .25, tilt: .25, ph: .7, uv: 2, uw: .3, droop: .8, wave: 1.3, tip: .6 });                                // scarf
+  { const band = toon('#2f4fae'); band.side = THREE.DoubleSide; for (const sx of [1, -1]) ribbon(sx * .04, 2.7, -.07, .1, .08, .8, 7, band, { side: sx * .45, tilt: sx * .35, ph: 2.6 + sx, droop: .7, wave: 1.4, tip: .5 }); } // hat ribbons
+  // long and lean, as in the design: the whole upper body drawn a little taller and narrower about the saddle
+  body.scale.set(.93, 1.07, .95); g.userData.bodyY = -1.45 * .07;
+  { // a few caught stars ride above the sunflowers
+    const sh5 = new THREE.Shape(); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU + Math.PI / 2, r = k % 2 ? .42 : 1; k ? sh5.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh5.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+    const sg = new THREE.ShapeGeometry(sh5), sm = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.1, 1.0), side: THREE.DoubleSide }), stars = [];
+    for (const [x, y, z, sz] of [[-.18, 2.18, 1.0, .095], [.16, 2.28, .9, .075], [.01, 2.42, 1.06, .06]]) { const st = new THREE.Mesh(sg, sm); st.position.set(x, y, z); st.scale.setScalar(sz); g.add(st);
+      const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glowY, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55 })); gl.position.set(x, y, z); gl.scale.set(sz * 6, sz * 6, 1); g.add(gl); stars.push({ st, gl, y, ph: x * 9 }); }
+    g.userData.stars = stars; }
   g.add(body);
   // legs (animated)
   const legs = [];
   for (const side of [1, -1]) {
-    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(.115, .42, 4, 10), toon(side > 0 ? '#5a5038' : '#4c442e'));
-    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(.095, .42, 4, 10), toon(side > 0 ? '#5a5038' : '#4c442e'));
+    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(.098, .42, 4, 10), toon(side > 0 ? '#c4861f' : '#a97018'));
+    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(.08, .42, 4, 10), toon(side > 0 ? '#c4861f' : '#a97018'));
     const foot = new THREE.Mesh(new THREE.CapsuleGeometry(.075, .2, 3, 8), toon('#5a3418')); foot.geometry.rotateX(Math.PI / 2);
-    const knee = new THREE.Mesh(new THREE.SphereGeometry(.118, 12, 10), thigh.material), hip = new THREE.Mesh(new THREE.SphereGeometry(.125, 12, 10), thigh.material); hip.position.set(side * .14, 1.45, -.3);
+    const knee = new THREE.Mesh(new THREE.SphereGeometry(.1, 12, 10), thigh.material), hip = new THREE.Mesh(new THREE.SphereGeometry(.112, 12, 10), thigh.material); hip.position.set(side * .14, 1.45, -.3);
     g.add(thigh, shin, foot, knee, hip); legs.push({ thigh, shin, foot, knee, hip, side });
   }
   // scarf
@@ -1883,7 +1913,7 @@ function buildRider() {
   // headlamp: a warm pool of light thrown on the road ahead
   const lamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glowY, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .9 })); lamp.position.set(0, 1.25, 1.05); lamp.scale.set(.9, .9, 1); g.add(lamp);
   g.scale.setScalar(RIDER_SCALE);
-  return { g, body, wb, wf, legs, scarf, bglow, sh, trail, trailPos, trailCol, trailAge, trailN, trailI: 0 };
+  return { g, body, wb, wf, legs, scarf, ribbons, bglow, sh, trail, trailPos, trailCol, trailAge, trailN, trailI: 0 };
 }
 
 // ------------------------------------------------------------------ audio (procedural)
@@ -2834,11 +2864,13 @@ function updateRider(dt) {
   }
   { // the body rides the pedal stroke: a small rise and sway with each push, shoulders turning into the bend
     const work = clamp(Math.abs(P.speed) / 14, 0, 1) * (P.onGround ? 1 : .3), st = clamp(input.steer || (input.keys.KeyA || input.keys.ArrowLeft ? -1 : input.keys.KeyD || input.keys.ArrowRight ? 1 : 0), -1, 1);
-    r.body.position.y = Math.abs(Math.sin(P.crank)) * .028 * work; r.body.rotation.z = Math.sin(P.crank) * .035 * work; r.body.rotation.y = lerp(r.body.rotation.y, -st * .16, .12);
+    r.body.position.y = (r.g.userData.bodyY || 0) + Math.abs(Math.sin(P.crank)) * .028 * work; r.body.rotation.z = Math.sin(P.crank) * .035 * work; r.body.rotation.y = lerp(r.body.rotation.y, -st * .16, .12);
     r.body.rotation.x = lerp(r.body.rotation.x, .05 * work + (P.flying ? -.12 : 0), .08);
   }
   // scarf
   r.scarf.forEach((s, k) => { s.position.set(Math.sin(time * 9 - k * .8) * .06 * k, 2.2 - k * .02 + Math.sin(time * 12 - k) * .05 * k, -.15 - k * .22 - (P.speed / 25) * k * .05); s.rotation.y = Math.sin(time * 8 - k) * .3; });
+  stepRibbons(r, dt);
+  if (r.g.userData.stars) for (const s of r.g.userData.stars) { const y = s.y + Math.sin(time * 2.2 + s.ph) * .03; s.st.position.y = y; s.gl.position.y = y; s.st.rotation.set(0, Math.sin(time * 1.3 + s.ph) * .6, Math.sin(time * .9 + s.ph) * .25); }
   // basket glow
   const bs = P.carry > 0 ? .8 + Math.min(P.carry, 12) * .12 : 0; r.bglow.scale.set(bs, bs, 1);
   // shadow
@@ -2857,6 +2889,25 @@ function updateRider(dt) {
   const tc = W.trailCol || [1, .9, .55];
   for (let k = 0; k < r.trailN; k++) { const f = Math.max(0, 1 - r.trailAge[k] / .55) * .8; r.trailCol[k * 3] = tc[0] * f; r.trailCol[k * 3 + 1] = tc[1] * f; r.trailCol[k * 3 + 2] = tc[2] * f; }
   r.trail.geometry.attributes.position.needsUpdate = true; r.trail.geometry.attributes.color.needsUpdate = true;
+}
+
+// Coat tails, scarf and hat ribbons: at rest they hang; with speed they lift and stream out behind, rippling, and swing wide in a turn.
+function stepRibbons(r, dt) {
+  const tgt = clamp(Math.abs(P.speed) / 15, 0, 1) * (P.onGround ? 1 : 1.1);
+  r.flow = lerp(r.flow ?? 0, state === 'menu' || state === 'over' ? .62 : tgt, clamp(dt * 2.5, 0, 1));
+  r.swing = lerp(r.swing ?? 0, -P.roll * 2.2, clamp(dt * 3, 0, 1));
+  const f = r.flow, sp = 4.5 + f * 5;
+  for (const R of r.ribbons) {
+    for (let k = 0; k < R.n; k++) {
+      const t = k / R.segs, L = R.len * t * (.72 + .28 * f), amp = t * R.len * R.wave * (.025 + .085 * f); // at rest the cloth gathers a little shorter
+      const cz = R.az - L * (.22 + .78 * f);
+      const cy = R.ay - L * ((1 - f) * .9 * R.droop + .16) - Math.sin(t * Math.PI) * R.len * .07 * f + Math.sin(time * sp - t * 5.5 + R.ph) * amp;
+      const cx = R.ax + R.side * L * (.1 + .32 * f) + Math.sign(R.side) * (1 - f) * Math.min(t * 3, 1) * R.w1 * .3 + Math.sin(time * sp * .73 - t * 4 + R.ph * 1.7) * amp * .8 + r.swing * t * t * R.len;
+      const w = lerp(R.w0, R.w1, Math.sin(Math.min(t * 1.3, 1) * Math.PI / 2)) * (1 - smooth(.62, 1, t) * R.tip) * .5, tw = R.tilt + Math.sin(time * sp * .6 - t * 3.2 + R.ph) * .55 * t, dx = Math.cos(tw) * w, dy = Math.sin(tw) * w;
+      R.pos.set([cx - dx, cy - dy, cz, cx + dx, cy + dy, cz], k * 6);
+    }
+    R.geo.attributes.position.needsUpdate = true; R.geo.computeVertexNormals();
+  }
 }
 
 function updateCamera(dt) {

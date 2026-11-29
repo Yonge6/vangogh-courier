@@ -249,6 +249,13 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
     if (!re.test(g)) report(`${gameFile} 少了：${msg}。`);
 }
 
+// 每个面板顶部都有返回按钮；文森特画室展示全部画作和介绍，不上锁、不变灰。
+{
+  const html = read('index.html') ?? '', g = read(gameFile) ?? '';
+  for (const id of ['how', 'gallery', 'detail', 'shop']) { const m = html.match(new RegExp(`<div id="${id}" class="screen modal hidden">\\s*<div class="card[^"]*">\\s*<button class="card-back"`)); if (!m) report(`index.html 的 #${id} 面板顶部没有返回按钮（card-back）。`); }
+  if (!/openDetail\(i, true\)/.test(g) || !/className = 'atelier-grid'/.test(g)) report(`${gameFile} 的文森特画室要直接展示全部画作和介绍（atelier-grid + openDetail(i, true)）。`);
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

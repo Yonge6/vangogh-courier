@@ -62,7 +62,7 @@ const T = {
     secretFound: '发现秘密', secret_nest: '大柏树梢上，藏着一窝金蛋', secret_spire: '爬上教堂尖塔，整座小镇都在脚下发光', secret_roofcat: '屋顶的黑猫，正陪你一起看星星呢', secret_easel: '田野画架上，梵高悄悄画下了《向日葵》',
     vortexRide: '坐上星涡起飞！', vortexOut: '飞出星涡', meteorSeen: '快抬头，流星划过啦！飞进星尾许个愿', wishK: '流星许愿', wishes: () => ['愿今晚的每扇窗都亮着', '愿画里的人都做个好梦', '愿星星永远这么近', '愿向日葵明天开得更大', '愿提奥收到我的信'], constK: '星座连成了', constT: '天上出现了一朵用星星画的向日葵 +120',
     loreKicker: '画里的知识', loreCount: (n, t2) => `已收集 ${n} / ${t2}`, loreGoal: (n) => `找到画里的 ${n} 个小画框`, loreLocked: '还没找到，去画里找找看', loreGo: '继续骑行',
-    shopEnter: '下车逛逛', shopBack: '回到街上', shopOpen: '在新窗口打开', shopEmpty: '这间店铺还空着，等一个好品牌入驻。', shopGallery: '墙上挂满了他的画。', shopLoading: '正在开门…', shopGet: 'App Store 下载', rentK: '招租中', rentT: '让你的品牌住进画里', rentText: '长街上必经的门面，每位骑过的玩家都会看见。', rentList: () => ['店招、橱窗和店内页面都能换成你的品牌', '店里可以直接打开你的网页或小程序', '适合新品发布、联名活动和 App 推广'],
+    shopEnter: '下车逛逛', shopBack: '回到街上', shopOpen: '在新窗口打开', shopEmpty: '这间店铺还空着，等一个好品牌入驻。', shopGallery: '六幅画都挂在这里，点开看每幅画背后的故事。', shopLoading: '正在开门…', shopGet: 'App Store 下载', rentK: '招租中', rentT: '让你的品牌住进画里', rentText: '长街上必经的门面，每位骑过的玩家都会看见。', rentList: () => ['店招、橱窗和店内页面都能换成你的品牌', '店里可以直接打开你的网页或小程序', '适合新品发布、联名活动和 App 推广'],
     lvK: '六幅画 · 选一幅出发', hudScore: '得分', hudStar: '星光', hudHouse: '小屋', hudLore: '知识卡', hudSec: '秘密', soundOn: '声音 开', soundOff: '声音 关', lvLore: '知识', lvLocked: '还没解锁', lvHow: '点亮前一幅画的小屋，穿过金色画框就能来到这里',
     goalStar: '循着箭头，收集星光', goalHouse: (n) => `点亮黑窗小屋 · 还剩 ${n} 间`, goalPortal: '穿过金色画框，去下一幅画', goalFull: '篮子满了，快去点亮小屋',
     coachMove: '推左边的摇杆，往前骑', coachMoveKey: '按 W 或 ↑ 前进，A / D 转弯', coachStar: '篮子里有星光了，靠近黑窗小屋就能点亮', coachFly: '星光也是飞行能量：按住右下按钮飞起来', coachFlyKey: '星光也是飞行能量：按住空格飞起来', coachLore: '附近有一幅小画框，骑过去看看画里的故事', coachShop: '路边的店铺，可以下车进去逛逛', coachStuck: '卡住了？往后拉摇杆倒车，再转弯', coachStuckKey: '卡住了？按 S 或 ↓ 倒车，再转弯',
@@ -94,7 +94,7 @@ const T = {
     secretFound: 'Secret found', secret_nest: 'Golden eggs in a nest atop the great cypress', secret_spire: 'On top of the steeple, the whole town below you', secret_roofcat: 'A black cat on the roof, watching the stars with you', secret_easel: 'An easel in the fields: Vincent has been painting sunflowers',
     vortexRide: 'Riding the star vortex!', vortexOut: 'Out of the vortex', meteorSeen: 'Look up: a shooting star! Fly through its tail to make a wish', wishK: 'A wish on a falling star', wishes: () => ['May every window glow tonight', 'May everyone in the painting sleep well', 'May the stars stay this close', 'May the sunflowers bloom bigger tomorrow', 'May Theo get my letter'], constK: 'Constellation complete', constT: 'A sunflower drawn in stars appears in the sky +120',
     loreKicker: 'Inside the painting', loreCount: (n, t2) => `Collected ${n} / ${t2}`, loreGoal: (n) => `find the ${n} little frames`, loreLocked: 'Not found yet: look inside the painting', loreGo: 'Ride on',
-    shopEnter: 'Step inside', shopBack: 'Back to the street', shopOpen: 'Open in a new tab', shopEmpty: 'This shop is still empty, waiting for a good brand to move in.', shopGallery: 'His paintings cover the walls.', shopLoading: 'Opening the door…', shopGet: 'Get on the App Store', rentK: 'To let', rentT: 'Put your brand inside the painting', rentText: 'A prime spot on the long street: every rider passes the door.', rentList: () => ['Your brand on the sign, the window and inside', 'Open your own web page right in the shop', 'Made for launches, collaborations and app promotion'],
+    shopEnter: 'Step inside', shopBack: 'Back to the street', shopOpen: 'Open in a new tab', shopEmpty: 'This shop is still empty, waiting for a good brand to move in.', shopGallery: 'All six paintings hang here. Tap one for the story behind it.', shopLoading: 'Opening the door…', shopGet: 'Get on the App Store', rentK: 'To let', rentT: 'Put your brand inside the painting', rentText: 'A prime spot on the long street: every rider passes the door.', rentList: () => ['Your brand on the sign, the window and inside', 'Open your own web page right in the shop', 'Made for launches, collaborations and app promotion'],
     lvK: 'Six paintings · pick where to start', hudScore: 'Score', hudStar: 'Starlight', hudHouse: 'Cottages', hudLore: 'Stories', hudSec: 'Secrets', soundOn: 'Sound on', soundOff: 'Sound off', lvLore: 'Stories', lvLocked: 'Locked', lvHow: "Light the previous painting's cottages, then ride through its golden frame",
     goalStar: 'Follow the arrow to collect starlight', goalHouse: (n) => `Light the dark cottages · ${n} left`, goalPortal: 'Ride through the golden frame', goalFull: 'Basket full — light a cottage',
     coachMove: 'Push the left stick to ride', coachMoveKey: 'Press W or ↑ to ride, A and D to turn', coachStar: 'Starlight in your basket — ride up to a dark cottage to light it', coachFly: 'Starlight is also flight energy: hold the bottom-right button to fly', coachFlyKey: 'Starlight is also flight energy: hold Space to fly', coachLore: 'A little frame nearby — ride over for its story', coachShop: 'Shops along the street: stop at a door to step inside', coachStuck: 'Stuck? Pull the stick back to reverse, then turn', coachStuckKey: 'Stuck? Press S or ↓ to reverse, then turn',
@@ -1969,10 +1969,10 @@ function buildGallery() {
     grid.appendChild(item);
   });
 }
-function openDetail(i) {
+function openDetail(i, all = false) { // all: the atelier shows every story, found or not
   const p = PAINTINGS[i]; $('#detailImg').src = paintSrc(i); $('#detailTitle').textContent = p.title[lang]; $('#detailMeta').textContent = `Vincent van Gogh · ${p.year} · ${p.place[lang]} · ${p.museum[lang]}`; $('#detailFact').textContent = p.fact[lang];
   const box = $('#detailLore'); box.innerHTML = '';
-  if (p.lore) { const got = loreGot()[p.id] || []; const h = document.createElement('div'); h.className = 'lore-head'; h.textContent = t('loreCount')(got.length, p.lore.length); box.appendChild(h);
+  if (p.lore) { const got = all ? p.lore.map((lo) => lo.id) : (loreGot()[p.id] || []); const h = document.createElement('div'); h.className = 'lore-head'; h.textContent = all ? t('loreKicker') : t('loreCount')(got.length, p.lore.length); box.appendChild(h);
     for (const lo of p.lore) { const row = document.createElement('div'); row.className = 'lore-row' + (got.includes(lo.id) ? '' : ' locked'); const b2 = document.createElement('b'); b2.textContent = got.includes(lo.id) ? lo.title[lang] : t('loreLocked'); row.appendChild(b2); if (got.includes(lo.id)) { const sp = document.createElement('span'); sp.textContent = lo.text[lang]; row.appendChild(sp); } box.appendChild(row); } }
   show(el.detail);
 }
@@ -2144,17 +2144,31 @@ function openShopPanel() {
     const wait = document.createElement('div'); wait.className = 'shop-wait'; wait.textContent = t('shopLoading'); body.appendChild(wait);
     f.addEventListener('load', () => wait.remove()); body.appendChild(f); open.href = u.href; show(open);
     if (d.appStore) { get.href = `https://apps.apple.com/app/id${d.appStore}`; show(get); }
+  } else if (d.builtin === 'gallery') { // Vincent's atelier: every painting, in colour, with its story, whatever has been ridden
+    const wrap = document.createElement('div'); wrap.className = 'atelier';
+    const p = document.createElement('p'); p.className = 'atelier-note'; p.textContent = t('shopGallery'); wrap.appendChild(p);
+    const grid = document.createElement('div'); grid.className = 'atelier-grid';
+    PAINTINGS.forEach((pt, i) => {
+      const it = document.createElement('button'); it.type = 'button'; it.className = 'at-item';
+      const im = document.createElement('img'); im.src = paintSrc(i); im.alt = pt.title[lang]; im.loading = 'lazy'; it.appendChild(im);
+      const tx = document.createElement('div'); tx.className = 'at-text';
+      const h = document.createElement('div'); h.className = 'at-name'; h.textContent = pt.title[lang]; tx.appendChild(h);
+      const m = document.createElement('div'); m.className = 'at-meta'; m.textContent = `${pt.year} · ${pt.place[lang]}`; tx.appendChild(m);
+      const f = document.createElement('p'); f.className = 'at-fact'; f.textContent = pt.fact[lang]; tx.appendChild(f);
+      it.appendChild(tx); it.addEventListener('click', () => openDetail(i, true)); grid.appendChild(it);
+    });
+    wrap.appendChild(grid); body.appendChild(wrap);
   } else {
     const card = document.createElement('div'); card.className = 'shop-empty' + (d.rent ? ' rent' : '');
     if (d.poster) { const im = document.createElement('img'); im.src = d.poster; im.alt = ''; card.appendChild(im); }
     if (d.rent) { const k = document.createElement('div'); k.className = 'rent-k'; k.textContent = t('rentK'); card.appendChild(k); const h = document.createElement('h3'); h.textContent = t('rentT'); card.appendChild(h); }
-    const p = document.createElement('p'); p.textContent = d.builtin === 'gallery' ? t('shopGallery') : d.rent ? t('rentText') : t('shopEmpty'); card.appendChild(p);
+    const p = document.createElement('p'); p.textContent = d.rent ? t('rentText') : t('shopEmpty'); card.appendChild(p);
     if (d.rent) { const ul = document.createElement('ul'); ul.className = 'rent-list'; for (const x of t('rentList')()) { const li = document.createElement('li'); li.textContent = x; ul.appendChild(li); } card.appendChild(ul); }
-    if (d.builtin === 'gallery') { const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = t('gallery'); b.addEventListener('click', () => { buildGallery(); hide($('#shop')); show(el.gallery); }); card.appendChild(b); }
     body.appendChild(card);
   }
   show($('#shop'));
 }
+$('#shopBackTop').addEventListener('click', () => leaveShop());
 function leaveShop() { if (state !== 'shop' || shopPhase !== 'open') return; hide($('#shop')); $('#shopBody').innerHTML = ''; shopPhase = 'out'; shopT = 0; }
 function updateShops(dt) {
   const prompt = $('#shopPrompt');

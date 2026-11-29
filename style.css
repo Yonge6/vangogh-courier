@@ -528,7 +528,7 @@ html:lang(en) .fb-ask { font: 400 13px/1.6 var(--label); letter-spacing: .02em; 
 .keys #joyBase:not(.active), .keys #joyHint { display: none; }
 .keys #btnAct .a2 { letter-spacing: .12em; }
 /* a banner and a small hint can arrive together (lighting the last cottage also scores a streak): the hint steps down instead of printing over it */
-.toast { transition: opacity .35s, transform .35s var(--ease), margin-top .35s var(--ease); }
+@media (prefers-reduced-motion: no-preference) { .toast { transition: opacity .35s, transform .35s var(--ease), margin-top .35s var(--ease); } }
 .banner.show ~ .toast { margin-top: 124px; }
 /* centred with left:50%, a box only gets half the screen to lay its text out in unless told its own width */
 .banner { width: max-content; max-width: 88vw; box-sizing: border-box; }

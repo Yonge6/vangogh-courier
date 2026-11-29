@@ -846,6 +846,7 @@ function updateBubbles(dt) {
   }
 }
 const WALL_GAP = 1.55; // how far the bike's middle stays from a house wall: the hat brim and handlebars must not sink into the plaster
+const ALLEY = WALL_GAP - .75; // an alley is rideable when its walls stand at least 1.5 m apart
 const ROAD_LIFT = .19;
 const roadY = (x, z) => height(x, z) + ROAD_LIFT;
 function buildTownsfolk(w, G, V) {
@@ -2481,8 +2482,9 @@ function discover(s) {
   score += 50; AU.play('secret'); burst(s.x, s.y + 1, s.z, '#ffe27a', 28);
   const n = secretsGot().length; banner(`${t('secretFound')} ${n}/${SECRET_IDS.length}`, t('secret_' + s.id)); updateHUD(true);
 }
-let bannerT = 0;
-function banner(kicker, text) { $('#bannerK').textContent = kicker; $('#bannerT').textContent = text; const b = $('#banner'); b.classList.remove('show', 'hidden'); void b.offsetWidth; b.classList.add('show'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('show'), 4600); }
+let bannerT = 0, bannerUntil = 0;
+function bannerLater(kicker, text) { const rid = rideId; setTimeout(() => { if (rid === rideId && state === 'play') banner(kicker, text); }, Math.max(0, bannerUntil - performance.now())); } // waits for the banner on screen to finish
+function banner(kicker, text) { bannerUntil = performance.now() + 4800; $('#bannerK').textContent = kicker; $('#bannerT').textContent = text; const b = $('#banner'); b.classList.remove('show', 'hidden'); void b.offsetWidth; b.classList.add('show'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('show'), 4600); }
 function updateWonders(dt, tm) {
   const won = W.won; if (!won) return; const playing = state === 'play';
   // vortices turn; fly into one and it carries you round and up
@@ -2622,16 +2624,19 @@ function update(dt) {
   fwd.set(Math.sin(P.yaw), 0, Math.cos(P.yaw));
   let nx = P.x + fwd.x * P.speed * dt, nz = P.z + fwd.z * P.speed * dt;
   // colliders (ground level only)
+  let wedged = false;
   if (P.y - height(nx, nz) < 8) {
-    let wedged = false;
     for (let pass = 0; pass < 2; pass++) { let pushed = false;
       for (const c of W.colliders) { const dx = nx - c.x, dz = nz - c.z, d = Math.hypot(dx, dz), rr0 = c.r + .9;
         if (c.box) { // houses are walls, not circles: push out through the nearest face so lanes stay clear
           const [cs, sn, hw, hd] = c.box; if (d > hw + hd) continue;
           const lx = dx * cs - dz * sn, lz = dx * sn + dz * cs, px = hw - Math.abs(lx), pz = hd - Math.abs(lz); if (px <= 0.001 || pz <= 0.001) continue;
-          if (pass) { wedged = true; break; } // still inside a wall after being pushed out of another: a gap too narrow to ride
-          pushed = true;
           let ox = 0, oz = 0; if (px < pz) ox = Math.sign(lx) * px; else oz = Math.sign(lz) * pz;
+          if (pass) { // pushed out of one house into the margin of the next: an alley
+            if (Math.min(px, pz) > ALLEY) { wedged = true; break; } // too narrow for the bike: treat the gap as wall
+            nx += (ox * cs + oz * sn) * .5; nz += (-ox * sn + oz * cs) * .5; continue; // wide enough: ride its middle line
+          }
+          pushed = true;
           nx += ox * cs + oz * sn; nz += -ox * sn + oz * cs; P.speed *= .985;
           let tx = ox !== 0 ? sn : cs, tz = ox !== 0 ? cs : -sn; if (tx * fwd.x + tz * fwd.z < 0) { tx = -tx; tz = -tz; }
           let da = Math.atan2(tx, tz) - P.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); P.yaw += da * clamp(dt * 5, 0, 1);
@@ -2639,13 +2644,14 @@ function update(dt) {
         } if (!pass && d < rr0 && d > 0.001) { nx = c.x + dx / d * rr0; nz = c.z + dz / d * rr0; pushed = true; P.speed *= .97; const side = fwd.x * dz - fwd.z * dx; if (fwd.x * dx + fwd.z * dz < 0) P.yaw += (side > 0 ? -1 : 1) * dt * 1.6; } } // head-on: ease the wheel round the obstacle
       if (!pushed || wedged) break;
     }
-    if (wedged && !inWall(P.x, P.z)) { nx = P.x; nz = P.z; P.speed *= .6; } // the gap between two houses is a wall too: stay out, and the stuck helper turns the bike back to the street
+    wedged = wedged && !inWall(P.x, P.z);
+    if (wedged) { nx = P.x; nz = P.z; P.speed *= .9; } // the gap between two houses is a wall too: stay out, and the stuck helper turns the bike back to the street
   }
   // world boundary
   const rr1 = Math.hypot(nx, nz); if (rr1 > WORLD_R) { nx *= WORLD_R / rr1; nz *= WORLD_R / rr1; P.yaw += dt * 2.2 * Math.sign(Math.sin(P.yaw - Math.atan2(nx, nz)) || 1); }
   { // pedalling but going nowhere: count it, then back out and swing the wheel toward the street
     const moved = Math.hypot(nx - P.x, nz - P.z), want = Math.abs(P.speed) * dt;
-    P.stuckT = playing && P.onGround && thr > .3 && P.unstick <= 0 && want > .02 && moved < want * .3 ? (P.stuckT || 0) + dt : Math.max(0, (P.stuckT || 0) - dt * 2);
+    P.stuckT = playing && P.onGround && thr > .3 && P.unstick <= 0 && (wedged || (want > .02 && moved < want * .3)) ? (P.stuckT || 0) + dt : Math.max(0, (P.stuckT || 0) - dt * 2);
     if (P.stuckT > .5) { P.stuckT = 0; P.unstick = .75; }
     if (P.unstick > 0 && W.village) { let bd = 1e9, ty = P.yaw; for (const L of W.village.lanes) for (let i = 1; i < L.length - 1; i += 2) { const dx = L[i][0] - P.x, dz = L[i][1] - P.z, d2 = dx * dx + dz * dz; if (d2 < bd) { bd = d2; let tx = L[i + 1][0] - L[i - 1][0], tz = L[i + 1][1] - L[i - 1][1]; if (tx * Math.sin(P.yaw) + tz * Math.cos(P.yaw) < 0) { tx = -tx; tz = -tz; } ty = Math.atan2(tx + dx * .25, tz + dz * .25); } }
       let da = ty - P.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); P.yaw += clamp(da, -1, 1) * dt * 3.2; }
@@ -2673,7 +2679,7 @@ function update(dt) {
     P.x = lerp(a[0], b[0], f); P.z = lerp(a[1], b[1], f); P.yaw = Math.atan2(lerp(b[0] - a[0], c[0] - b[0], f), lerp(b[1] - a[1], c[1] - b[1], f)); P.y = height(P.x, P.z); P.onGround = true; P.flying = false; P.vy = 0; P.speed = 9.4; P.roll = lerp(P.roll, .12, clamp(dt * 2, 0, 1));
     if (wrap) { camPos.set(P.x - Math.sin(P.yaw) * 7, P.y + 2.4, P.z - Math.cos(P.yaw) * 7); camLook.set(P.x, P.y + 3, P.z); }
   }
-  if (playing) { gameplay(dt); updateLore(); coach.update(dt); if (CHAL && !CHAL.beaten && Math.floor(score) > CHAL.s) { CHAL.beaten = true; AU.play('wish'); banner(t('chalK'), t('chalBeat')); } }
+  if (playing) { gameplay(dt); updateLore(); coach.update(dt); if (CHAL && !CHAL.beaten && Math.floor(score) > CHAL.s) { CHAL.beaten = true; AU.play('wish'); bannerLater(t('chalK'), t('chalBeat')); } }
   if (state === 'play' || state === 'menu') updateWonders(dt, time);
   updatePaint(dt);
   updateShops(dt);
@@ -2750,7 +2756,8 @@ function gameplay(dt) {
 const flyers = [];
 function openPortal() {
   const po = W.portal; po.open = true; po.g.visible = true; AU.play('open');
-  setTimeout(() => { if (state === 'play') toast(t('allLit'), 3200); }, 5000);
+  const rid = rideId, wi = W;
+  setTimeout(() => { if (state === 'play' && rid === rideId && W === wi && !transitioning) toast(t('allLit'), 3200); }, 5000);
 }
 function updateCompass() {
   let tx, tz, portal = false;
@@ -2892,6 +2899,7 @@ function updateCamera(dt) {
 // ------------------------------------------------------------------ loop + adaptive quality
 // Quality steps down only when that really buys smoothness. Each step is a trial: if the next window is not clearly
 // smoother, the device is simply capped (30 Hz screens, phones in low-power mode) and the picture is put back for good.
+// Resolution goes first: bloom and the other passes cost per pixel too, so if fewer pixels buy nothing, switching them off would not either.
 const QUALITY = { acc: 0, n: 0, skip: 1.5, base: 0, undo: null, done: false, step: 0 };
 function setPixelRatio(v) { pixelRatio = v; renderer.setPixelRatio(v); onResize(); }
 function qualityStep() { // returns how to undo it, or null when nothing is left to give up
@@ -2932,8 +2940,10 @@ async function boot() {
   applyLang(); refreshSound();
   { // the loading line fills as the painted textures arrive; a slow connection gets time to finish rather than a half-painted world
     const parts = [atlas.p, atlas2.p, facImg.p, sprImg.p, spr2Img.p, paintImgs[0].p], bar = document.querySelector('#loading .spin'); let got = 0;
-    parts.forEach((q) => q.then(() => { got++; if (bar) bar.style.setProperty('--p', (got / parts.length * 100).toFixed(0) + '%'); }));
-    await Promise.race([Promise.all(parts.slice(0, 5)), new Promise((r) => setTimeout(r, 25000))]);
+    let last = performance.now(); const t0 = last;
+    parts.forEach((q) => q.then(() => { got++; last = performance.now(); if (bar) bar.style.setProperty('--p', (got / parts.length * 100).toFixed(0) + '%'); }));
+    const stalled = new Promise((r) => { const iv = setInterval(() => { const now = performance.now(); if (now - last > 7000 || now - t0 > 25000) { clearInterval(iv); r(); } }, 250); }); // one request that never answers must not hold the menu back
+    await Promise.race([Promise.all(parts.slice(0, 5)), stalled]);
   }
   buildSharedTextures(); buildAtlasTextures(); buildPaintedAssets(); initPaint(); initLight(); initPost(); initBurst(); initFlyers();
   await Promise.race([paintImgs[0].p, new Promise((r) => setTimeout(r, 4000))]);

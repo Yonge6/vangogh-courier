@@ -287,7 +287,8 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
 {
   const js = read(gameFile) ?? '';
   if (/hide\(\$\('#banner'\)\)|\$\('#banner'\)\.classList\.add\('hidden'\)/.test(js)) report('别用 hide() 藏 #banner：它没有对应的 show()，藏一次之后所有横幅都不再出现。要收起横幅用 classList.remove(\'show\')。');
-  if (!/banner\(`\$\{W\.p\.title\[lang\]\}/.test(js)) report('点亮全部小屋的那一刻要用 banner() 打出画名和奖励分（game3d.js 的 completeWorld），这是一幅画的高潮，不能只弹一行小提示。');
+  const cw = /function completeWorld\(\) \{[\s\S]*?\n\}/.exec(js)?.[0] ?? '';
+  if (!/banner\(`\$\{W\.p\.title\[lang\]\} · \+\$\{bonus\}`/.test(cw)) report('点亮全部小屋的那一刻要用 banner() 打出画名和奖励分（game3d.js 的 completeWorld），这是一幅画的高潮，不能只弹一行小提示。');
 }
 // 页面脚本必须能被浏览器解析：一处语法错误会让游戏卡在加载画面。
 {

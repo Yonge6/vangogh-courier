@@ -1617,20 +1617,23 @@ function buildWorld(idx, night) {
   return w;
 }
 // a little top-down picture of the finished world; the HUD reveals it where paint has landed
-function buildMapCanvas(w, V) {
-  const S = 128, cv = mkCanvas(S, S), c = cv.getContext('2d'), sc = S / 600, X = (v) => (v + 300) * sc, st = w.st;
+function drawMapLayer(c, w, V, S, R) { // the town from above at any size: S pixels across, showing x/z in [-R, R]
+  const sc = S / (2 * R), X = (v) => (v + R) * sc, st = w.st, k = S / 128 * 300 / R;
   c.fillStyle = st.ground[1]; c.fillRect(0, 0, S, S);
-  for (let k = 0; k < 500; k++) { c.fillStyle = jitter(pick(st.ground.concat(st.grass)), 20); c.beginPath(); c.ellipse(rnd() * S, rnd() * S, rr(2, 7), rr(1.5, 4), rr(0, 3), 0, TAU); c.fill(); }
+  const blobs = Math.min(5000, Math.round(500 * (S / 128) ** 2 * (R / 300) ** -0.5));
+  for (let i = 0; i < blobs; i++) { c.fillStyle = jitter(pick(st.ground.concat(st.grass)), 20); c.beginPath(); c.ellipse(rnd() * S, rnd() * S, rr(2, 7) * k, rr(1.5, 4) * k, rr(0, 3), 0, TAU); c.fill(); }
   if (V) {
-    c.strokeStyle = '#c9c4e4'; c.lineWidth = 2.2; c.lineJoin = c.lineCap = 'round';
-    for (const L of V.lanes) { c.beginPath(); L.forEach(([x, z], k) => (k ? c.lineTo(X(x), X(z)) : c.moveTo(X(x), X(z)))); c.stroke(); }
+    c.lineJoin = c.lineCap = 'round';
+    for (const [col, wd] of [['rgba(20,24,60,.35)', 13], ['#c9c4e4', 10]]) { c.strokeStyle = col; c.lineWidth = wd * sc; for (const L of V.lanes) { c.beginPath(); L.forEach(([x, z], j) => (j ? c.lineTo(X(x), X(z)) : c.moveTo(X(x), X(z)))); c.stroke(); } }
     c.fillStyle = '#c9c4e4'; c.beginPath(); c.arc(X(0), X(0), 36 * sc, 0, TAU); c.fill();
-    for (const h of V.houses) { c.save(); c.translate(X(h.x), X(h.z)); c.rotate(-h.yaw); c.fillStyle = h.roofC; c.fillRect(-h.w * sc * .6, -h.d * sc * .6, h.w * sc * 1.2, h.d * sc * 1.2); c.restore(); }
-    c.fillStyle = '#f2e6b0'; c.beginPath(); c.arc(X(V.church.x), X(V.church.z), 4, 0, TAU); c.fill();
-  } else for (const h of w.houses) { c.fillStyle = '#c96a3c'; c.fillRect(X(h.x) - 2.5, X(h.z) - 2.5, 5, 5); }
+    for (const h of V.houses) { c.save(); c.translate(X(h.x), X(h.z)); c.rotate(-h.yaw); const hw = h.w * sc * 1.2, hd = h.d * sc * 1.2; if (S > 200) { c.fillStyle = 'rgba(10,14,40,.35)'; c.fillRect(-hw / 2 + 1.5 * sc, -hd / 2 + 1.5 * sc, hw, hd); } c.fillStyle = h.roofC; c.fillRect(-hw / 2, -hd / 2, hw, hd); if (S > 200) { c.strokeStyle = 'rgba(20,16,30,.45)'; c.lineWidth = Math.max(1, .5 * sc); c.strokeRect(-hw / 2, -hd / 2, hw, hd); c.beginPath(); c.moveTo(-hw / 2, 0); c.lineTo(hw / 2, 0); c.stroke(); } c.restore(); }
+    c.fillStyle = '#f2e6b0'; c.beginPath(); c.arc(X(V.church.x), X(V.church.z), 19 * sc, 0, TAU); c.fill();
+  } else for (const h of w.houses) { c.fillStyle = '#c96a3c'; c.fillRect(X(h.x) - 12 * sc, X(h.z) - 12 * sc, 24 * sc, 24 * sc); }
+}
+function buildMapCanvas(w, V) {
+  const S = 128, cv = mkCanvas(S, S), c = cv.getContext('2d'); drawMapLayer(c, w, V, S, 300);
   return { S, data: c.getImageData(0, 0, S, S).data };
 }
-
 // ------------------------------------------------------------------ rider
 function buildRider() {
   const g = new THREE.Group(), body = new THREE.Group();
@@ -1888,12 +1891,11 @@ function updateHUD(force) {
 const paintPct = () => (W && W.houses.length ? Math.round(W.houses.filter((h) => h.lit).length / W.houses.length * 100) : 0);
 let miniCtx = null, miniImg = null, miniT = 0;
 let miniBase = null;
-function drawMarks(c, S, k, big) { // cottages, the golden frame, shops (big map only) and the rider, at any scale
-  const X = (v) => (v + 300) / 600 * S;
-  if (big) for (const sh of W.shops) { c.fillStyle = 'rgba(244,239,226,.85)'; c.fillRect(X(sh.stand.x) - 2.2 * k, X(sh.stand.z) - 2.2 * k, 4.4 * k, 4.4 * k); }
+function drawMarks(c, X, k, big) { // cottages, the golden frame, shops (big map only) and the rider, at any scale
+  if (big) for (const sh of W.shops) { c.fillStyle = 'rgba(244,239,226,.9)'; c.strokeStyle = 'rgba(10,14,40,.6)'; c.lineWidth = .8 * k; c.fillRect(X(sh.stand.x) - 2.2 * k, X(sh.stand.z) - 2.2 * k, 4.4 * k, 4.4 * k); c.strokeRect(X(sh.stand.x) - 2.2 * k, X(sh.stand.z) - 2.2 * k, 4.4 * k, 4.4 * k); }
   for (const h of W.houses) {
     if (!h.lit) { c.fillStyle = '#ffd95a'; c.strokeStyle = '#3a2a08'; c.lineWidth = k; c.beginPath(); c.arc(X(h.x), X(h.z), 3.2 * k, 0, TAU); c.fill(); c.stroke(); }
-    else if (big) { c.strokeStyle = 'rgba(255,217,90,.7)'; c.lineWidth = 1.2 * k; c.beginPath(); c.arc(X(h.x), X(h.z), 3 * k, 0, TAU); c.stroke(); }
+    else if (big) { c.strokeStyle = 'rgba(255,217,90,.9)'; c.lineWidth = 1.2 * k; c.beginPath(); c.arc(X(h.x), X(h.z), 3 * k, 0, TAU); c.stroke(); }
   }
   if (W.portal.open) { c.fillStyle = '#fff'; c.fillRect(X(W.portal.x) - 4 * k, X(W.portal.z) - 3 * k, 8 * k, 6 * k); c.strokeStyle = '#d9a63a'; c.lineWidth = 2 * k; c.strokeRect(X(W.portal.x) - 4 * k, X(W.portal.z) - 3 * k, 8 * k, 6 * k); }
   c.save(); c.translate(X(P.x), X(P.z)); c.rotate(-P.yaw); c.scale(k, k); c.fillStyle = '#fff'; c.strokeStyle = '#101838'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, 7); c.lineTo(4.5, -5); c.lineTo(0, -2.5); c.lineTo(-4.5, -5); c.closePath(); c.fill(); c.stroke(); c.restore();
@@ -1909,17 +1911,22 @@ function drawMini() { // the small canvas: the finished picture shows through wh
     out[o] = l + (r - l) * pk; out[o + 1] = l + (gg - l) * pk; out[o + 2] = l * 1.08 + (b - l * 1.08) * pk; out[o + 3] = 255;
   }
   miniBase.getContext('2d').putImageData(miniImg, 0, 0);
-  miniCtx.drawImage(miniBase, 0, 0); drawMarks(miniCtx, S, 1, false);
+  miniCtx.drawImage(miniBase, 0, 0); drawMarks(miniCtx, (v) => (v + 300) / 600 * S, 1, false);
   if (bigMap.open) bigMap.draw();
 }
 // tap the small map to see it large; tap again (or anywhere, or M / Esc) to put it away. The ride keeps going.
 const bigMap = {
-  open: false, cv: $('#bigMapC'),
+  open: false, cv: $('#bigMapC'), base: null, baseFor: null, R: 300,
   draw() {
-    if (!miniBase) return; const r = this.cv.getBoundingClientRect(), B = Math.round(Math.max(200, r.width) * Math.min(2, window.devicePixelRatio || 1));
+    if (!W) return; const r = this.cv.getBoundingClientRect(), B = Math.round(Math.max(240, r.width) * Math.min(2.5, window.devicePixelRatio || 1));
     if (this.cv.width !== B) this.cv.width = this.cv.height = B;
-    const c = this.cv.getContext('2d'); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(miniBase, 0, 0, B, B);
-    drawMarks(c, B, B / W.map.S * .55, true);
+    if (this.baseFor !== W || this.base.width !== B) { // a sharp layer drawn at the size shown, framed on where there is something to see
+      let R = 60; const grow = (x, z) => { R = Math.max(R, Math.abs(x) + 28, Math.abs(z) + 28); };
+      for (const h of W.houses) grow(h.x, h.z); for (const sh of W.shops) grow(sh.stand.x, sh.stand.z); if (W.village) for (const L of W.village.lanes) for (const [x, z] of L) grow(x, z);
+      this.R = Math.min(300, R); this.base = mkCanvas(B, B); drawMapLayer(this.base.getContext('2d'), W, W.village, B, this.R); this.baseFor = W;
+    }
+    const c = this.cv.getContext('2d'), R = this.R; c.drawImage(this.base, 0, 0);
+    drawMarks(c, (v) => (Math.max(-R, Math.min(R, v)) + R) / (2 * R) * B, B / 240, true);
   },
   show() { if (state !== 'play' || !W) return; this.open = true; show($('#bigMap')); this.draw(); },
   hide() { this.open = false; hide($('#bigMap')); },
@@ -1976,11 +1983,31 @@ function buildLevels() { // the six paintings as a row of framed cards: ridden o
     meta.textContent = open ? (tt ? `${p.year} · ${t('lvLore')} ${n}/${tt}` : p.year) : t('lvLocked'); b.appendChild(meta);
     if (!open) { const lk = document.createElement('div'); lk.className = 'lv-lock'; lk.innerHTML = LOCK_SVG; b.appendChild(lk); }
     b.setAttribute('aria-label', `${i + 1}. ${p.title[lang]}${open ? '' : ' · ' + t('lvLocked')}`);
-    b.addEventListener('click', () => { if (open) startGame(i); else toast(t('lvHow'), 2200); });
+    const go = () => { if (open) startGame(i); else toast(t('lvHow'), 2200); }; b.addEventListener('pick', go); b.addEventListener('click', go);
     box.appendChild(b);
   });
 }
 const LOCK_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+// The painting strip scrolls and taps through our own pointer handling: some phone browsers apply the page's
+// "no touch scrolling" (needed for the game) to the strip as well, so native swiping and taps there are unreliable.
+(() => {
+  const box = $('#levels'); if (!box) return;
+  let id = null, x0 = 0, s0 = 0, moved = false, vx = 0, lx = 0, lt = 0, glide = 0;
+  box.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button !== 0) return; cancelAnimationFrame(glide); id = e.pointerId; x0 = lx = e.clientX; lt = performance.now(); s0 = box.scrollLeft; moved = false; vx = 0; });
+  box.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== id) return; const dx = e.clientX - x0;
+    if (!moved && Math.abs(dx) > 6) { moved = true; try { box.setPointerCapture(id); } catch (er) {} }
+    if (moved) { box.scrollLeft = s0 - dx; const now = performance.now(); vx = (e.clientX - lx) / Math.max(1, now - lt); lx = e.clientX; lt = now; }
+  });
+  const end = (e) => {
+    if (e.pointerId !== id) return; id = null;
+    if (!moved) { const card = document.elementFromPoint(e.clientX, e.clientY)?.closest('.lv'); if (card && box.contains(card)) card.dispatchEvent(new CustomEvent('pick')); return; }
+    let v = -vx * 16; const step = () => { if (Math.abs(v) < .4) return; box.scrollLeft += v; v *= .92; glide = requestAnimationFrame(step); }; step();
+  };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', (e) => { if (e.pointerId === id) id = null; });
+  box.addEventListener('click', (e) => { if (e.detail !== 0) { e.preventDefault(); e.stopPropagation(); } }, true); // real taps go through 'pick'; keyboard Enter still clicks
+  box.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { box.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+})();
 const fallbackSrc = {};
 function paintSrc(i) { // the real painting once loaded, otherwise the game's own painterly stand-in
   if (paintImgs[i].ok || !paintImgs[i].done) return paintImgs[i].img.src;

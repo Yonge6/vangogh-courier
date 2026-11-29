@@ -465,3 +465,21 @@ html:lang(en) .bm-legend { font: 500 11px var(--label); letter-spacing: .1em; te
 #menu .menu-body { flex: 1 0 auto; }
 #menu .menu-levels { flex: none; }
 @media (max-width: 640px) { #menu { padding-bottom: calc(28px + var(--safe-b)); } }
+
+/* loading: Vincent rides under a swirling sky (loader.js paints it) */
+#loading { justify-content: flex-end; padding-bottom: calc(5vh + var(--safe-b)); background: #0b1a4a; overflow: hidden; }
+.load-art { position: absolute; inset: 0; z-index: 0; display: block; }
+#loading .loader { position: relative; z-index: 1; text-shadow: 0 1px 10px rgba(0, 0, 0, .8); }
+#loading .loader .spin { width: 90px; }
+.fatal { padding: 14px 18px; background: rgba(4, 6, 18, .7); }
+/* the strip is dragged by the game's own pointer code (see game3d.js), so the browser must not claim the gesture */
+.levels { touch-action: none; scroll-snap-type: none; cursor: grab; }
+.levels:active { cursor: grabbing; }
+.lv img { -webkit-user-drag: none; pointer-events: none; }
+
+/* the page itself never scrolls (overflow hidden) and pinch zoom is blocked in game3d.js, so the page only needs to
+   stop double-tap zoom; "none" here made some phone browsers refuse to scroll panels and the painting strip.
+   The game canvas, the stick and the action button keep touch-action: none. */
+html, body { touch-action: manipulation; }
+#stage, #stage canvas, #joyZone, #btnAct { touch-action: none; }
+.card, .atelier, #menu, .shop-body { touch-action: pan-y; }

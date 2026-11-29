@@ -261,6 +261,13 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!/#menu \{[^}]*height: var\(--app-h/.test(read('style.css') ?? '') || !/setProperty\('--app-h'/.test(read(gameFile) ?? '')) report('主菜单高度要用页面量出来的可见高度 --app-h（style.css 的 #menu 和 game3d.js 的 fitScreen），否则手机上底部选关会被工具栏挡住。');
 }
 
+// 手机上要能滑动面板和选关：整页不能用 touch-action: none（只给游戏画面、摇杆、按钮用）；选关条由 game3d.js 自己处理拖动和点击。
+{
+  const css = read('style.css') ?? '', g = read(gameFile) ?? '';
+  if (!/html, body \{ touch-action: manipulation; \}/.test(css)) report('style.css 的 html, body 要用 touch-action: manipulation，用 none 会让部分手机滑不动面板和选关。');
+  if (!/dispatchEvent\(new CustomEvent\('pick'\)\)/.test(g)) report(`${gameFile} 的选关条要保留自己的拖动和点击处理（pick 事件），否则部分手机上点不动、滑不动。`);
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

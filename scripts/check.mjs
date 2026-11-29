@@ -265,6 +265,14 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   const css = read('style.css') ?? '', js = read(gameFile) ?? '';
   if (!/text-size-adjust: 100%/.test(css) || !/#menu\.fit3/.test(css) || !/const fitMenu/.test(js) || !/setFontSizeCallback/.test(js)) report('主菜单要保留自动收紧（game3d.js 的 fitMenu + style.css 的 #menu.fit1–fit3）和禁止手机放大字体（text-size-adjust、微信 setFontSizeCallback），否则手机上底部六幅画会被挤成一条。');
 }
+// 和 noon 一样留联系方式：选关条最后一张「敬请期待」卡打开联系面板，结算面板底部也有；面板要有返回按钮。
+{
+  const js = read(gameFile) ?? '', html = read('index.html') ?? '';
+  const links = ['https://wonderelian.com/', 'xhslink.cn', 'v.douyin.com', 'x.com/yongyuan1', 'tiktok.com/@wonderelian'];
+  const panel = /<div id="contact"[\s\S]*?class="card-back"[\s\S]*?class="fb-links"/.test(html);
+  const over = /<div id="over"[\s\S]*?class="fb-links"[\s\S]*?<\/div>\s*<\/div>/.test(html);
+  if (!links.every((l) => js.includes(l)) || !/lv soon/.test(js) || !panel || !over) report('联系方式缺了：game3d.js 的 FEEDBACK 要有 wonderelian.com、小红书、抖音、X、TikTok 五个链接，选关条末尾要有「敬请期待」卡（lv soon），index.html 要有带返回按钮的 #contact 面板，结算面板 #over 底部要有 .fb-links。');
+}
 
 // 手机上要能滑动面板和选关：整页不能用 touch-action: none（只给游戏画面、摇杆、按钮用）；选关条由 game3d.js 自己处理拖动和点击。
 {

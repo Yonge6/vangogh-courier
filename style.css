@@ -498,3 +498,27 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #menu.fit2 .logo { margin-top: 0; }
 #menu.fit3 .logo-en, #menu.fit3 .best { display: none; }
 #menu.fit3 .menu-levels { gap: 4px; }
+
+/* the next painting, not made yet: the strip's last card and the panel it opens (where to reach the maker) */
+.lv.soon .lv-art { background: radial-gradient(ellipse 80% 70% at 50% 100%, rgba(240, 212, 138, .28), rgba(240, 212, 138, 0) 70%), linear-gradient(180deg, #0d1a45, #1b2d6b 60%, #2a3a74); border: 1px dashed var(--gold-line); }
+.lv.soon .lv-art::after { display: none; }
+.soon-sun { position: absolute; left: 50%; top: 44%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: radial-gradient(circle, #ffe9a8 0 38%, rgba(240, 212, 138, .35) 40%, rgba(240, 212, 138, 0) 70%); animation: soonGlow 3.2s ease-in-out infinite; }
+.soon-sun i { position: absolute; inset: -9px; border-radius: 50%; border: 1px solid rgba(240, 212, 138, .35); }
+@keyframes soonGlow { 0%, 100% { transform: scale(.92); opacity: .8; } 50% { transform: scale(1.06); opacity: 1; } }
+.lv.soon .lv-meta { color: var(--gold); }
+.lv.soon:hover .lv-art { border-color: var(--gold); }
+.card.contact { align-items: center; text-align: center; }
+.soon-sun.big { position: relative; left: auto; top: auto; margin: 6px 0 4px; width: 54px; height: 54px; }
+.soon-sun.big i { inset: -14px; }
+.soon-line { margin: 0; font: 300 15px/1.7 var(--serif); letter-spacing: .12em; color: var(--ink); }
+.fb-ask { margin: 0; font: 300 13px/1.7 var(--sans); letter-spacing: .08em; color: var(--ink-2); }
+html:lang(en) .soon-line { font: italic 400 18px/1.5 var(--display); letter-spacing: .01em; }
+html:lang(en) .fb-ask { font: 400 13px/1.6 var(--label); letter-spacing: .02em; }
+.fb-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.fb-links a { padding: 9px 14px; font: 500 12px/1 var(--label); letter-spacing: .08em; color: var(--ink); text-decoration: none; border: 1px solid var(--line); transition: color .2s, border-color .2s; }
+.fb-links a:hover, .fb-links a:focus-visible { color: var(--gold); border-color: var(--gold-line); outline: none; }
+.card .fb { align-self: stretch; margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.card .fb .fb-ask { font-size: 12px; color: var(--ink-3); }
+.card .fb .fb-links a { padding: 7px 11px; font-size: 11px; }
+@media (prefers-reduced-motion: reduce) { .soon-sun { animation: none; } }
+.fb-ask span { display: inline-block; }

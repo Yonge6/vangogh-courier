@@ -63,7 +63,7 @@ const T = {
     vortexRide: '坐上星涡起飞！', vortexOut: '飞出星涡', meteorSeen: '快抬头，流星划过啦！飞进星尾许个愿', wishK: '流星许愿', wishes: () => ['愿今晚的每扇窗都亮着', '愿画里的人都做个好梦', '愿星星永远这么近', '愿向日葵明天开得更大', '愿提奥收到我的信'], constK: '星座连成了', constT: '天上出现了一朵用星星画的向日葵 +120',
     loreKicker: '画里的知识', loreCount: (n, t2) => `已收集 ${n} / ${t2}`, loreGoal: (n) => `找到画里的 ${n} 个小画框`, loreLocked: '还没找到，去画里找找看', loreGo: '继续骑行',
     shopEnter: '下车逛逛', shopBack: '回到街上', shopOpen: '在新窗口打开', shopEmpty: '这间店铺还空着，等一个好品牌入驻。', shopGallery: '六幅画都挂在这里，点开看每幅画背后的故事。', shopLoading: '正在开门…', shopGet: 'App Store 下载', rentK: '招租中', rentT: '让你的品牌住进画里', rentText: '长街上必经的门面，每位骑过的玩家都会看见。', rentList: () => ['店招、橱窗和店内页面都能换成你的品牌', '店里可以直接打开你的网页或小程序', '适合新品发布、联名活动和 App 推广'],
-    lvK: '六幅画 · 选一幅出发', mapClose: '点任意处收起', mapHouse: '待点亮的小屋', mapLit: '已点亮', mapShop: '店铺', mapYou: '你', mapTip: '点地图放大', hudScore: '得分', hudStar: '星光', hudHouse: '小屋', hudLore: '知识卡', hudSec: '秘密', soundOn: '声音 开', soundOff: '声音 关', lvLore: '知识', lvLocked: '还没解锁', lvHow: '点亮前一幅画的小屋，穿过金色画框就能来到这里',
+    lvK: '六幅画 · 选一幅出发', mapClose: '点任意处收起', mapHouse: '待点亮的小屋', mapLit: '已点亮', mapShop: '店铺', mapYou: '你', mapTip: '点地图放大', hudScore: '得分', hudStar: '星光', hudHouse: '小屋', hudLore: '知识卡', hudSec: '秘密', soundOn: '声音 开', soundOff: '声音 关', lvLore: '知识', lvLocked: '还没解锁', lvHow: '点亮前一幅画的小屋，穿过金色画框就能来到这里', soonCh: '敬请期待', soonMeta: '还在画', soonLine: '新的画还在路上。', fbAsk: '想骑进哪一幅画？有想法或建议，欢迎在下面找我。', fbK: '联系作者',
     goalStar: '循着箭头，收集星光', goalHouse: (n) => `点亮黑窗小屋 · 还剩 ${n} 间`, goalPortal: '穿过金色画框，去下一幅画', goalFull: '篮子满了，快去点亮小屋',
     coachMove: '推左边的摇杆，往前骑', coachMoveKey: '按 W 或 ↑ 前进，A / D 转弯', coachStar: '篮子里有星光了，靠近黑窗小屋就能点亮', coachFly: '星光也是飞行能量：按住右下按钮飞起来', coachFlyKey: '星光也是飞行能量：按住空格飞起来', coachLore: '附近有一幅小画框，骑过去看看画里的故事', coachShop: '路边的店铺，可以下车进去逛逛', coachStuck: '卡住了？往后拉摇杆倒车，再转弯', coachStuckKey: '卡住了？按 S 或 ↓ 倒车，再转弯',
     streak: '连送', night: (n) => `第 ${n} 夜`, needStar: '先收星光，再骑到黑窗小屋旁', firstTip: '顺着箭头收星光，再去点亮小屋'
@@ -95,7 +95,7 @@ const T = {
     vortexRide: 'Riding the star vortex!', vortexOut: 'Out of the vortex', meteorSeen: 'Look up: a shooting star! Fly through its tail to make a wish', wishK: 'A wish on a falling star', wishes: () => ['May every window glow tonight', 'May everyone in the painting sleep well', 'May the stars stay this close', 'May the sunflowers bloom bigger tomorrow', 'May Theo get my letter'], constK: 'Constellation complete', constT: 'A sunflower drawn in stars appears in the sky +120',
     loreKicker: 'Inside the painting', loreCount: (n, t2) => `Collected ${n} / ${t2}`, loreGoal: (n) => `find the ${n} little frames`, loreLocked: 'Not found yet: look inside the painting', loreGo: 'Ride on',
     shopEnter: 'Step inside', shopBack: 'Back to the street', shopOpen: 'Open in a new tab', shopEmpty: 'This shop is still empty, waiting for a good brand to move in.', shopGallery: 'All six paintings hang here. Tap one for the story behind it.', shopLoading: 'Opening the door…', shopGet: 'Get on the App Store', rentK: 'To let', rentT: 'Put your brand inside the painting', rentText: 'A prime spot on the long street: every rider passes the door.', rentList: () => ['Your brand on the sign, the window and inside', 'Open your own web page right in the shop', 'Made for launches, collaborations and app promotion'],
-    lvK: 'Six paintings · pick where to start', mapClose: 'Tap anywhere to close', mapHouse: 'Dark cottage', mapLit: 'Lit', mapShop: 'Shop', mapYou: 'You', mapTip: 'Tap the map to enlarge', hudScore: 'Score', hudStar: 'Starlight', hudHouse: 'Cottages', hudLore: 'Stories', hudSec: 'Secrets', soundOn: 'Sound on', soundOff: 'Sound off', lvLore: 'Stories', lvLocked: 'Locked', lvHow: "Light the previous painting's cottages, then ride through its golden frame",
+    lvK: 'Six paintings · pick where to start', mapClose: 'Tap anywhere to close', mapHouse: 'Dark cottage', mapLit: 'Lit', mapShop: 'Shop', mapYou: 'You', mapTip: 'Tap the map to enlarge', hudScore: 'Score', hudStar: 'Starlight', hudHouse: 'Cottages', hudLore: 'Stories', hudSec: 'Secrets', soundOn: 'Sound on', soundOff: 'Sound off', lvLore: 'Stories', lvLocked: 'Locked', lvHow: "Light the previous painting's cottages, then ride through its golden frame", soonCh: 'Coming soon', soonMeta: 'In the works', soonLine: 'New paintings are on the way.', fbAsk: 'Which painting should come next? Ideas and feedback welcome below.', fbK: 'Contact the maker',
     goalStar: 'Follow the arrow to collect starlight', goalHouse: (n) => `Light the dark cottages · ${n} left`, goalPortal: 'Ride through the golden frame', goalFull: 'Basket full — light a cottage',
     coachMove: 'Push the left stick to ride', coachMoveKey: 'Press W or ↑ to ride, A and D to turn', coachStar: 'Starlight in your basket — ride up to a dark cottage to light it', coachFly: 'Starlight is also flight energy: hold the bottom-right button to fly', coachFlyKey: 'Starlight is also flight energy: hold Space to fly', coachLore: 'A little frame nearby — ride over for its story', coachShop: 'Shops along the street: stop at a door to step inside', coachStuck: 'Stuck? Pull the stick back to reverse, then turn', coachStuckKey: 'Stuck? Press S or ↓ to reverse, then turn',
     streak: 'Streak', night: (n) => `Night ${n}`, needStar: 'Gather starlight first, then ride to a dark cottage', firstTip: 'Follow the arrow for starlight, then light cottages'
@@ -1980,7 +1980,7 @@ function applyLang() {
   const lb = lang === 'zh' ? '中 / EN' : 'EN / 中'; $('#btnLang').textContent = lb; $('#btnPauseLang').textContent = lb;
   document.title = lang === 'zh' ? '星涡信使 · 骑进梵高的画' : 'Swirlstar Courier · Cycle into Van Gogh';
   $('.logo-zh').textContent = lang === 'zh' ? '星涡信使' : 'Swirlstar Courier'; $('.logo-en').textContent = lang === 'zh' ? 'Swirlstar Courier' : '星涡信使';
-  refreshMenu(); buildGallery(); if (W) updateHUD(true); fitMenu();
+  refreshMenu(); buildGallery(); if (W) updateHUD(true); fitMenu(); fillFeedback();
 }
 function toggleLang() { lang = lang === 'zh' ? 'en' : 'zh'; store.set('lang', lang); applyLang(); refreshSound(); }
 function refreshSound() { const s = t(AU.on ? 'soundOn' : 'soundOff'); $('#btnSound').textContent = s; $('#btnPauseSound').textContent = s; }
@@ -2000,7 +2000,32 @@ function buildLevels() { // the six paintings as a row of framed cards: ridden o
     const go = () => { if (open) startGame(i); else toast(t('lvHow'), 2200); }; b.addEventListener('pick', go); b.addEventListener('click', go);
     box.appendChild(b);
   });
+  // the next painting, not made yet: a last card that opens where to tell the maker what to build (like noon)
+  const b = document.createElement('button'); b.className = 'lv soon'; b.type = 'button';
+  b.innerHTML = '<div class="lv-art"><span class="soon-sun"><i></i></span></div><div class="lv-no">07</div>';
+  const nm = document.createElement('div'); nm.className = 'lv-name'; nm.textContent = t('soonCh'); b.appendChild(nm);
+  const meta = document.createElement('div'); meta.className = 'lv-meta'; meta.textContent = t('soonMeta'); b.appendChild(meta);
+  b.setAttribute('aria-label', `${t('soonCh')} · ${t('fbK')}`);
+  const go = () => openContact(); b.addEventListener('pick', go); b.addEventListener('click', go);
+  box.appendChild(b);
 }
+// Where players can reach the maker: the same list noon shows; the Chinese-only apps hide in English.
+const FEEDBACK = [
+  { label: 'wonderelian.com', href: 'https://wonderelian.com/' },
+  { label: '小红书', href: 'https://xhslink.cn/m/3OF5qu7Peui', zh: true },
+  { label: '抖音', href: 'https://v.douyin.com/d9L1thkye0Y/', zh: true },
+  { label: 'X', href: 'https://x.com/yongyuan1' },
+  { label: 'TikTok', href: 'https://www.tiktok.com/@wonderelian' },
+];
+function fillFeedback() {
+  // the line breaks between its sentences, never inside one
+  document.querySelectorAll('.fb-ask').forEach((n) => { n.innerHTML = ''; for (const x of t('fbAsk').match(/[^?？]+[?？]?/g) || []) { const sp = document.createElement('span'); sp.textContent = x.trim(); n.append(sp, ' '); } });
+  document.querySelectorAll('.fb-links').forEach((box) => {
+    box.innerHTML = '';
+    for (const f of FEEDBACK) { if (f.zh && lang !== 'zh') continue; const a = document.createElement('a'); a.href = f.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = f.label; box.appendChild(a); }
+  });
+}
+function openContact() { fillFeedback(); show($('#contact')); }
 const LOCK_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 // The painting strip scrolls and taps through our own pointer handling: some phone browsers apply the page's
 // "no touch scrolling" (needed for the game) to the strip as well, so native swiping and taps there are unreliable.

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
@@ -66,7 +66,7 @@
 
 <!-- Loading -->
 <div id="loading" class="screen"><div class="loader"><div class="spin"></div><div data-i="loading">正在调色…</div><p class="fatal hidden" id="fatal">这台设备的浏览器打不开 3D 画面，换个浏览器试试。<br>This browser cannot show the 3D scene. Please try another browser.</p></div></div>
-<script src="loader.js?v=26"></script>
+<script src="loader.js?v=27"></script>
 
 <!-- Menu -->
 <div id="menu" class="screen hidden">
@@ -90,6 +90,18 @@
   <div class="menu-levels">
     <div class="levels-k" data-i="lvK">六幅画 · 选择从哪一幅出发</div>
     <div class="levels" id="levels"></div>
+  </div>
+</div>
+
+<!-- Coming soon: where to reach the maker -->
+<div id="contact" class="screen modal hidden">
+  <div class="card contact">
+    <button class="card-back" type="button" data-close aria-label="返回"><span data-i="back">返回</span></button>
+    <div class="soon-sun big"><i></i></div>
+    <h2 data-i="soonCh">敬请期待</h2>
+    <p class="soon-line" data-i="soonLine">新的画还在路上。</p>
+    <p class="fb-ask"></p>
+    <div class="fb-links"></div>
   </div>
 </div>
 
@@ -188,11 +200,12 @@
       <button class="btn" id="btnOverMenu" data-i="menu">主菜单</button>
     </div>
     <a class="save-link hidden" id="oSave" download="swirlstar-courier.jpg" data-i="save">保存这张画</a>
+    <div class="fb"><div class="fb-ask"></div><div class="fb-links"></div></div>
   </div>
 </div>
 
-<script src="paintings.js?v=26"></script>
-<script src="shops.js?v=26"></script>
-<script type="module" src="game3d.js?v=26"></script>
+<script src="paintings.js?v=27"></script>
+<script src="shops.js?v=27"></script>
+<script type="module" src="game3d.js?v=27"></script>
 </body>
 </html>

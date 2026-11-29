@@ -1926,7 +1926,8 @@ async function loadRiderModel(r) {
     const gltf = await new GLTFLoader().loadAsync(RIDER_MODEL.url);
     const B = {}; let mesh = null; gltf.scene.traverse((o) => { if (o.isBone) B[o.name] = o; if (o.isSkinnedMesh) mesh = o; });
     if (!mesh || ['body', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR'].some((n) => !B[n])) throw new Error('rider model: mesh or bones missing');
-    const map = mesh.material.map; mesh.material = paintable(Object.assign(new THREE.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .1 }), { userData: { rim: true } })); mesh.frustumCulled = false;
+    const map = mesh.material.map; if (!map || !map.image) throw new Error('rider model: colour texture missing');
+    mesh.material = paintable(Object.assign(new THREE.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .1 }), { userData: { rim: true } })); mesh.frustumCulled = false;
     const M = RIDER_MODEL, k = M.k, hip = B.body.position, holder = new THREE.Group();
     holder.scale.setScalar(k); holder.position.set(M.hip[0] - hip.x * k, M.hip[1] - hip.y * k, M.hip[2] - hip.z * k); holder.add(gltf.scene);
     // the hand-built figure steps aside; only the flying cloth stays
@@ -1937,7 +1938,7 @@ async function loadRiderModel(r) {
     { // handlebars swept back to where his fists are
       const g = r.g, bar = g.userData.bar, ink = g.userData.ink; g.userData.hb.visible = false;
       for (const sx of [1, -1]) { const grip = [sx * M.fist[0] * k, holder.position.y + M.fist[1] * k, holder.position.z + M.fist[2] * k];
-        const mid = [sx * .22, 1.63, .52]; r.body.add(bar([0, 1.6, .55], mid, .03, ink), bar(mid, [grip[0], grip[1] - .02, grip[2] + .16], .03, ink), bar([grip[0], grip[1] - .02, grip[2] + .16], [grip[0], grip[1] - .02, grip[2] - .1], .036, ink)); } }
+        const mid = [sx * .22, 1.63, .52]; g.add(bar([0, 1.6, .55], mid, .03, ink), bar(mid, [grip[0], grip[1] - .02, grip[2] + .16], .03, ink), bar([grip[0], grip[1] - .02, grip[2] + .16], [grip[0], grip[1] - .02, grip[2] - .1], .036, ink)); } }
     { // the cloth is pinned to the new figure: coat tails at the hem, scarf beside the neck (clear of the easel), ribbons at the back of the hat band
       const [tl, tr, sc, hl, hr] = r.ribbons, at = (R, x, y, z) => { R.ax = x; R.ay = y; R.az = z; };
       const cut = (R, w0, w1, len) => { R.w0 = w0; R.w1 = w1; R.len = len; };

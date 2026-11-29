@@ -265,6 +265,13 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   const css = read('style.css') ?? '', js = read(gameFile) ?? '';
   if (!/text-size-adjust: 100%/.test(css) || !/#menu\.fit3/.test(css) || !/const fitMenu/.test(js) || !/setFontSizeCallback/.test(js)) report('主菜单要保留自动收紧（game3d.js 的 fitMenu + style.css 的 #menu.fit1–fit3）和禁止手机放大字体（text-size-adjust、微信 setFontSizeCallback），否则手机上底部六幅画会被挤成一条。');
 }
+// iPhone 上所有浏览器（含微信、Chrome）都用苹果的排版引擎：它算选关条宽度时不看 flex-basis，卡片不写死 width 就会缩成一条细缝。
+{
+  const css = read('style.css') ?? '';
+  const lvRules = [...css.matchAll(/(?:^|\n)\s*\.lv \{([^}]*)\}/g)].map((m) => m[1]);
+  if (!/\.levels \{[^}]*align-self: stretch/.test(css) || !/width: var\(--lvw\); min-width: var\(--lvw\)/.test(lvRules[0] ?? '') || lvRules.some((r) => /flex-basis|flex:/.test(r) && !/var\(--lvw\)/.test(r)))
+    report('选关卡片的尺寸只能改 --lvw（style.css 的 .lv）：基础 .lv 要有 width 和 min-width 都等于 var(--lvw)，.levels 要 align-self: stretch；别再单独写 flex-basis，否则 iPhone 上选关条会缩成一条细缝。');
+}
 // 和 noon 一样留联系方式：选关条最后一张「敬请期待」卡打开联系面板，结算面板底部也有；面板要有返回按钮。
 {
   const js = read(gameFile) ?? '', html = read('index.html') ?? '';

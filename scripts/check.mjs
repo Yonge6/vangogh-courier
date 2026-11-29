@@ -290,6 +290,14 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   const cw = /function completeWorld\(\) \{[\s\S]*?\n\}/.exec(js)?.[0] ?? '';
   if (!/banner\(`\$\{W\.p\.title\[lang\]\} · \+\$\{bonus\}`/.test(cw)) report('点亮全部小屋的那一刻要用 banner() 打出画名和奖励分（game3d.js 的 completeWorld），这是一幅画的高潮，不能只弹一行小提示。');
 }
+// 骑车的梵高是一个带骨头的立体模型：模型文件、加载器都要在仓库里；加载失败时必须退回代码拼的骑手，不能让游戏卡住。
+{
+  const js = read(gameFile) ?? '';
+  for (const f of ['assets/models/vincent.glb', 'vendor/GLTFLoader.js', 'vendor/BufferGeometryUtils.js']) if (!existsSync(new URL('../' + f, import.meta.url))) report(`缺少 ${f}：骑车梵高的立体模型和它的加载器要随网站一起发布。`);
+  const fn = /async function loadRiderModel\(r\) \{[\s\S]*?\n\}/.exec(js)?.[0] ?? '';
+  if (!/try \{/.test(fn) || !/catch \(err\)/.test(fn) || !/import\('\.\/vendor\/GLTFLoader\.js'\)/.test(fn)) report('loadRiderModel 要用 try/catch 包住，并用 import() 按需加载 vendor/GLTFLoader.js：模型或加载器下载失败时保留代码拼的骑手继续玩。');
+  if (!/if \(r\.model\) riderIK\(r\)/.test(js)) report('updateRider 里要每帧调用 riderIK：模型的腿靠它踩在踏板上，漏了腿就僵在半空。');
+}
 // 页面脚本必须能被浏览器解析：一处语法错误会让游戏卡在加载画面。
 {
   const { execFileSync } = await import('node:child_process');

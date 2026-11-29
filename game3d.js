@@ -1788,7 +1788,7 @@ function buildRider() {
   const bar = (a, b, r = .038, m = red) => { const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b); const len = va.distanceTo(vb); const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 6), m); c.position.copy(va).add(vb).multiplyScalar(.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize()); return c; };
   const RH = [0, .62, -.85], FH = [0, .62, .85], C = [0, .55, 0], SE = [0, 1.3, -.35], HD = [0, 1.35, .65];
   g.add(bar(RH, C), bar(C, SE), bar(SE, RH), bar(SE, HD), bar(HD, C), bar(HD, FH), bar(HD, [0, 1.6, .55], .04, ink));
-  const hb = bar([-.35, 1.6, .55], [.35, 1.6, .55], .035, ink); g.add(hb);
+  const hb = bar([-.35, 1.6, .55], [.35, 1.6, .55], .035, ink); g.add(hb); g.userData.hb = hb; g.userData.bar = bar; g.userData.ink = ink;
   const seat = new THREE.Mesh(new THREE.BoxGeometry(.22, .08, .4), ink); seat.position.set(0, 1.4, -.38); g.add(seat);
   // mudguards, a rack with his paint box, a lamp, sunflowers in the basket
   for (const z of [-.85, .85]) { const f = new THREE.Mesh(new THREE.TorusGeometry(.72, .035, 5, 18, Math.PI * .9), red); f.rotation.set(0, Math.PI / 2, 0); f.rotation.x = z < 0 ? -.2 : .5; f.position.set(0, .62, z); g.add(f); }
@@ -1875,7 +1875,7 @@ function buildRider() {
     const n = segs + 1, pos = new Float32Array(n * 6), uv = new Float32Array(n * 4), idx = [];
     for (let k = 0; k < n; k++) { const v = k / segs * (o.uv || 1); uv.set([0, v, o.uw || 1, v], k * 4); if (k < segs) { const a = k * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 6), 3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
-    const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; body.add(m);
+    const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.userData.cloth = true; body.add(m);
     ribbons.push({ geo, pos, n, segs, ax, ay, az, w0, w1, len, ph: o.ph || 0, side: o.side || 0, tilt: o.tilt || 0, droop: o.droop ?? 1, wave: o.wave ?? 1, tip: o.tip || 0, clear: o.clear || 0 });
   };
   for (const sx of [1, -1]) ribbon(sx * .15, 1.46, -.48, .36, .7, 1.7, 12, night, { side: sx * .5, tilt: -sx * .55, ph: sx > 0 ? 0 : 1.9, uv: 1.5, uw: .6, wave: 1.3, tip: .8, clear: .3 });   // coat tails
@@ -1914,6 +1914,60 @@ function buildRider() {
   const lamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glowY, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .9 })); lamp.position.set(0, 1.25, 1.05); lamp.scale.set(.9, .9, 1); g.add(lamp);
   g.scale.setScalar(RIDER_SCALE);
   return { g, body, wb, wf, legs, scarf, ribbons, bglow, sh, trail, trailPos, trailCol, trailAge, trailN, trailI: 0 };
+}
+
+// ---- the sculpted Vincent. A modelled, skinned figure (made from the chosen character design) takes the place of the hand-built
+// torso and legs as soon as it has loaded; until then, and if it never loads, the hand-built one rides. The bicycle, the pedalling
+// and the flying cloth stay code-driven: his legs are bones that reach for the pedals every frame.
+const RIDER_MODEL = { url: 'assets/models/vincent.glb?v=1', k: 1.7, hip: [0, 1.58, -.36], fist: [.173, .619, .231], ankle: [0, .115, -.07], grow: 1.13 };
+async function loadRiderModel(r) {
+  try {
+    const { GLTFLoader } = await import('./vendor/GLTFLoader.js');
+    const gltf = await new GLTFLoader().loadAsync(RIDER_MODEL.url);
+    const B = {}; let mesh = null; gltf.scene.traverse((o) => { if (o.isBone) B[o.name] = o; if (o.isSkinnedMesh) mesh = o; });
+    if (!mesh || ['body', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR'].some((n) => !B[n])) throw new Error('rider model: mesh or bones missing');
+    const map = mesh.material.map; mesh.material = paintable(Object.assign(new THREE.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .1 }), { userData: { rim: true } })); mesh.frustumCulled = false;
+    const M = RIDER_MODEL, k = M.k, hip = B.body.position, holder = new THREE.Group();
+    holder.scale.setScalar(k); holder.position.set(M.hip[0] - hip.x * k, M.hip[1] - hip.y * k, M.hip[2] - hip.z * k); holder.add(gltf.scene);
+    // the hand-built figure steps aside; only the flying cloth stays
+    for (const c of r.body.children) if (!c.userData.cloth) c.visible = false;
+    r.legs.forEach((l) => { l.thigh.visible = l.shin.visible = l.foot.visible = l.knee.visible = l.hip.visible = false; });
+    r.body.scale.set(1, 1, 1); r.g.userData.bodyY = 0; r.body.add(holder);
+    if (r.g.userData.art) r.g.userData.art.visible = false;
+    { // handlebars swept back to where his fists are
+      const g = r.g, bar = g.userData.bar, ink = g.userData.ink; g.userData.hb.visible = false;
+      for (const sx of [1, -1]) { const grip = [sx * M.fist[0] * k, holder.position.y + M.fist[1] * k, holder.position.z + M.fist[2] * k];
+        const mid = [sx * .22, 1.63, .52]; r.body.add(bar([0, 1.6, .55], mid, .03, ink), bar(mid, [grip[0], grip[1] - .02, grip[2] + .16], .03, ink), bar([grip[0], grip[1] - .02, grip[2] + .16], [grip[0], grip[1] - .02, grip[2] - .1], .036, ink)); } }
+    { // the cloth is pinned to the new figure: coat tails at the hem, scarf beside the neck (clear of the easel), ribbons at the back of the hat band
+      const [tl, tr, sc, hl, hr] = r.ribbons, at = (R, x, y, z) => { R.ax = x; R.ay = y; R.az = z; };
+      const cut = (R, w0, w1, len) => { R.w0 = w0; R.w1 = w1; R.len = len; };
+      at(tl, .14, 1.52, -.46); at(tr, -.14, 1.52, -.46); cut(tl, .26, .48, 1.2); cut(tr, .26, .48, 1.2); tl.clear = tr.clear = .2;
+      at(sc, .15, 2.14, -.28); cut(sc, .12, .19, 1.45); sc.side = .4;
+      at(hl, .04, 2.42, -.36); at(hr, -.04, 2.42, -.36); cut(hl, .07, .055, .55); cut(hr, .07, .055, .55); }
+    r.g.scale.setScalar(RIDER_SCALE * RIDER_MODEL.grow); // he is slighter than the hand-built rider on the same bicycle, so the pair is drawn a little larger to stand level with the townsfolk
+    r.model = { holder, B, k };
+    if (shopNow) riderOnBike(false);
+  } catch (err) { console.warn('rider model not loaded, keeping the hand-built rider', err); }
+}
+const ikV = { a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), d: new THREE.Vector3(), e: new THREE.Vector3(), q1: new THREE.Quaternion(), q2: new THREE.Quaternion(), q3: new THREE.Quaternion(), m: new THREE.Matrix4(), X: new THREE.Vector3(1, 0, 0) };
+function riderIK(r) { // two-bone reach for each leg: the ankle goes over its pedal, the knee points forward and a little out
+  const { holder, B, k } = r.model, M = RIDER_MODEL, V = ikV;
+  r.body.updateMatrix(); V.m.copy(r.body.matrix).invert();
+  for (const [s, sx, ph] of [['L', 1, 0], ['R', -1, Math.PI]]) {
+    const an = P.crank + ph, th = B['thigh' + s], sh = B['shin' + s], ft = B['foot' + s];
+    // pedal in bicycle space -> body group -> model -> the body bone's space, then up and back from the ball of the foot to the ankle
+    const T = V.a.set(sx * .18, .55 + Math.sin(an) * .25, Math.cos(an) * .25).applyMatrix4(V.m).sub(holder.position).divideScalar(k).sub(B.body.position);
+    T.x += M.ankle[0]; T.y += M.ankle[1]; T.z += M.ankle[2];
+    const H = th.position, d1 = sh.position, d2 = ft.position, l1 = d1.length(), l2 = d2.length();
+    const D = V.b.copy(T).sub(H), d = clamp(D.length(), Math.abs(l1 - l2) + .01, l1 + l2 - .004), dir = D.normalize();
+    const ca = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), sa = Math.sqrt(Math.max(0, 1 - ca * ca));
+    const pole = V.c.set(sx * .12, .2, 1), perp = pole.addScaledVector(dir, -pole.dot(dir)).normalize();
+    const K = V.d.copy(dir).multiplyScalar(l1 * ca).addScaledVector(perp, l1 * sa), A = V.e.copy(dir).multiplyScalar(d);
+    V.q1.setFromUnitVectors(V.a.copy(d1).normalize(), V.b.copy(K).normalize());
+    V.q2.setFromUnitVectors(V.a.copy(d2).normalize(), A.sub(K).normalize());
+    th.quaternion.copy(V.q1); sh.quaternion.copy(V.q1).invert().multiply(V.q2);
+    ft.quaternion.copy(V.q2).invert().multiply(V.q3.setFromAxisAngle(V.X, Math.cos(an) * .2)); // the foot stays level, rocking a little with the stroke
+  }
 }
 
 // ------------------------------------------------------------------ audio (procedural)
@@ -2053,7 +2107,7 @@ function loadWorld(idx) {
   if (W) { scene.remove(W.group); disposeGroup(W.group); }
   shopNear = null; hide($('#shopPrompt')); $('#banner').classList.remove('show'); closeLore(); coach.hide(); hc.goal = null;
   buildWorld(idx); resetPaint(state !== 'play'); if (state === 'play') paintAt(0, 0, 13);
-  if (!rider) { rider = buildRider(); scene.add(rider.g); }
+  if (!rider) { rider = buildRider(); scene.add(rider.g); loadRiderModel(rider); }
   setRiderCanvas(W.i);
   placePlayerStart();
   worldT = 0; streak = 0;
@@ -2393,9 +2447,9 @@ const riderArt = {};
 function setRiderCanvas(i) { // the canvas on his back is always the painting he is riding through
   const art = rider && rider.g.userData.art, rec = paintImgs[i]; if (!art || !rec || !rec.ok) { if (art) art.visible = false; return; }
   if (!riderArt[i]) { const tx = new THREE.Texture(rec.img); tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true; riderArt[i] = tx; }
-  art.material.map = art.material.emissiveMap = riderArt[i]; art.material.needsUpdate = true; art.visible = true;
+  art.material.map = art.material.emissiveMap = riderArt[i]; art.material.needsUpdate = true; art.visible = !rider.model;
 }
-function riderOnBike(on) { rider.body.visible = on; rider.legs.forEach((l) => { l.thigh.visible = l.shin.visible = l.foot.visible = l.knee.visible = l.hip.visible = on; }); rider.scarf.forEach((sc) => { sc.visible = on; }); }
+function riderOnBike(on) { rider.body.visible = on; const legsOn = on && !rider.model; rider.legs.forEach((l) => { l.thigh.visible = l.shin.visible = l.foot.visible = l.knee.visible = l.hip.visible = legsOn; }); rider.scarf.forEach((sc) => { sc.visible = on; }); }
 function enterShop() {
   if (!shopNear || state !== 'play') return;
   shopNow = shopNear; state = 'shop'; shopPhase = 'in'; shopT = 0; P.speed = 0; input.act = false; hide($('#shopPrompt'));
@@ -2864,11 +2918,13 @@ function updateRider(dt) {
   }
   { // the body rides the pedal stroke: a small rise and sway with each push, shoulders turning into the bend
     const work = clamp(Math.abs(P.speed) / 14, 0, 1) * (P.onGround ? 1 : .3), st = clamp(input.steer || (input.keys.KeyA || input.keys.ArrowLeft ? -1 : input.keys.KeyD || input.keys.ArrowRight ? 1 : 0), -1, 1);
-    r.body.position.y = (r.g.userData.bodyY || 0) + Math.abs(Math.sin(P.crank)) * .028 * work; r.body.rotation.z = Math.sin(P.crank) * .035 * work; r.body.rotation.y = lerp(r.body.rotation.y, -st * .16, .12);
+    const sway = r.model ? .4 : 1; // the sculpted rider holds real handlebars, so he rocks less
+    r.body.position.y = (r.g.userData.bodyY || 0) + Math.abs(Math.sin(P.crank)) * .028 * work * sway; r.body.rotation.z = Math.sin(P.crank) * .035 * work * sway; r.body.rotation.y = lerp(r.body.rotation.y, -st * .16, .12);
     r.body.rotation.x = lerp(r.body.rotation.x, .05 * work + (P.flying ? -.12 : 0), .08);
   }
   // scarf
   r.scarf.forEach((s, k) => { s.position.set(Math.sin(time * 9 - k * .8) * .06 * k, 2.2 - k * .02 + Math.sin(time * 12 - k) * .05 * k, -.15 - k * .22 - (P.speed / 25) * k * .05); s.rotation.y = Math.sin(time * 8 - k) * .3; });
+  if (r.model) riderIK(r);
   stepRibbons(r, dt);
   if (r.g.userData.stars) for (const s of r.g.userData.stars) { const y = s.y + Math.sin(time * 2.2 + s.ph) * .03; s.st.position.y = y; s.gl.position.y = y; s.st.rotation.set(0, Math.sin(time * 1.3 + s.ph) * .6, Math.sin(time * .9 + s.ph) * .25); }
   // basket glow

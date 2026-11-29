@@ -18,7 +18,7 @@ Cycle into the paintings of Van Gogh. Ride as Vincent, easel on his back, throug
 
 ## 画作 Paintings
 《星月夜》《麦田群鸦》《向日葵》《罗纳河上的星夜》《夜晚露天咖啡座》《盛开的杏花》。
-All six are public-domain works by Vincent van Gogh; the images are fetched from Wikimedia Commons at deploy time (`scripts/fetch_paintings.py`). The painted textures and plants in `assets/tex/` were made for this game; code and music are original. Three.js is bundled under its MIT licence (`vendor/three.LICENSE`).
+All six are public-domain works by Vincent van Gogh; the images are fetched from Wikimedia Commons at deploy time (`scripts/fetch_paintings.py`). The painted textures and plants in `assets/tex/` were made for this game; code and music are original. The rider (`assets/models/vincent.glb`) is our own character design, modelled with Tencent Hunyuan 3D and rigged by `scripts/rider-model/`. Three.js is bundled under its MIT licence (`vendor/three.LICENSE`).
 
 ## 店铺与广告位 Shops
 长街上的店铺在 `shops.js` 里配置：改名字、图标、颜色，把 `url` 填成你的 H5 链接就能在游戏里打开；`poster` 可以放一张海报图。

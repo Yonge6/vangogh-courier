@@ -337,6 +337,12 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!/st\.feature === 'cafe' \? planCafe\(\)/.test(js)) report('第五关（夜间咖啡馆）要用 planCafe() 搭自己的广场，不能再用 planVillage()。');
   for (const id of ['wheat', 'sunflowers', 'rhone', 'almond']) if (!new RegExp(`\\n  ${id}: \\{ roof:`).test(js)) report(`野外关卡「${id}」缺广告小摊的样式（game3d.js 的 STALL_STYLE）。`);
 }
+// 挑战链接里带着找到的秘密数，上限必须是登记的秘密总数（审查拦截过：写死的 9 让找到 10 个以上的人被少报）。
+{
+  const js = read(gameFile) ?? '';
+  if (!/se: Math\.min\(se, Object\.values\(SECRETS\)\.flat\(\)\.length\)/.test(js)) report('挑战链接的秘密数上限要用 Object.values(SECRETS).flat().length，不能写死数字。');
+  if (js.indexOf('const SECRETS = {') > js.indexOf('const CHAL = ')) report('SECRETS 要定义在 CHAL 之前：挑战链接在启动时就要读秘密总数。');
+}
 // 页面脚本必须能被浏览器解析：一处语法错误会让游戏卡在加载画面。
 {
   const { execFileSync } = await import('node:child_process');

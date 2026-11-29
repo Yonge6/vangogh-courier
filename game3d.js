@@ -34,6 +34,11 @@ const store = {
   }
 };
 
+// secret places: each painting keeps its own list; what has been found is one list for all of them
+const secretsGot = () => store.get('secrets', []);
+const SECRETS = { starry: ['nest', 'spire', 'roofcat', 'easel'], wheat: ['crossroads', 'auvers'], sunflowers: ['giant', 'yellowhouse'], rhone: ['boats', 'reflection'], cafe: ['terrace', 'lantern', 'tower'], almond: ['branch', 'cradle'] }; // each painting keeps its own
+const secretsHere = (pid) => { const all = SECRETS[pid] || [], got = secretsGot(); return [all.filter((id) => got.includes(id)).length, all.length]; };
+
 // ------------------------------------------------------------------ i18n
 const T = {
   zh: {
@@ -791,7 +796,7 @@ function planCafe() {
   const blocked = (x, z, d) => occAt(x, z) > 0 || occAt(x + d * .35, z) > 0 || occAt(x - d * .35, z) > 0 || occAt(x, z + d * .35) > 0 || occAt(x, z - d * .35) > 0 || houses.some((h) => Math.hypot(h.x - x, h.z - z) < h.r + d * .35);
   const L0 = lanes[0], mid = L0[Math.round(ne.length > 0 ? 40 : 0)];
   const spots = { start: [L0[4][0] + 5, L0[4][1] - 3, 0], terrace: [cafe.terrace[0] + 15, cafe.terrace[1] + 8, 0], street: [mid[0] + 5, mid[1], 0], tower: [church.x - 6, church.z + 22, 0], square: [-20, 22, 0], sky: [0, 70, -40] };
-  return { lanes, houses, light, orbs, lamps, church, tree, occAt, blocked, seats: [], plaza: { PX, PZ }, cafe, spots };
+  return { lanes, houses, light, orbs, lamps, church, tree, occAt, blocked, seats: [], plaza: { PX, PZ }, cafe, spots, portal: [18, 14] }; // the golden frame: in the open square, well clear of the terrace
 }
 // faces: eight expressions painted on one sheet (4 x 2). Each head wears a curved patch of it and can change expression.
 const FACE = { smile: 0, grin: 1, laugh: 2, gasp: 3, blink: 4, talk: 5, content: 6, calm: 7 };
@@ -1225,8 +1230,8 @@ const STALL_STYLE = { // roof: 'roof' (a pitched cover) or 'parasol'; cover and 
 };
 function buildStalls(w, G, st, C) {
   const S = STALL_STYLE[w.p.id]; if (!S) return;
-  const apps = SHOPS.filter((d) => !d.rent && !d.builtin), lets = SHOPS.filter((d) => d.rent), k0 = PAINTINGS.findIndex((p) => p.id === w.p.id) * 3;
-  const defs = [apps[k0 % apps.length], apps[(k0 + 1) % apps.length], apps[(k0 + 2) % apps.length], lets[k0 % lets.length]].filter(Boolean);
+  const ci = Object.keys(STALL_STYLE).indexOf(w.p.id), apps = SHOPS.filter((d) => !d.rent && !d.builtin), lets = SHOPS.filter((d) => d.rent), k0 = ci * 3 + Math.floor(ci / 2); // 0, 3, 7, 10: no two fields show the same three
+  const defs = [apps[k0 % apps.length], apps[(k0 + 1) % apps.length], apps[(k0 + 2) % apps.length], lets[ci % lets.length]].filter(Boolean);
   const lanes = [...C.lanes].sort((a, b) => b.length - a.length), M = townMats(), wood = [], cover = [], trim = [], glow = [];
   defs.forEach((def, i) => {
     const L = lanes[i % lanes.length], f = [.34, .5, .62, .44][i], k = clamp(Math.round(f * (L.length - 1)), 2, L.length - 3);
@@ -1308,8 +1313,9 @@ function buildCountryWonders(w, G, st, C, farms) {
       const x = 26, z = zr(26) - 12, lamps = [];
       if (TX.sprites2) spriteField(G, 'boat', 3.4, [[x - 3, gy(x - 3, z) - .1, z, 1.1, .5], [x + 4, gy(x + 4, z + 2) - .1, z + 2, 1, -.4]]);
       for (const [lx, lz] of [[x - 3, z], [x + 4, z + 2]]) { const l = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glowY, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); l.scale.set(4, 4, 1); l.position.set(lx, gy(lx, lz) + 2.2, lz); G.add(l); lamps.push(l); }
-      const s2 = addSecret(w, G, 'boats', x, gy(x, z) + 1, z, 7, null, () => lamps.forEach((l) => { l.material.opacity = 1; w.lights.push({ x: l.position.x, z: l.position.z, r: 9, I: .8 }); }));
-      if (s2.got) lamps.forEach((l) => { l.material.opacity = 1; });
+      const lampsOn = () => lamps.forEach((l) => { l.material.opacity = 1; w.lights.push({ x: l.position.x, z: l.position.z, r: 9, I: .8 }); });
+      const s2 = addSecret(w, G, 'boats', x, gy(x, z) + 1, z, 7, null, () => { lampsOn(); bakeLights(w); });
+      if (s2.got) lampsOn(); // (the world's light is baked once it is built)
       spots.bank = [x - 8, z - 6, 0]; spots.promenade = [...at(C.lanes[0], .62, -4.5), 0];
     }
     { const x = -70, z = zr(-70); addSecret(w, G, 'reflection', x, 1.2, z, 7, null, () => { for (let k = 0; k < 8; k++) setTimeout(() => burst(x + rr(-8, 8), -.8, z + rr(-5, 5), k % 2 ? '#ffe27a' : '#cfe3ff', 20), k * 140); }); }
@@ -1744,7 +1750,7 @@ function buildWorld(idx, night) {
     if (st.feature === 'river') { let tries = 0; while (Math.abs(z - riverZ(x)) < 34 && tries++ < 20) { r = rr(90, 260); x = Math.cos(a) * r; z = Math.sin(a) * r; } }
     housePos.push([x, z]);
   }
-  const portalA = baseA + Math.PI / nH; const portalPos = village ? [-16, -24] : [Math.cos(portalA) * 60, Math.sin(portalA) * 60];
+  const portalA = baseA + Math.PI / nH; const portalPos = village ? (village.portal || [-16, -24]) : [Math.cos(portalA) * 60, Math.sin(portalA) * 60];
   const nearSpecial = (x, z, d) => (village && village.blocked(x, z, d)) || housePos.some(([hx, hz]) => Math.hypot(hx - x, hz - z) < d) || Math.hypot(x, z) < (village ? 26 : 15) || Math.hypot(x - portalPos[0], z - portalPos[1]) < d;
   const country = village ? null : planCountry(st, housePos, portalPos); w.country = country;
   const offPath = (x, z, d) => !country || !country.near(x, z, d);
@@ -2613,7 +2619,7 @@ function playIntro(i) {
 // ------------------------------------------------------------------ challenges between friends (all in the link: no accounts, nothing personal)
 // A shared link carries ?c=score.secrets.lore and a gift of starlight. Whoever opens it sees the friend's result,
 // rides to beat it, and can send a challenge back.
-const CHAL = (() => { try { const q = new URLSearchParams(location.search).get('c'); if (!q) return null; const parts = q.split('.'); if (parts.length !== 3 || !parts.every((v) => /^\d{1,6}$/.test(v))) return null; const [sc, se, lo] = parts.map((v) => parseInt(v, 10)); return { s: sc, se: Math.min(se, 9), lo: Math.min(lo, 99), key: q, beaten: false }; } catch (e) { return null; } })();
+const CHAL = (() => { try { const q = new URLSearchParams(location.search).get('c'); if (!q) return null; const parts = q.split('.'); if (parts.length !== 3 || !parts.every((v) => /^\d{1,6}$/.test(v))) return null; const [sc, se, lo] = parts.map((v) => parseInt(v, 10)); return { s: sc, se: Math.min(se, Object.values(SECRETS).flat().length), lo: Math.min(lo, 99), key: q, beaten: false }; } catch (e) { return null; } })();
 function challengeLink(s) { const se = secretsGot().length, lo = Object.values(loreGot()).reduce((a, l) => a + l.length, 0); return `${location.origin}${location.pathname}?c=${Math.floor(s)}.${se}.${lo}`; }
 function showChallenge() {
   const box = $('#chal'); if (!CHAL) { hide(box); return; }
@@ -2809,9 +2815,6 @@ $('#shopLeave').addEventListener('click', leaveShop);
 // ------------------------------------------------------------------ wonders: things to find by wandering and flying
 // Star vortices you can ride, shooting stars to fly through, a constellation to join up in the sky,
 // the church bell and its doves, and four secret places. Built for the Starry Night village.
-const SECRETS = { starry: ['nest', 'spire', 'roofcat', 'easel'], wheat: ['crossroads', 'auvers'], sunflowers: ['giant', 'yellowhouse'], rhone: ['boats', 'reflection'], cafe: ['terrace', 'lantern', 'tower'], almond: ['branch', 'cradle'] }; // each painting keeps its own
-const secretsHere = (pid) => { const all = SECRETS[pid] || [], got = secretsGot(); return [all.filter((id) => got.includes(id)).length, all.length]; };
-const secretsGot = () => store.get('secrets', []);
 // vortices: spiral discs of golden sparks turning slowly in the sky; fly into one and it carries you round and up
 function addVortices(won, G, list) {
   for (const [x, y, z] of list) {

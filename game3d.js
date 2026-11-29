@@ -1980,7 +1980,7 @@ function applyLang() {
   const lb = lang === 'zh' ? '中 / EN' : 'EN / 中'; $('#btnLang').textContent = lb; $('#btnPauseLang').textContent = lb;
   document.title = lang === 'zh' ? '星涡信使 · 骑进梵高的画' : 'Swirlstar Courier · Cycle into Van Gogh';
   $('.logo-zh').textContent = lang === 'zh' ? '星涡信使' : 'Swirlstar Courier'; $('.logo-en').textContent = lang === 'zh' ? 'Swirlstar Courier' : '星涡信使';
-  refreshMenu(); buildGallery(); if (W) updateHUD(true);
+  refreshMenu(); buildGallery(); if (W) updateHUD(true); fitMenu();
 }
 function toggleLang() { lang = lang === 'zh' ? 'en' : 'zh'; store.set('lang', lang); applyLang(); refreshSound(); }
 function refreshSound() { const s = t(AU.on ? 'soundOn' : 'soundOff'); $('#btnSound').textContent = s; $('#btnPauseSound').textContent = s; }
@@ -2130,7 +2130,7 @@ function finishRide() {
   $('#btnShare').textContent = t('chalSend');
   makeCard(s); show(el.over); buildGallery();
 }
-function toMenu() { state = 'menu'; resetPaint(true); hide(el.over); hide(el.pause); playUI.forEach(hide); refreshMenu(); show(el.menu); }
+function toMenu() { state = 'menu'; resetPaint(true); hide(el.over); hide(el.pause); playUI.forEach(hide); refreshMenu(); show(el.menu); fitMenu(); }
 $('#btnStart').addEventListener('click', () => startGame(0));
 $('#btnAgain').addEventListener('click', () => startGame(rideFrom));
 $('#btnGallery').addEventListener('click', () => { buildGallery(); show(el.gallery); });
@@ -2745,7 +2745,7 @@ async function boot() {
   buildSharedTextures(); buildAtlasTextures(); buildPaintedAssets(); initPaint(); initLight(); initPost(); initBurst(); initFlyers();
   await Promise.race([paintImgs[0].p, new Promise((r) => setTimeout(r, 4000))]);
   loadWorld(0);
-  state = 'menu'; hide(el.loading); show(el.menu);
+  state = 'menu'; hide(el.loading); show(el.menu); fitMenu();
   clock.getDelta(); loop();
   // preload remaining paintings quietly
   Promise.all(paintImgs.map((r) => r.p)).then(() => buildGallery());

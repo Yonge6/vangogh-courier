@@ -298,6 +298,11 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!/try \{/.test(fn) || !/catch \(err\)/.test(fn) || !/import\('\.\/vendor\/GLTFLoader\.js'\)/.test(fn)) report('loadRiderModel 要用 try/catch 包住，并用 import() 按需加载 vendor/GLTFLoader.js：模型或加载器下载失败时保留代码拼的骑手继续玩。');
   if (!/if \(r\.model\) riderIK\(r\)/.test(js)) report('updateRider 里要每帧调用 riderIK：模型的腿靠它踩在踏板上，漏了腿就僵在半空。');
 }
+// 衣摆、围巾、帽带是厚布：飘动要慢。基础频率写在 stepRibbons 的 sp 里，超过每秒约半圈（sp 的两项相加大于 4）就成了抖动。
+{
+  const m = /const f = r\.flow, sp = ([\d.]+) \+ f \* ([\d.]+);/.exec(read(gameFile) ?? '');
+  if (!m || Number(m[1]) + Number(m[2]) > 4) report('stepRibbons 的飘动频率 sp（game3d.js）要保持在 "基础 + f × 增量" 且两者之和不超过 4：再快衣摆就不是飘而是抖。');
+}
 // 页面脚本必须能被浏览器解析：一处语法错误会让游戏卡在加载画面。
 {
   const { execFileSync } = await import('node:child_process');

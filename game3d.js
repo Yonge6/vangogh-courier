@@ -1788,7 +1788,7 @@ function buildRider() {
   const bar = (a, b, r = .038, m = red) => { const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b); const len = va.distanceTo(vb); const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 6), m); c.position.copy(va).add(vb).multiplyScalar(.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize()); return c; };
   const RH = [0, .62, -.85], FH = [0, .62, .85], C = [0, .55, 0], SE = [0, 1.3, -.35], HD = [0, 1.35, .65];
   g.add(bar(RH, C), bar(C, SE), bar(SE, RH), bar(SE, HD), bar(HD, C), bar(HD, FH), bar(HD, [0, 1.6, .55], .04, ink));
-  const hb = bar([-.35, 1.6, .55], [.35, 1.6, .55], .035, ink); g.add(hb); g.userData.hb = hb; g.userData.bar = bar; g.userData.ink = ink;
+  const hb = bar([-.35, 1.6, .55], [.35, 1.6, .55], .035, ink); g.add(hb); g.userData.hb = hb; g.userData.bar = bar; g.userData.ink = ink; g.userData.toon = toon;
   const seat = new THREE.Mesh(new THREE.BoxGeometry(.22, .08, .4), ink); seat.position.set(0, 1.4, -.38); g.add(seat);
   // mudguards, a rack with his paint box, a lamp, sunflowers in the basket
   for (const z of [-.85, .85]) { const f = new THREE.Mesh(new THREE.TorusGeometry(.72, .035, 5, 18, Math.PI * .9), red); f.rotation.set(0, Math.PI / 2, 0); f.rotation.x = z < 0 ? -.2 : .5; f.position.set(0, .62, z); g.add(f); }
@@ -1815,16 +1815,16 @@ function buildRider() {
   const basket = new THREE.Mesh(new THREE.CylinderGeometry(.32, .26, .3, 10, 1, true), new THREE.MeshToonMaterial({ color: '#b07a32', side: THREE.DoubleSide })); basket.position.set(0, 1.5, .95); g.add(basket);
   const bglow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.orb, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); bglow.position.set(0, 1.62, .95); bglow.scale.set(0, 0, 1); g.add(bglow);
   // rider
-  const swirlTex = (base, cols, seed) => { // brush swirls on cloth: rings of short curved dabs round a few centres
+  const swirlTex = (base, cols, seed, gold) => { // brush swirls on cloth: rings of short curved dabs round a few centres
     const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d'); c.fillStyle = base; c.fillRect(0, 0, 256, 256); c.lineCap = 'round';
     let q = seed; const rn = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
     for (let n = 0; n < 7; n++) { const cx = rn() * 256, cy = rn() * 256, tw = rn() * TAU;
-      for (let r = 6; r < 66; r += 9) for (let a = 0; a < TAU; a += .62 + 4.2 / (r + 4)) { c.strokeStyle = cols[Math.floor(rn() * cols.length)]; c.globalAlpha = .6 + rn() * .4; c.lineWidth = 4.2 + rn() * 3.6; const a0 = a + tw + r * .05;
+      for (let r = 6; r < 66; r += 9) for (let a = 0; a < TAU; a += .62 + 4.2 / (r + 4)) { c.strokeStyle = gold && r < 30 ? gold[Math.floor(rn() * gold.length)] : cols[Math.floor(rn() * cols.length)]; c.globalAlpha = .6 + rn() * .4; c.lineWidth = 4.2 + rn() * 3.6; const a0 = a + tw + r * .05;
         for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { if (cx + ox < -70 || cx + ox > 326 || cy + oy < -70 || cy + oy > 326) continue; c.beginPath(); c.arc(cx + ox, cy + oy, r, a0, a0 + .42); c.stroke(); } } }
     const tx = texFrom(cv); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; return tx; };
   const cloth = (tx, em) => paintable(Object.assign(new THREE.MeshLambertMaterial({ map: tx, emissive: em, emissiveIntensity: .1, side: THREE.DoubleSide }), { userData: { rim: true } }));
   const nightTx = swirlTex('#2a37a6', ['#3f55cc', '#4d6ae0', '#222b8c', '#e2b94a', '#efd070', '#3448bc', '#e2b94a'], 7), paleTx = swirlTex('#8fa3dc', ['#b9c6ee', '#6f86cc', '#e6c96a', '#a3b4e6', '#dfe6f8'], 23);
-  const night = cloth(nightTx, '#2a36a0'), pale = cloth(paleTx, '#3a4a90');
+  const night = cloth(nightTx, '#2a36a0'), pale = cloth(paleTx, '#3a4a90'); g.userData.swirlTex = swirlTex; g.userData.cloth = cloth;
   const coat = toon('#3448bc'), coatD = night, skin = toon('#f1c9a0'), straw = toon('#f0cf62');
   const cap = (r, len, m, x, y, z, rx = 0, rz = 0) => { const c = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 14), m); c.position.set(x, y, z); c.rotation.set(rx, 0, rz); body.add(c); return c; };
   { // the blue jacket: hips, waist, chest and shoulders in one turned form, leaning to the bars; its skirt falls over the saddle
@@ -1876,7 +1876,7 @@ function buildRider() {
     for (let k = 0; k < n; k++) { const v = k / segs * (o.uv || 1); uv.set([0, v, o.uw || 1, v], k * 4); if (k < segs) { const a = k * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 6), 3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
     const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.userData.cloth = true; body.add(m);
-    ribbons.push({ geo, pos, n, segs, ax, ay, az, w0, w1, len, ph: o.ph || 0, side: o.side || 0, tilt: o.tilt || 0, droop: o.droop ?? 1, wave: o.wave ?? 1, tip: o.tip || 0, clear: o.clear || 0 });
+    ribbons.push({ mesh: m, geo, pos, n, segs, ax, ay, az, w0, w1, len, ph: o.ph || 0, side: o.side || 0, tilt: o.tilt || 0, droop: o.droop ?? 1, wave: o.wave ?? 1, tip: o.tip || 0, clear: o.clear || 0 });
   };
   for (const sx of [1, -1]) ribbon(sx * .15, 1.46, -.48, .36, .7, 1.7, 12, night, { side: sx * .5, tilt: -sx * .55, ph: sx > 0 ? 0 : 1.9, uv: 1.5, uw: .6, wave: 1.3, tip: .8, clear: .3 });   // coat tails
   ribbon(.06, 2.3, -.04, .18, .27, 2.0, 12, pale, { side: .25, tilt: .25, ph: .7, uv: 2, uw: .3, droop: .8, wave: 1.3, tip: .6 });                                // scarf
@@ -1939,12 +1939,14 @@ async function loadRiderModel(r) {
       const g = r.g, bar = g.userData.bar, ink = g.userData.ink; g.userData.hb.visible = false;
       for (const sx of [1, -1]) { const grip = [sx * M.fist[0] * k, holder.position.y + M.fist[1] * k, holder.position.z + M.fist[2] * k];
         const mid = [sx * .22, 1.63, .52]; g.add(bar([0, 1.6, .55], mid, .03, ink), bar(mid, [grip[0], grip[1] - .02, grip[2] + .16], .03, ink), bar([grip[0], grip[1] - .02, grip[2] + .16], [grip[0], grip[1] - .02, grip[2] - .1], .036, ink)); } }
-    { // the cloth is pinned to the new figure: coat tails at the hem, scarf beside the neck (clear of the easel), ribbons at the back of the hat band
-      const [tl, tr, sc, hl, hr] = r.ribbons, at = (R, x, y, z) => { R.ax = x; R.ay = y; R.az = z; };
-      const cut = (R, w0, w1, len) => { R.w0 = w0; R.w1 = w1; R.len = len; };
-      at(tl, .14, 1.52, -.46); at(tr, -.14, 1.52, -.46); cut(tl, .26, .48, 1.2); cut(tr, .26, .48, 1.2); tl.clear = tr.clear = .2;
-      at(sc, .15, 2.14, -.28); cut(sc, .12, .19, 1.45); sc.side = .4;
-      at(hl, .04, 2.42, -.36); at(hr, -.04, 2.42, -.36); cut(hl, .07, .055, .55); cut(hr, .07, .055, .55); }
+    { // the flying cloth must read as part of what he wears: same indigo and gold as the sculpted coat (colours measured on the model), two tails that start
+      // edge to edge across the back hem and hang down before they stream; a scarf end and hat ribbons in the scarf's and the hat band's own blue
+      const U = r.g.userData, [tl, tr, sc, hl, hr] = r.ribbons, set = (R, x, y, z, w0, w1, len, mat) => { R.ax = x; R.ay = y; R.az = z; R.w0 = w0; R.w1 = w1; R.len = len; R.mesh.material = mat; };
+      const coatM = U.cloth(U.swirlTex('#2d2c6e', ['#34338a', '#272660', '#3b3b98', '#2a2968'], 11, ['#d9953a', '#c9802f', '#e6ab4a']), '#1c1c4a'), scarfM = U.cloth(U.swirlTex('#2a2a68', ['#32327c', '#252560', '#2e2e72'], 5), '#1a1a44');
+      const bandM = U.toon('#333478'); bandM.side = THREE.DoubleSide;
+      set(tl, .1, 1.5, -.46, .2, .36, .95, coatM); set(tr, -.1, 1.5, -.46, .2, .36, .95, coatM); tl.side = .3; tr.side = -.3; tl.tilt = -.85; tr.tilt = .85; tl.clear = tr.clear = .12; tl.wave = tr.wave = .8; tl.sag = tr.sag = .5; // even at speed the tails fall away at a slant, their faces turned outward, like the skirt of a coat
+      set(sc, .13, 2.13, -.27, .11, .16, 1.1, scarfM); sc.side = .38; sc.wave = .9;
+      set(hl, .04, 2.42, -.36, .06, .05, .45, bandM); set(hr, -.04, 2.42, -.36, .06, .05, .45, bandM); hl.wave = hr.wave = .9; }
     r.g.scale.setScalar(RIDER_SCALE * RIDER_MODEL.grow); // he is slighter than the hand-built rider on the same bicycle, so the pair is drawn a little larger to stand level with the townsfolk
     r.model = { holder, B, k };
     if (shopNow) riderOnBike(false);
@@ -2953,15 +2955,15 @@ function stepRibbons(r, dt) {
   const tgt = clamp(Math.abs(P.speed) / 15, 0, 1) * (P.onGround ? 1 : 1.1);
   r.flow = lerp(r.flow ?? 0, state === 'menu' || state === 'over' ? .62 : tgt, clamp(dt * 2.5, 0, 1));
   r.swing = lerp(r.swing ?? 0, -P.roll * 2.2, clamp(dt * 3, 0, 1));
-  const f = r.flow, sp = 4.5 + f * 5;
+  const f = r.flow, sp = 1.5 + f * 1.6; // heavy cloth: about one slow roll a second at full speed, never a flutter
   for (const R of r.ribbons) {
     for (let k = 0; k < R.n; k++) {
       const t = k / R.segs, L = R.len * t * (.72 + .28 * f), amp = t * R.len * R.wave * (.025 + .085 * f); // at rest the cloth gathers a little shorter
-      const cz = R.az - L * (.22 + .78 * f);
-      const cy = R.ay - L * ((1 - f) * .9 * R.droop + .16) - Math.sin(t * Math.PI) * R.len * .07 * f + Math.sin(time * sp - t * 5.5 + R.ph) * amp;
-      let cx = R.ax + R.side * L * (.1 + .32 * f) + Math.sign(R.side) * (1 - f) * Math.min(t * 3, 1) * R.w1 * .3 + Math.sin(time * sp * .73 - t * 4 + R.ph * 1.7) * amp * .8 + r.swing * t * t * R.len;
+      const cz = R.az - L * (.22 + .78 * f) * (1 - (R.sag ?? .16) * .5);
+      const cy = R.ay - L * ((1 - f) * (.9 - (R.sag ?? .16)) * R.droop + (R.sag ?? .16)) - Math.sin(t * Math.PI) * R.len * .07 * f + Math.sin(time * sp - t * 3.4 + R.ph) * amp;
+      let cx = R.ax + R.side * L * (.1 + .32 * f) + Math.sign(R.side) * (1 - f) * Math.min(t * 3, 1) * R.w1 * .3 + Math.sin(time * sp * .73 - t * 2.6 + R.ph * 1.7) * amp * .7 + r.swing * t * t * R.len;
       if (R.clear) { const lim = R.clear * Math.min(t * 4, 1) * (1 - .5 * f); cx = R.side > 0 ? Math.max(cx, lim) : Math.min(cx, -lim); } // coat tails stay each on its own side of the back wheel
-      const w = lerp(R.w0, R.w1, Math.sin(Math.min(t * 1.3, 1) * Math.PI / 2)) * (1 - smooth(.62, 1, t) * R.tip) * .5, tw = R.tilt + Math.sin(time * sp * .6 - t * 3.2 + R.ph) * .55 * t, dx = Math.cos(tw) * w, dy = Math.sin(tw) * w;
+      const w = lerp(R.w0, R.w1, Math.sin(Math.min(t * 1.3, 1) * Math.PI / 2)) * (1 - smooth(.62, 1, t) * R.tip) * .5, tw = R.tilt + Math.sin(time * sp * .6 - t * 2.2 + R.ph) * .4 * t, dx = Math.cos(tw) * w, dy = Math.sin(tw) * w;
       const q = R.pos, i = k * 6; q[i] = cx - dx; q[i + 1] = cy - dy; q[i + 2] = cz; q[i + 3] = cx + dx; q[i + 4] = cy + dy; q[i + 5] = cz;
     }
     R.geo.attributes.position.needsUpdate = true; R.geo.computeVertexNormals();

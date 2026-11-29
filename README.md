@@ -30,3 +30,11 @@ python3 scripts/fetch_paintings.py   # 下载画作图片（需要 pillow）
 python3 -m http.server 8000
 node scripts/check.mjs               # 静态检查：中英文案、画作数据、文件引用、分享数字
 ```
+
+## 线上地址
+
+- 正式地址：https://star.wonderelian.com （阿里云服务器，国内打开更快）
+- 备用地址：https://yonge6.github.io/vangogh-courier/ （推送 main 后自动更新）
+
+更新正式地址：推送 main、等 GitHub Actions 把网站发布到 gh-pages 后，在阿里云轻量服务器「命令助手」里执行
+`curl -fsSL https://codeload.github.com/Yonge6/vangogh-courier/tar.gz/main | tar xzO --wildcards '*/deploy/server-deploy.sh' > /tmp/star-deploy.sh; bash /tmp/star-deploy.sh <gh-pages 的提交号>`。

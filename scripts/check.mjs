@@ -241,6 +241,14 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   for (const fam of ['Noto+Sans+SC', 'Noto+Serif+SC', 'Playfair+Display', 'Manrope']) if (!html.includes(fam)) report(`index.html 没有加载字体 ${fam}，界面会退回系统字体。`);
 }
 
+// 声音默认开；第一次点屏幕任意处就出音乐；iPhone 静音键下也能听见；微信里一打开就放。
+{
+  const g = read(gameFile) ?? '';
+  if (!/on: store\.get\('sound', true\)/.test(g)) report(`${gameFile} 的声音默认值必须是开（store.get('sound', true)）。`);
+  for (const [re, msg] of [[/WeixinJSBridgeReady/, '微信里自动放音乐（WeixinJSBridgeReady）'], [/audioSession\.type = 'playback'/, 'iPhone 静音键下也能出声（audioSession playback）'], [/addEventListener\(ev, firstSound, true\)/, '第一次点屏幕任意处就开声音']])
+    if (!re.test(g)) report(`${gameFile} 少了：${msg}。`);
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

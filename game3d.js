@@ -1779,6 +1779,29 @@ const AU = {
   }
 };
 
+// Sound is on by default. Browsers only let a page make sound after the player touches it (WeChat lets it start as soon
+// as its bridge is ready), so the first touch anywhere, or the WeChat bridge, starts the music.
+// iPhone mutes Web Audio when the side switch is on silent; a looping silent <audio> element switches the page to
+// "media playback", which the silent switch does not mute, so the music is heard without turning the ringer on.
+const unmute = {
+  el: null,
+  wav() { const n = 4410, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+    return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); },
+  go() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    AU.init();
+    if (!this.el) { try { const a = this.el = document.createElement('audio'); a.src = this.wav(); a.loop = true; a.setAttribute('playsinline', ''); a.setAttribute('x-webkit-airplay', 'deny'); a.preload = 'auto'; a.volume = 0.01; } catch (e) {} }
+    if (this.el && this.el.paused) { const pr = this.el.play(); if (pr && pr.catch) pr.catch(() => {}); }
+  }
+};
+const firstSound = () => { unmute.go(); if (AU.ac && AU.ac.state === 'running') ['pointerdown', 'touchend', 'keydown'].forEach((ev) => window.removeEventListener(ev, firstSound, true)); };
+['pointerdown', 'touchend', 'keydown'].forEach((ev) => window.addEventListener(ev, firstSound, true));
+const wxSound = () => { try { unmute.go(); if (window.WeixinJSBridge) window.WeixinJSBridge.invoke('getNetworkType', {}, () => unmute.go()); } catch (e) {} };
+if (window.WeixinJSBridge) wxSound(); else document.addEventListener('WeixinJSBridgeReady', wxSound, false);
+document.addEventListener('visibilitychange', () => { if (!unmute.el) return; if (document.hidden) unmute.el.pause(); else unmute.go(); }); // no silent track left playing in the background
+
 // ------------------------------------------------------------------ input
 const input = { steer: 0, throttle: 0, act: false, actT: 0, keys: {} };
 const joyZone = $('#joyZone'), joyBase = $('#joyBase'), joyKnob = $('#joyKnob'), btnAct = $('#btnAct');
@@ -2639,4 +2662,4 @@ async function boot() {
   Promise.all(paintImgs.map((r) => r.p)).then(() => buildGallery());
 }
 boot().catch((err) => { console.error(err); try { fatal(err); } catch (e) { /* the 2D link is now showing */ } });
-window.__swc = { THREE, paintable, renderer, scene, P, post, PAINT, input, pct: () => paintPct(), get time() { return worldT; }, camera, completeWorld, finishRide, get state() { return state; }, get W() { return W; }, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; } };
+window.__swc = { THREE, paintable, renderer, scene, P, post, PAINT, input, pct: () => paintPct(), get time() { return worldT; }, camera, completeWorld, finishRide, get state() { return state; }, get W() { return W; }, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; }, get audio() { return { ctx: AU.ac && AU.ac.state, on: AU.on, silentTrack: unmute.el ? !unmute.el.paused : null }; } };

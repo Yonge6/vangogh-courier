@@ -1958,7 +1958,7 @@ const ikV = { hm: new THREE.Matrix4(), a: new THREE.Vector3(), b: new THREE.Vect
 const BIKE_CODE = { bb: [0, .55, 0], crank: .25, pedalX: .18 }; // the hand-built bicycle's bottom bracket and cranks
 // ---- the sculpted bicycle (made with the rider, from the same design): frame with basket and sunflowers, two wheels and the crankset cut out
 // as separate pieces that turn about their axles. Measurements are those printed by scripts/rider-model/bikeprep.mjs.
-const BIKE_MODEL = { url: 'assets/models/bicycle.glb?v=1', bb: [0, .514, 0], crank: .247, pedalX: .224, rightPedalAngle: -1.158, saddle: [0, 1.494, -.295], grips: [0, 1.581, .467], basket: [0, 1.652, .868], flowersTop: 1.93 };
+const BIKE_MODEL = { url: 'assets/models/bicycle.glb?v=2', bb: [0, .514, 0], crank: .247, pedalX: .224, rightPedalAngle: -1.158, saddle: [0, 1.494, -.295], grips: [0, 1.581, .467], basket: [0, 1.652, .868], flowersTop: 1.93 };
 async function loadBikeModel(r) {
   try {
     const { GLTFLoader } = await import('./vendor/GLTFLoader.js');
@@ -1983,7 +1983,7 @@ async function loadBikeModel(r) {
     const hz = BM.saddle[2] + .12, Rf = Math.hypot(fy, fz), al = Math.atan2(fz, fy), d = BM.grips[2] - hz;
     const pitch = clamp(d >= Rf ? Math.PI / 2 - al : Math.asin(d / Rf) - al, 0, .6); void gy;
     holder.updateMatrix(); const before = holder.matrix.clone().invert(); // cloth hangs from his neck and hat: it moves with him
-    holder.position.set(-hipB.x * k * .5, hy, hz); holder.rotation.x = pitch; holder.updateMatrix();
+    holder.position.set(.07, hy, hz); // the sculpted figure's pelvis sits a little to one side of his fists: split the difference so he stays on the saddle and both hands are near the grips holder.rotation.x = pitch; holder.updateMatrix();
     for (const R of r.ribbons) { const v = new THREE.Vector3(R.ax, R.ay, R.az).applyMatrix4(before).applyMatrix4(holder.matrix); R.ax = v.x; R.ay = v.y; R.az = v.z; }
     r.bike = { wB: N.wheelB, wF: N.wheelF, crank: N.crank }; r.bikeGeo = BM;
   } catch (err) { console.warn('bicycle model not loaded, keeping the hand-built bicycle', err); }

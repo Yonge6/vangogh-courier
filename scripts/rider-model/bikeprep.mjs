@@ -48,7 +48,8 @@ for (const [k, tri] of Object.entries(parts)) {
   used.forEach((o, j) => { P2.set([V[o][0] - pv[0], V[o][1] - pv[1], V[o][2] - pv[2]], j * 3); N2.set(N[o], j * 3); T2.set(T[o], j * 2); });
   const p = doc.createPrimitive().setMaterial(mat).setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint32Array(tri.map((o) => map.get(o)))).setBuffer(buf))
     .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(P2).setBuffer(buf)).setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(N2).setBuffer(buf)).setAttribute('TEXCOORD_0', doc.createAccessor().setType('VEC2').setArray(T2).setBuffer(buf));
-  scene.addChild(doc.createNode(k).setMesh(doc.createMesh(k).addPrimitive(p)).setTranslation(pv));
+  // the named node is a bare pivot at the axle; the mesh hangs under it, so compression may shift the mesh node without moving the axle
+  scene.addChild(doc.createNode(k).setTranslation(pv).addChild(doc.createNode(k + 'Mesh').setMesh(doc.createMesh(k).addPrimitive(p))));
   console.log(k, 'tris', tri.length / 3, 'verts', used.length);
 }
 const pedalR = toG([RAW.pedalRZ[0], RAW.pedalRZ[1], .095]), rel = [pedalR[1] - bb[1], pedalR[2] - bb[2]];

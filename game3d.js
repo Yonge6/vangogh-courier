@@ -1937,8 +1937,8 @@ async function loadRiderModel(r) {
     if (r.g.userData.art) r.g.userData.art.visible = false;
     { // handlebars swept back to where his fists are
       const g = r.g, bar = g.userData.bar, ink = g.userData.ink; g.userData.hb.visible = false;
-      for (const sx of [1, -1]) { const grip = [sx * M.fist[0] * k, holder.position.y + M.fist[1] * k, holder.position.z + M.fist[2] * k];
-        const mid = [sx * .22, 1.63, .52]; g.add(bar([0, 1.6, .55], mid, .03, ink), bar(mid, [grip[0], grip[1] - .02, grip[2] + .16], .03, ink), bar([grip[0], grip[1] - .02, grip[2] + .16], [grip[0], grip[1] - .02, grip[2] - .1], .036, ink)); } }
+      for (const sx of [1, -1]) { const grip = [holder.position.x + sx * M.fist[0] * k, holder.position.y + M.fist[1] * k, holder.position.z + M.fist[2] * k]; // exactly where each fist is
+        const mid = [holder.position.x * .5 + sx * .22, 1.63, .52]; g.add(bar([0, 1.6, .55], mid, .03, ink), bar(mid, [grip[0], grip[1] - .02, grip[2] + .16], .03, ink), bar([grip[0], grip[1] - .02, grip[2] + .16], [grip[0], grip[1] - .02, grip[2] - .1], .036, ink)); } }
     { // the flying cloth must read as part of what he wears: same indigo and gold as the sculpted coat (colours measured on the model), two tails that start
       // edge to edge across the back hem and hang down before they stream; a scarf end and hat ribbons in the scarf's and the hat band's own blue
       const U = r.g.userData, [tl, tr, sc, hl, hr] = r.ribbons, set = (R, x, y, z, w0, w1, len, mat) => { R.ax = x; R.ay = y; R.az = z; R.w0 = w0; R.w1 = w1; R.len = len; R.mesh.material = mat; };

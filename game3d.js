@@ -726,6 +726,73 @@ function planVillage() {
   const blocked = (x, z, d) => occAt(x, z) > 0 || occAt(x + d * .35, z) > 0 || occAt(x - d * .35, z) > 0 || occAt(x, z + d * .35) > 0 || occAt(x, z - d * .35) > 0 || houses.some((h) => Math.hypot(h.x - x, h.z - z) < h.r + d * .35) || Math.hypot(x - church.x, z - church.z) < church.r + d * .35;
   return { lanes, houses, light, orbs, lamps, church, tree, occAt, blocked, seats: [] };
 }
+// Café Terrace at Night (Arles, Place du Forum, 1888): not a winding village but a town square. An open cobbled place, the café's
+// yellow wall and awning on one side with its terrace spilling out, tall three- and four-storey houses all round, and on the far side a street
+// running off into the dark with a church tower at its end. Streets leave the square straight, and a boulevard rings the old town.
+function planCafe() {
+  const lanes = [], PX = 36, PZ = 30, RING = 186;
+  const line = (pts, step = 3.6) => { const out = []; for (let k = 0; k < pts.length - 1; k++) { const [x0, z0] = pts[k], [x1, z1] = pts[k + 1], d = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(d / step)); for (let j = 0; j < n; j++) out.push([lerp(x0, x1, j / n), lerp(z0, z1, j / n)]); } out.push(pts[pts.length - 1]); return out; };
+  const arc = (a0, a1, r, step = 3.6) => { const out = [], n = Math.max(2, Math.round(Math.abs(a1 - a0) * r / step)); for (let j = 0; j <= n; j++) { const a = lerp(a0, a1, j / n); out.push([Math.cos(a) * r, Math.sin(a) * r]); } return out; };
+  // the main street: up the square past the terrace, out by the north-east street (the one in the painting, running away to the right of the café),
+  // then all the way round the boulevard. Shops line it, the demo ride follows it, and the ride begins on it.
+  const ne = [[PX * .45, PZ - 4], [PX * .45, -PZ + 2], [PX * .62, -PZ - 14], [PX * .9, -90], [PX * 1.05, -140], [Math.cos(-1.35) * RING, Math.sin(-1.35) * RING]];
+  { const a0 = -1.35; lanes.push(line(ne).concat(arc(a0, a0 + TAU * .97, RING).slice(1))); }
+  lanes.push(line([[-PX + 2, 4], [-PX - 20, 8], [-100, 2], [-RING, 0]]));                     // west street
+  lanes.push(line([[-6, PZ - 2], [-4, PZ + 30], [-14, 110], [-6, RING]]));                    // south street
+  lanes.push(line([[PX - 2, 12], [PX + 30, 14], [110, 26], [Math.cos(.14) * RING, Math.sin(.14) * RING]])); // east street
+  lanes.push(line([[-PX + 6, -PZ - 4], [-PX - 6, -80], [-70, -128], [Math.cos(-2.1) * RING, Math.sin(-2.1) * RING]])); // a lane behind the café
+  // round the square, just in front of the house fronts
+  lanes.push(line([[-PX - 1, -PZ + 14], [-PX - 1, PZ + 1], [PX + 1, PZ + 1], [PX + 1, -PZ - 1], [PX * .2, -PZ - 1]]));
+  const C = 2, ON = 320, occ = new Uint8Array(ON * ON);
+  const oi = (x, z) => { const i = Math.floor((x + 320) / C), j = Math.floor((z + 320) / C); return i < 0 || j < 0 || i >= ON || j >= ON ? -1 : j * ON + i; };
+  const occAt = (x, z) => { const k = oi(x, z); return k < 0 ? 0 : occ[k]; };
+  const stamp = (x, z, r, v) => { const n = Math.ceil(r / C); for (let dj = -n; dj <= n; dj++) for (let di = -n; di <= n; di++) { if (Math.hypot(di * C, dj * C) > r) continue; const k = oi(x + di * C, z + dj * C); if (k >= 0 && occ[k] < v) occ[k] = v; } };
+  for (const L of lanes) for (const [x, z] of L) stamp(x, z, 4.2, 1);
+  for (let x = -PX; x <= PX; x += 2) for (let z = -PZ; z <= PZ; z += 2) stamp(x, z, 2, 1);   // the square stays open
+  // the café: its long yellow side on the north of the square, the terrace in front of it under the awning
+  const cafe = { x: -PX * .45, z: -PZ - 8.5, w: 34, d: 14, yaw: 0, terrace: [-PX * .45, -PZ + 7] };
+  stamp(cafe.x, cafe.z, 19, 2); for (let x = -34; x <= -2; x += 2) for (let z = -PZ; z <= -PZ + 15; z += 2) stamp(x, z, 2, 2);
+  const church = { x: Math.cos(-1.35) * (RING + 34), z: Math.sin(-1.35) * (RING + 34), r: 8, yaw: 0, towerOnly: true }; stamp(church.x, church.z, 12, 2);
+  const tree = { x: 210, z: 150 }; stamp(tree.x, tree.z, 12, 2);
+  const houses = [];
+  lanes.forEach((L, li) => { for (const side of [1, -1]) {
+    let dist = 0, next = rr(3, 9);
+    for (let k = 1; k < L.length; k++) {
+      const [x0, z0] = L[k - 1], [x1, z1] = L[k], seg = Math.hypot(x1 - x0, z1 - z0); dist += seg; if (dist < next) continue;
+      const wd = rr(10, 14.5), dp = rr(9, 11), storeys = rnd() < .45 ? 4 : 3, hh = storeys === 4 ? rr(14.4, 15.6) : rr(11, 12.2);
+      next = dist + wd + rr(.05, .4);
+      const tx = (x1 - x0) / seg, tz = (z1 - z0) / seg, nx = -tz * side, nz = tx * side;
+      const off = 4.6 + dp / 2 + rr(0, .4), x = x1 + nx * off, z = z1 + nz * off, r0 = Math.hypot(x, z);
+      if (r0 > 214) continue;
+      let bad = false;
+      for (let a = -1; a <= 1 && !bad; a++) for (let b = -1; b <= 1; b++) if (occAt(x + tx * a * wd * .4 + nx * b * dp * .4, z + tz * a * wd * .4 + nz * b * dp * .4)) { bad = true; break; }
+      if (bad) continue;
+      for (const q of [-.34, 0, .34]) stamp(x + tx * q * wd, z + tz * q * wd, dp * .5, 2);
+      const rows = storeys === 4 ? [hh * .17, hh * .4, hh * .62, hh * .84] : [hh * .2, hh * .5, hh * .79];
+      houses.push({ li, lk: k, sq: li === 5, x, z, yaw: Math.atan2(-nx, -nz), w: wd, d: dp, h: hh, rows, plaster: rnd() < .7, rh: rr(1.6, 2.6), wallC: pick(['#f0dca0', '#e8c890', '#d8cce0', '#b8c4e0', '#c8d0b0', '#e4d4b8', '#a8b4d8', '#e8bfa0']), roofC: pick(['#b07a6a', '#9a6a5a', '#8a6a7a', '#7a7aa8']), doorC: pick(DOORS), shutC: pick(['#3f7a5a', '#4a6aa8', '#2f5a8a', '#5a8a6a', '#6a5a9a']), doorX: rr(-1, 1) * (wd / HS / 2 - 1.9), chx: rr(-.3, .3), r: Math.max(wd, dp) * .52 });
+    }
+  } });
+  const cand = houses.filter((h) => { const r = Math.hypot(h.x, h.z); return !h.sq && r > 60 && r < 200; }), light = [cand[(rnd() * cand.length) | 0]];
+  while (light.length < 12 && light.length < cand.length) { let best = null, bd = -1; for (const h of cand) { if (light.includes(h)) continue; let md = 1e9; for (const l of light) md = Math.min(md, Math.hypot(h.x - l.x, h.z - l.z)); if (md > bd) { bd = md; best = h; } } light.push(best); }
+  light.forEach((h) => { h.light = true; h.allLit = true; });
+  { // shops: the fronts round the square first, then along the main street
+    const free = (h) => !h.light && !h.shop && h.w >= 12;
+    const sqFronts = houses.filter((h) => h.sq && free(h)).sort((a, b) => a.lk - b.lk);
+    SHOPS.forEach((def, sI) => { let best = sqFronts.shift();
+      if (!best) { const want = 40 + sI * 30; let bd = 1e9; for (const h of houses) { if (h.li !== 0 || !free(h)) continue; const d = Math.abs(h.lk - want); if (d < bd) { bd = d; best = h; } } }
+      if (best) { best.shop = def; best.plaster = true; best.wallC = pick(['#f4ecd8', '#f0d8a0', '#e8d0a8']); best.doorX = 0; best.allLit = true; } });
+  }
+  const orbs = [], lamps = [];
+  lanes.forEach((L, li) => {
+    for (let k = 2; k < L.length - 1; k += 4) { const [x, z] = L[k]; if (Math.abs(x) > PX + 4 || Math.abs(z) > PZ + 4) orbs.push([x + rr(-1.4, 1.4), z + rr(-1.4, 1.4)]); }
+    for (let k = 6 + li, sd = 1; k < L.length - 1; k += 11, sd = -sd) { const [x0, z0] = L[k - 1], [x1, z1] = L[k], seg = Math.hypot(x1 - x0, z1 - z0) || 1, x = x1 - (z1 - z0) / seg * 4.25 * sd, z = z1 + (x1 - x0) / seg * 4.25 * sd; if (Math.abs(x) > PX - 2 || Math.abs(z) > PZ - 2) lamps.push({ x, z, k: 0 }); }
+  });
+  for (const [x, z] of [[-6, 6], [14, -12], [22, 18], [-26, 22], [4, -22]]) orbs.push([x, z]); // a little starlight in the square itself
+  const blocked = (x, z, d) => occAt(x, z) > 0 || occAt(x + d * .35, z) > 0 || occAt(x - d * .35, z) > 0 || occAt(x, z + d * .35) > 0 || occAt(x, z - d * .35) > 0 || houses.some((h) => Math.hypot(h.x - x, h.z - z) < h.r + d * .35);
+  const L0 = lanes[0], mid = L0[Math.round(ne.length > 0 ? 40 : 0)];
+  const spots = { start: [L0[4][0] + 5, L0[4][1] - 3, 0], terrace: [cafe.terrace[0] + 15, cafe.terrace[1] + 8, 0], street: [mid[0] + 5, mid[1], 0], tower: [church.x - 6, church.z + 22, 0], square: [-20, 22, 0], sky: [0, 70, -40] };
+  return { lanes, houses, light, orbs, lamps, church, tree, occAt, blocked, seats: [], plaza: { PX, PZ }, cafe, spots };
+}
 // faces: eight expressions painted on one sheet (4 x 2). Each head wears a curved patch of it and can change expression.
 const FACE = { smile: 0, grin: 1, laugh: 2, gasp: 3, blink: 4, talk: 5, content: 6, calm: 7 };
 function faceSheet() {
@@ -1131,6 +1198,44 @@ function townMats() { // the painted materials every house in every painting is 
   winMat.onBeforeCompile = (sh) => { sh.uniforms.uTime = windUniform; sh.vertexShader = 'varying vec3 vWw;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWw = (modelMatrix * vec4(transformed, 1.0)).xyz;'); sh.fragmentShader = 'uniform float uTime; varying vec3 vWw;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n gl_FragColor.rgb *= 0.95 + 0.06 * sin(uTime * (0.8 + fract(vWw.x * 0.13) * 0.7) + vWw.z * 0.3); // a lamp-lit room is never perfectly steady'); }; winMat.customProgramCacheKey = () => 'windowBreath';
   return { wallMat, roofMat, plasterMat, woodMat, shutMat, awnMat, winMat, lantMat };
 }
+// the wonders a painting can hold (vortices, shooting stars, a constellation, secrets); a world gets the set on first use
+function won0(w) { return w.won || (w.won = { vortex: [], meteors: [], stars: [], starNext: 0, secrets: [], bellT: 40, doves: [], meteorT: 14, ride: null }); }
+// the café itself: a long yellow wall, a great sloping awning lit from beneath, the terrace boards, the gas lantern on its bracket
+function buildCafe(w, G, V, P) {
+  const c = V.cafe, y0 = height(c.x, c.z) - .5, H = M4(c.x, y0, c.z, 0, c.yaw, 0, HS), F = c.d / 2, front = c.z + F;
+  houseParts({ w: c.w / HS, d: c.d / HS, h: 10.6, rh: 1.8, rows: [2.2, 5.6, 8.6], wallC: '#f4c43c', roofC: '#8a6a5a', doorC: '#2a4a8a', shutC: '#2f5a8a', plaster: true, allLit: true, doorX: -4, chx: .3 }, P, H, H);
+  w.colliders.push({ x: c.x, z: c.z, r: 12, box: [1, 0, c.w / 2 + WALL_GAP, c.d / 2 + WALL_GAP] });
+  const L = c.x - c.w / 2 + 1, R = c.x + c.w / 2 - 1, zOut = c.terrace[1] + 9, yIn = y0 + 9.6, yOut = y0 + 5.6;
+  const glowMat = (col, em, k = 1) => { const m = new THREE.MeshLambertMaterial({ color: col, emissive: em, emissiveIntensity: k, side: THREE.DoubleSide }); m.userData.noLit = true; return m; };
+  { // the awning: one great slope out from the wall, and its scalloped valance
+    const slope = quadGeo([L, yIn, front], [R, yIn, front], [R, yOut, zOut], [L, yOut, zOut], [0, 1, .3], 8, 2);
+    const val = new THREE.PlaneGeometry(R - L, 1.3); val.translate((L + R) / 2, yOut - .65, zOut);
+    const side = [quadGeo([L, yIn, front], [L, yOut, zOut], [L, yOut - 1.3, zOut], [L, yIn - .6, front], [-1, 0, 0], 2, 1), quadGeo([R, yOut, zOut], [R, yIn, front], [R, yIn - .6, front], [R, yOut - 1.3, zOut], [1, 0, 0], 2, 1)];
+    const awTex = (() => { const cv = mkCanvas(256, 256), cx = cv.getContext('2d'); cx.fillStyle = '#f2b42c'; cx.fillRect(0, 0, 256, 256); cx.lineCap = 'round';
+      for (let k = 0; k < 900; k++) { const x = rnd() * 256, y = rnd() * 256, l = rr(10, 34); cx.strokeStyle = pick(['#e8941c', '#ffd04a', '#f6c23a', '#d9801a', '#fff0a0', '#f0a828']); cx.globalAlpha = rr(.45, .9); cx.lineWidth = rr(3, 7); cx.beginPath(); cx.moveTo(x, y); cx.quadraticCurveTo(x + rr(-4, 4), y + l / 2, x + rr(-6, 6), y + l); cx.stroke(); }
+      const tx = texFrom(cv); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; return tx; })();
+    const awM = new THREE.MeshLambertMaterial({ map: awTex, emissive: '#ffffff', emissiveMap: awTex, emissiveIntensity: .55, side: THREE.DoubleSide }); awM.userData.noLit = true;
+    G.add(new THREE.Mesh(mergeGeos([[slope, null, [1, 1, 1]], [val, null, [1, 1, 1]], ...side.map((g) => [g, null, [1, 1, 1]])]), awM));
+    const rods = []; for (let x = L + 3; x < R; x += 7) rods.push([new THREE.CylinderGeometry(.06, .06, Math.hypot(zOut - front, yIn - yOut), 5), M4(x, (yIn + yOut) / 2 - .2, (front + zOut) / 2, Math.atan2(zOut - front, yIn - yOut)), hex3('#3a2a18')]);
+    G.add(new THREE.Mesh(mergeGeos(rods), new THREE.MeshLambertMaterial({ vertexColors: true })));
+  }
+  { // the terrace: warm boards under the awning, raised a step off the cobbles
+    const fl = new THREE.BoxGeometry(R - L + 2, .3, zOut - front + 1); fl.translate((L + R) / 2, y0 + .62, (front + zOut) / 2);
+    G.add(new THREE.Mesh(fl, glowMat('#e0a040', '#8a5414', .5)));
+  }
+  { // the gas lantern on its iron bracket, burning brighter than anything in the square
+    const lx = R - 3, lz = zOut - 2.2, ly = yOut - 1.6;
+    const parts = [[new THREE.BoxGeometry(.08, .08, 2.4), M4(lx, ly + 1.3, lz - 1.2), hex3('#2a2018')], [new THREE.BoxGeometry(.06, 1.2, .06), M4(lx, ly + .7, lz), hex3('#2a2018')]];
+    G.add(new THREE.Mesh(mergeGeos(parts), new THREE.MeshLambertMaterial({ vertexColors: true })));
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(.9, 1.1, .9), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.8, .7) })); lamp.material.userData.noLit = true; lamp.position.set(lx, ly, lz); G.add(lamp);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glowY, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .9 })); halo.scale.set(9, 9, 1); halo.position.copy(lamp.position); G.add(halo);
+    c.lantern = [lx, ly, lz];
+  }
+  // the light that makes the painting: a yellow pool over the terrace and out across the cobbles
+  for (let x = L + 4; x < R; x += 8) w.lights.push({ x, z: (front + zOut) / 2, r: 15, I: 1.5 }, { x, z: zOut + 7, r: 13, I: .8 });
+  // the tree that leans in at the right of the painting, and a second across the square
+  if (TX.sprites) spriteField(G, 'olive', 12, [[V.plaza.PX - 3, height(V.plaza.PX - 3, -V.plaza.PZ + 5), -V.plaza.PZ + 5, 1.3], [-V.plaza.PX + 4, height(-V.plaza.PX + 4, V.plaza.PZ - 4), V.plaza.PZ - 4, 1.1]]);
+}
 function buildVillage(w, G, V, addCypresses) {
   const I = new THREE.Matrix4();
   const { wallMat, roofMat, plasterMat, woodMat, shutMat, awnMat, winMat, lantMat } = townMats();
@@ -1168,6 +1273,12 @@ function buildVillage(w, G, V, addCypresses) {
   // the church: a long nave and a needle spire, the tallest thing in the valley
   {
     const c = V.church, y = height(c.x, c.z) - .4, CS = 1.3, H = M4(c.x, y, c.z, 0, c.yaw, 0, CS);
+    if (c.towerOnly) { // the dark tower at the end of the street in the café painting
+      P.walls.push([new THREE.BoxGeometry(7, 34, 7), H.clone().multiply(M4(0, 15, 0)), hex3('#3a3a6a')], [new THREE.BoxGeometry(7.6, .6, 7.6), H.clone().multiply(M4(0, 31, 0)), hex3('#2a2a52')], [new THREE.BoxGeometry(4.6, 6, 4.6), H.clone().multiply(M4(0, 35, 0)), hex3('#34345e')]);
+      P.roofs.push([new THREE.ConeGeometry(3.6, 9, 4), H.clone().multiply(M4(0, 42.5, 0, 0, Math.PI / 4, 0)), hex3('#2a2a50')]);
+      for (const [ry, ox, oz] of [[Math.PI / 2, 2.32, 0], [-Math.PI / 2, -2.32, 0], [0, 0, 2.32], [Math.PI, 0, -2.32]]) P.wins.push([new THREE.PlaneGeometry(1.4, 2.6), H.clone().multiply(M4(ox, 35, oz, 0, ry, 0)), [1, 1, 1]]);
+      w.colliders.push({ x: c.x, z: c.z, r: 6.5 }); won0(w).towerTop = [c.x, y + 48 * CS, c.z];
+    } else {
     houseParts({ w: 24, d: 11, h: 10, rh: 6.5, wallC: '#e8e2d6', roofC: '#a8a0e8', door: false, chimney: false, simple: true, rows: [5.4], winH: 4.2, winW: 1.3, allLit: true }, P, H, H);
     P.walls.push([new THREE.BoxGeometry(6.4, 24, 6.4), H.clone().multiply(M4(14.5, 10.5, 0)), hex3('#d2ccbc')]);
     P.roofs.push([new THREE.ConeGeometry(5, 24, 4), H.clone().multiply(M4(14.5, 34.5, 0, 0, Math.PI / 4, 0)), hex3('#8a96d8')]);
@@ -1180,6 +1291,7 @@ function buildVillage(w, G, V, addCypresses) {
     const star = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.halo, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false })); star.scale.set(16, 16, 1);
     star.position.set(c.x + Math.cos(c.yaw) * 14.5 * CS, y + 48 * CS, c.z - Math.sin(c.yaw) * 14.5 * CS); G.add(star);
     w.anim.push((dt, tm) => { star.material.rotation = tm * .4; star.material.opacity = lerp(star.material.opacity, PAINT.complete ? 1 : 0, clamp(dt * 2, 0, 1)); });
+    }
   }
   // lanes and the square
   {
@@ -1187,23 +1299,27 @@ function buildVillage(w, G, V, addCypresses) {
     const parts = V.lanes.map((L) => [ribbonGeo(L, 7.4, .16), null, [1, 1, 1]]);
     { const kerbs = []; for (const L of V.lanes) for (const sd of [1, -1]) { const K = L.map(([x, z], k) => { const a = L[Math.max(0, k - 1)], b = L[Math.min(L.length - 1, k + 1)], sg = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [x - (b[1] - a[1]) / sg * 3.92 * sd, z + (b[0] - a[0]) / sg * 3.92 * sd]; }).filter(([x, z]) => Math.hypot(x, z) > 37.5); if (K.length > 2) kerbs.push([ribbonGeo(K, .5, .3), null, [1, 1, 1]]); }
       G.add(new THREE.Mesh(mergeGeos(kerbs), new THREE.MeshLambertMaterial({ map: TX.stone || TX.plaster, normalMap: TX.stoneN || null, color: '#9aa2c8' }))); }
-    const sq = new THREE.CircleGeometry(36, 48, 0, TAU); sq.rotateX(-Math.PI / 2);
+    const sq = V.plaza ? new THREE.PlaneGeometry(V.plaza.PX * 2 + 10, V.plaza.PZ * 2 + 10, 24, 20) : new THREE.CircleGeometry(36, 48, 0, TAU); sq.rotateX(-Math.PI / 2);
     const sp = sq.attributes.position, su = sq.attributes.uv; for (let k = 0; k < sp.count; k++) { const x = sp.getX(k), z = sp.getZ(k); sp.setY(k, height(x, z) + .2); su.setXY(k, x / 7.4, z / 7.4); }
     parts.push([sq, null, [1, 1, 1]]);
     G.add(new THREE.Mesh(mergeGeos(parts), mat));
-    // a well in the square
+    const wht = [1, 1, 1], put2 = (list, g, m, c) => list.push([g, m, c || wht]);
+    if (!V.plaza) { // a well in the square
     const well = [[new THREE.CylinderGeometry(2.2, 2.4, 1.6, 12), M4(-22, height(-22, -16) + .8, -16), hex3('#b9b6c4')], [new THREE.BoxGeometry(.3, 3.4, .3), M4(-23.9, height(-22, -16) + 2.4, -16), hex3('#5a4030')], [new THREE.BoxGeometry(.3, 3.4, .3), M4(-20.1, height(-22, -16) + 2.4, -16), hex3('#5a4030')], [new THREE.ConeGeometry(3.2, 1.8, 4), M4(-22, height(-22, -16) + 4.9, -16, 0, Math.PI / 4, 0), hex3('#b5522f')]];
     G.add(new THREE.Mesh(mergeGeos(well), wallMat)); w.colliders.push({ x: -22, z: -16, r: 2.6 });
-    const wht = [1, 1, 1], put2 = (list, g, m, c) => list.push([g, m, c || wht]);
     { const fx = 20, fz = 18, fy = height(fx, fz); // fountain
       put2(P.walls, new THREE.CylinderGeometry(3.4, 3.6, .9, 20), M4(fx, fy + .45, fz), hex3('#c8c4d4')); put2(P.walls, new THREE.CylinderGeometry(.5, .7, 2.4, 10), M4(fx, fy + 1.6, fz), hex3('#d8d4e0')); put2(P.walls, new THREE.CylinderGeometry(1.5, .4, .4, 14), M4(fx, fy + 2.9, fz), hex3('#d8d4e0'));
       const wat = new THREE.Mesh(new THREE.CircleGeometry(3.1, 20), new THREE.MeshBasicMaterial({ map: TX.water, color: new THREE.Color(.9, 1.1, 1.6) })); wat.rotation.x = -Math.PI / 2; wat.position.set(fx, fy + .82, fz); G.add(wat);
       w.colliders.push({ x: fx, z: fz, r: 3.7 }); w.lights.push({ x: fx, z: fz, r: 9, I: .5 });
       for (const a of [.4, 2.3, 3.6, 5.2]) V.seats.push({ x: fx + Math.cos(a) * 3.5, z: fz + Math.sin(a) * 3.5, yaw: Math.atan2(Math.cos(a), Math.sin(a)), y: fy + .95 }); }
-    for (let k = 0; k < (w.p.id === 'cafe' ? 12 : 7); k++) { // café tables
-      const a = 2.2 + k * .5, r = 26 + (k % 2) * 4.5, x = Math.cos(a) * r, z = Math.sin(a) * r; if (V.occAt(x, z) > 1) continue; const y = height(x, z) + .2;
-      put2(P.plaster, new THREE.CylinderGeometry(1.15, 1.15, .09, 18), M4(x, y + 1.72, z)); put2(P.wood, new THREE.CylinderGeometry(.09, .09, 1.7, 6), M4(x, y + .86, z)); put2(P.wood, new THREE.CylinderGeometry(.5, .6, .08, 10), M4(x, y + .04, z)); put2(P.wood, new THREE.CylinderGeometry(.05, .05, 3.4, 5), M4(x, y + 3.4, z));
-      put2(P.awn, new THREE.ConeGeometry(3.1, 1.05, 12, 1, true), M4(x, y + 5.3, z), w.p.id === 'cafe' ? hex3('#ffd23a') : hex3(pick(['#ffd8c8', '#d8e8ff', '#ffe8b0', '#ffffff'])));
+    }
+    if (V.cafe) buildCafe(w, G, V, P);
+    const tables = V.cafe ? [] : [...Array(7)].map((_, k) => { const a = 2.2 + k * .5, r = 26 + (k % 2) * 4.5; return [Math.cos(a) * r, Math.sin(a) * r]; });
+    if (V.cafe) { const [tx0, tz0] = V.cafe.terrace; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) tables.push([tx0 - 13 + i * 8.4 + (j % 2) * 3, tz0 - 4.5 + j * 6]); }
+    for (let k = 0; k < tables.length; k++) { // café tables
+      const [x, z] = tables[k]; if (!V.cafe && V.occAt(x, z) > 1) continue; const y = height(x, z) + .2;
+      put2(P.plaster, new THREE.CylinderGeometry(1.15, 1.15, .09, 18), M4(x, y + 1.72, z)); put2(P.wood, new THREE.CylinderGeometry(.09, .09, 1.7, 6), M4(x, y + .86, z)); put2(P.wood, new THREE.CylinderGeometry(.5, .6, .08, 10), M4(x, y + .04, z)); if (!V.cafe) put2(P.wood, new THREE.CylinderGeometry(.05, .05, 3.4, 5), M4(x, y + 3.4, z));
+      if (!V.cafe) put2(P.awn, new THREE.ConeGeometry(3.1, 1.05, 12, 1, true), M4(x, y + 5.3, z), hex3(pick(['#ffd8c8', '#d8e8ff', '#ffe8b0', '#ffffff']))); // (under the café's own awning the tables need no parasols)
       for (const q of [0, 2.1, 4.2]) { const ca = q + k, cx = x + Math.cos(ca) * 2.05, cz = z + Math.sin(ca) * 2.05, fy2 = -ca + Math.PI / 2; V.seats.push({ x: cx, z: cz, yaw: Math.atan2(x - cx, z - cz), y: y + 1.08 });
         put2(P.wood, new THREE.BoxGeometry(.85, .09, .85), M4(cx, y + 1.04, cz, 0, fy2)); put2(P.wood, new THREE.BoxGeometry(.85, .95, .08), M4(cx + Math.cos(ca) * .42, y + 1.56, cz + Math.sin(ca) * .42, 0, fy2));
         for (const [lx, lz] of [[-.36, -.36], [.36, .36], [-.36, .36], [.36, -.36]]) put2(P.wood, new THREE.BoxGeometry(.07, 1.04, .07), M4(cx + lx, y + .52, cz + lz)); }
@@ -1242,7 +1358,7 @@ function buildVillage(w, G, V, addCypresses) {
   if (w.p.id === 'starry') buildWonders(w, G, V);
   { // where each piece of knowledge waits: a small gilded easel with a glowing page, or a star in the sky
     const L0 = V.lanes[0], t = V.tree, last = L0[L0.length - 6], ex = last[0] * 1.08, ez = last[1] * 1.08, td = Math.hypot(t.x, t.z) || 1;
-    const spots = { start: [L0[16][0], L0[16][1], 0], edge: [ex, ez, 0], church: [V.church.x + 10, V.church.z - 13, 0], cypress: [t.x - t.x / td * 12, t.z - t.z / td * 12, 0], venus: [t.x / td * 175, t.z / td * 175, 82], sky: [-60, 110, 120] };
+    const spots = V.spots || { start: [L0[16][0], L0[16][1], 0], edge: [ex, ez, 0], church: [V.church.x + 10, V.church.z - 13, 0], cypress: [t.x - t.x / td * 12, t.z - t.z / td * 12, 0], venus: [t.x / td * 175, t.z / td * 175, 82], sky: [-60, 110, 120] };
     const frameMat = new THREE.MeshLambertMaterial({ map: TX.gold, emissive: '#6a4a10' }), legMat = new THREE.MeshLambertMaterial({ color: '#5a3a22' });
     const page = (() => { const cv = mkCanvas(128, 128), c = cv.getContext('2d'); c.fillStyle = '#fff4d0'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#c9a23a'; c.font = '82px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('📖', 64, 70); return texFrom(cv); })();
     (w.p.lore || []).forEach((lo) => {
@@ -1485,7 +1601,7 @@ function buildWorld(idx, night) {
   }
 
   // places for houses (spread around center)
-  const village = st.feature === 'village' || st.feature === 'cafe' ? planVillage() : null; // the café painting is a town street too
+  const village = st.feature === 'village' ? planVillage() : st.feature === 'cafe' ? planCafe() : null; // the café painting is a town too, but a square, not a village
   const housePos = [];
   const nH = st.houses;
   const baseA = rr(0, TAU);

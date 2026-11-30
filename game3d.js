@@ -42,6 +42,7 @@ const secretsHere = (pid) => { const all = SECRETS[pid] || [], got = secretsGot(
 // ------------------------------------------------------------------ i18n
 const T = {
   zh: {
+    shopContact: '广告合作', shopContactSubject: '星涡信使广告合作',
     tagline: '骑着自行车，走进梵高的画', start: '进入画中', gallery: '画册', how: '玩法', best: '最高分', galleryCount: '已入画',
     ok: '明白了', back: '返回', paused: '暂停', resume: '继续', menu: '主菜单', finish: '结束骑行',
     overTitle: '今夜的骑行结束了', newBest: '新纪录！', worlds: '穿过的画', painted: '点亮进度', houses: '点亮小屋',
@@ -74,6 +75,7 @@ const T = {
     streak: '连送', night: (n) => `第 ${n} 夜`, needStar: '先收星光，再骑到黑窗小屋旁', firstTip: '顺着箭头收星光，再去点亮小屋'
   },
   en: {
+    shopContact: 'Advertising inquiries', shopContactSubject: 'Swirlstar Courier advertising inquiry',
     tagline: 'Cycle into the paintings of Van Gogh', start: 'Step into the painting', gallery: 'Gallery', how: 'How to play', best: 'Best', galleryCount: 'Paintings',
     ok: 'Got it', back: 'Back', paused: 'Paused', resume: 'Resume', menu: 'Menu', finish: 'End ride',
     overTitle: "Tonight's ride is over", newBest: 'New best!', worlds: 'Paintings crossed', painted: 'Lit so far', houses: 'Windows lit',
@@ -2400,7 +2402,7 @@ function placePlayerStart() {
 
 function loadWorld(idx) {
   if (W) { scene.remove(W.group); disposeGroup(W.group); }
-  shopNear = null; hide($('#shopPrompt')); $('#banner').classList.remove('show'); closeLore(); coach.hide(); hc.goal = null;
+  shopNear = null; setShopPrompt(null); $('#banner').classList.remove('show'); closeLore(); coach.hide(); hc.goal = null;
   buildWorld(idx); resetPaint(state !== 'play'); if (state === 'play') paintAt(0, 0, 13);
   if (!rider) { rider = buildRider(); scene.add(rider.g); loadFigure(rider); }
   setRiderCanvas(W.i);
@@ -2505,6 +2507,7 @@ function applyLang() {
   document.title = lang === 'zh' ? '星涡信使 · 骑进梵高的画' : 'Swirlstar Courier · Cycle into Van Gogh';
   $('.logo-zh').textContent = lang === 'zh' ? '星涡信使' : 'Swirlstar Courier'; $('.logo-en').textContent = lang === 'zh' ? 'Swirlstar Courier' : '星涡信使';
   if (hasKeys) $('#btnAct .a2').textContent = t('act2Key');
+  if (shopNear && !$('#shopPrompt').classList.contains('hidden')) setShopPrompt(shopNear.def);
   refreshMenu(); buildGallery(); if (W) updateHUD(true); fitMenu(); fillFeedback();
 }
 function toggleLang() { lang = lang === 'zh' ? 'en' : 'zh'; store.set('lang', lang); applyLang(); refreshSound(); }
@@ -2731,7 +2734,29 @@ function makeCard(s) {
   } catch (e) { hide(img); hide(save); }
 }
 // ------------------------------------------------------------------ shops: get off the bicycle and step inside
+const SHOP_CONTACT_EMAIL = 'hustyy986@gmail.com';
 let shopNear = null, shopNow = null, shopPhase = '', shopT = 0, vincent = null, shopFrom = null;
+function setShopContact(link, def) {
+  if (!def || def.builtin) {
+    link.removeAttribute('href');
+    hide(link);
+    return;
+  }
+  const subject = `${t('shopContactSubject')} · ${def.name[lang] || def.name.zh}`;
+  link.textContent = `${t('shopContact')} · ${SHOP_CONTACT_EMAIL}`;
+  link.href = `mailto:${SHOP_CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`;
+  show(link);
+}
+function setShopPrompt(def) {
+  const prompt = $('#shopPrompt');
+  if (def) {
+    prompt.textContent = `${t('shopEnter')} · ${def.name[lang] || def.name.zh}`;
+    show(prompt);
+  } else {
+    hide(prompt);
+  }
+  setShopContact($('#shopPromptAdContact'), def);
+}
 function buildVincentOnFoot() {
   const mat = paintable(Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true }), { userData: { rim: true } })), p = npcParts('man', true), g = new THREE.Group();
   g.add(new THREE.Mesh(p.body, mat)); g.scale.setScalar(NPC_S); // Vincent on foot: the same size as everyone else in town
@@ -2747,7 +2772,7 @@ function setRiderCanvas(i) { // the canvas on his back is always the painting he
 function riderOnBike(on) { rider.body.visible = on; const legsOn = on && !rider.model; rider.legs.forEach((l) => { l.thigh.visible = l.shin.visible = l.foot.visible = l.knee.visible = l.hip.visible = legsOn; }); rider.scarf.forEach((sc) => { sc.visible = on; }); }
 function enterShop() {
   if (!shopNear || state !== 'play') return;
-  shopNow = shopNear; state = 'shop'; shopPhase = 'in'; shopT = 0; P.speed = 0; input.act = false; hide($('#shopPrompt'));
+  shopNow = shopNear; state = 'shop'; shopPhase = 'in'; shopT = 0; P.speed = 0; input.act = false; setShopPrompt(null);
   if (!vincent) vincent = buildVincentOnFoot();
   shopFrom = [P.x + Math.cos(P.yaw) * 1.6, P.z - Math.sin(P.yaw) * 1.6]; riderOnBike(false); vincent.g.visible = true; AU.play('jump');
 }
@@ -2757,6 +2782,7 @@ function openShopPanel() {
   ic.textContent = ''; if (d.img) { const im = document.createElement('img'); im.src = d.img; im.alt = ''; ic.appendChild(im); } else ic.textContent = d.icon || '★';
   ic.style.setProperty('--shop', d.color || '#2f6fd0');
   $('#shopName').textContent = d.name[lang] || d.name.zh; $('#shopTag').textContent = (d.tag && (d.tag[lang] || d.tag.zh)) || '';
+  setShopContact($('#shopAdContact'), d);
   body.innerHTML = ''; hide(open); hide(get);
   const safeUrl = (u) => { try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) ? x : null; } catch (e) { return null; } };
   const u = d.url ? safeUrl(d.url) : null;
@@ -2796,12 +2822,11 @@ function openShopPanel() {
 $('#shopBackTop').addEventListener('click', () => leaveShop());
 function leaveShop() { if (state !== 'shop' || shopPhase !== 'open') return; hide($('#shop')); $('#shopBody').innerHTML = ''; shopPhase = 'out'; shopT = 0; }
 function updateShops(dt) {
-  const prompt = $('#shopPrompt');
   if (state === 'play') {
     let best = null, bd = 90; for (const sh of W.shops) { const d2 = (sh.stand.x - P.x) ** 2 + (sh.stand.z - P.z) ** 2; if (d2 < bd) { bd = d2; best = sh; } }
     if (!P.onGround || Math.abs(P.speed) > 12) best = null;
-    if (best !== shopNear) { shopNear = best; if (best) { prompt.textContent = `${t('shopEnter')} · ${best.def.name[lang] || best.def.name.zh}`; show(prompt); } else hide(prompt); }
-  } else if (state !== 'shop' && shopNear) { shopNear = null; hide(prompt); }
+    if (best !== shopNear) { shopNear = best; setShopPrompt(best?.def); }
+  } else if (state !== 'shop' && shopNear) { shopNear = null; setShopPrompt(null); }
   if (state !== 'shop') return;
   shopT += dt; const sh = shopNow, v = vincent, dur = 1.5, walk = (a, b, e) => { const x = lerp(a[0], b[0], e), z = lerp(a[1], b[1], e), sw = Math.sin(shopT * 9); v.g.position.set(x, roadY(x, z) + Math.abs(sw) * .06, z); v.g.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); v.legs[0].rotation.x = sw * .55; v.legs[1].rotation.x = -sw * .55; v.arms[0].rotation.x = -sw * .45; v.arms[1].rotation.x = sw * .45; for (const l of v.legs) l.j.rotation.x = Math.max(0, l.rotation.x) * 1.25 + .06; for (const a of v.arms) a.j.rotation.x = -.22 - Math.max(0, -a.rotation.x) * .55; };
   const door = [sh.door.x, sh.door.z];

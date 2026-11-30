@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=65">
+<link rel="stylesheet" href="style.css?v=66">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
@@ -50,6 +50,7 @@
 <div id="bubbles"></div>
 <div id="banner" class="banner"><div class="banner-k" id="bannerK"></div><div class="banner-t" id="bannerT"></div></div>
 <button id="shopPrompt" class="shop-prompt hidden"></button>
+<a class="shop-ad-contact hidden" id="shopPromptAdContact"></a>
 <div id="toast" class="toast"></div>
 <div id="bigMap" class="big-map hidden" role="dialog" aria-label="map">
   <div class="bm-frame"><canvas id="bigMapC" width="512" height="512"></canvas></div>
@@ -66,7 +67,7 @@
 
 <!-- Loading -->
 <div id="loading" class="screen"><div class="loader"><div class="spin"></div><div data-i="loading">正在调色…</div><p class="fatal hidden" id="fatal">这台设备的浏览器打不开 3D 画面，换个浏览器试试。<br>This browser cannot show the 3D scene. Please try another browser.</p></div></div>
-<script src="loader.js?v=65"></script>
+<script src="loader.js?v=66"></script>
 
 <!-- Menu -->
 <div id="menu" class="screen hidden">
@@ -144,6 +145,7 @@
   <div class="card wide shop-card">
     <button class="card-back" type="button" id="shopBackTop" aria-label="回到街上"><span data-i="shopBack">回到街上</span></button>
     <div class="shop-head"><span class="shop-icon" id="shopIcon"></span><div><h2 id="shopName"></h2><div class="muted" id="shopTag"></div></div></div>
+    <a class="shop-ad-contact hidden" id="shopAdContact"></a>
     <div class="shop-body" id="shopBody"></div>
     <div class="row">
       <a class="btn hidden" id="shopGet" target="_blank" rel="noopener" data-i="shopGet">App Store 下载</a>
@@ -204,8 +206,8 @@
   </div>
 </div>
 
-<script src="paintings.js?v=65"></script>
-<script src="shops.js?v=65"></script>
-<script type="module" src="game3d.js?v=65"></script>
+<script src="paintings.js?v=66"></script>
+<script src="shops.js?v=66"></script>
+<script type="module" src="game3d.js?v=66"></script>
 </body>
 </html>

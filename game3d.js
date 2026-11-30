@@ -42,6 +42,7 @@ const secretsHere = (pid) => { const all = SECRETS[pid] || [], got = secretsGot(
 // ------------------------------------------------------------------ i18n
 const T = {
   zh: {
+    privacy: '隐私政策',
     shopContact: '广告合作', shopContactSubject: '星涡信使广告合作',
     tagline: '骑着自行车，走进梵高的画', start: '进入画中', gallery: '画册', how: '玩法', best: '最高分', galleryCount: '已入画',
     ok: '明白了', back: '返回', paused: '暂停', resume: '继续', menu: '主菜单', finish: '结束骑行',
@@ -75,6 +76,7 @@ const T = {
     streak: '连送', night: (n) => `第 ${n} 夜`, needStar: '先收星光，再骑到黑窗小屋旁', firstTip: '顺着箭头收星光，再去点亮小屋'
   },
   en: {
+    privacy: 'Privacy',
     shopContact: 'Advertising inquiries', shopContactSubject: 'Swirlstar Courier advertising inquiry',
     tagline: 'Cycle into the paintings of Van Gogh', start: 'Step into the painting', gallery: 'Gallery', how: 'How to play', best: 'Best', galleryCount: 'Paintings',
     ok: 'Got it', back: 'Back', paused: 'Paused', resume: 'Resume', menu: 'Menu', finish: 'End ride',
@@ -2788,13 +2790,24 @@ function openShopPanel() {
   const u = d.url ? safeUrl(d.url) : null;
   if (u) {
     u.searchParams.set('utm_source', 'swirlstar'); u.searchParams.set('utm_medium', 'in_game_shop');
-    const f = document.createElement('iframe'); f.src = u.href; f.title = d.name[lang] || d.name.zh;
-    // another site keeps its own storage (it needs it to work); a page on this site never gets same-origin, so it cannot read the game's save
-    f.setAttribute('sandbox', 'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox' + (u.origin !== location.origin ? ' allow-same-origin' : ''));
-    f.setAttribute('allow', 'autoplay; clipboard-write'); f.setAttribute('loading', 'lazy');
-    const wait = document.createElement('div'); wait.className = 'shop-wait'; wait.textContent = t('shopLoading'); body.appendChild(wait);
-    f.addEventListener('load', () => wait.remove()); body.appendChild(f); open.href = u.href; show(open);
+    open.href = u.href; show(open);
     if (d.appStore) { get.href = `https://apps.apple.com/app/id${d.appStore}`; show(get); }
+    if (window.swirlstarNativeApp) {
+      const preview = document.createElement('div'); preview.className = 'shop-empty shop-preview';
+      if (d.img) {
+        const image = document.createElement('img'); image.src = d.img; image.alt = ''; preview.appendChild(image);
+      } else {
+        preview.textContent = d.icon || '★';
+      }
+      body.appendChild(preview);
+    } else {
+      const f = document.createElement('iframe'); f.src = u.href; f.title = d.name[lang] || d.name.zh;
+      // A same-site iframe never receives same-origin access to the game's save.
+      f.setAttribute('sandbox', 'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox' + (u.origin !== location.origin ? ' allow-same-origin' : ''));
+      f.setAttribute('allow', 'autoplay; clipboard-write'); f.setAttribute('loading', 'lazy');
+      const wait = document.createElement('div'); wait.className = 'shop-wait'; wait.textContent = t('shopLoading'); body.appendChild(wait);
+      f.addEventListener('load', () => wait.remove()); body.appendChild(f);
+    }
   } else if (d.builtin === 'gallery') { // Vincent's atelier: every painting, in colour, with its story, whatever has been ridden
     const wrap = document.createElement('div'); wrap.className = 'atelier';
     const p = document.createElement('p'); p.className = 'atelier-note'; p.textContent = t('shopGallery'); wrap.appendChild(p);

@@ -176,8 +176,9 @@ html:lang(en) .intro-title { font: 500 38px/1.15 var(--display); letter-spacing:
 
 /* main menu: title card over the street */
 #menu { justify-content: space-between; padding-top: calc(20px + var(--safe-t)); padding-bottom: calc(26px + var(--safe-b)); background: radial-gradient(ellipse 60% 42% at 50% 44%, rgba(4, 6, 18, .5), rgba(4, 6, 18, 0) 100%), linear-gradient(180deg, rgba(4, 6, 18, .55), rgba(4, 6, 18, .08) 30%, rgba(4, 6, 18, .1) 52%, rgba(4, 6, 18, .86)); }
-.topbar { align-self: stretch; display: flex; justify-content: flex-end; gap: 6px; }
+.topbar { align-self: stretch; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 6px; }
 .nav { padding: 8px 12px; font: 400 12px/1 var(--sans); letter-spacing: .3em; color: var(--ink-2); text-shadow: 0 1px 8px rgba(0, 0, 0, .7); transition: color .2s; position: relative; }
+a.nav { text-decoration: none; }
 html:lang(en) .nav { font: 500 11px/1 var(--label); letter-spacing: .24em; text-transform: uppercase; }
 .nav:hover { color: var(--gold); }
 .nav + .nav::before { content: ""; position: absolute; left: -3px; top: 50%; width: 1px; height: 10px; margin-top: -5px; background: var(--line); }
@@ -339,6 +340,7 @@ html:lang(en) .shop-head h2 { font: 500 26px/1.2 var(--display); letter-spacing:
 .shop-wait { position: absolute; inset: 0; display: grid; place-items: center; font: 300 12px var(--sans); letter-spacing: .4em; color: var(--ink-3); pointer-events: none; }
 .shop-empty { margin: auto; padding: 28px; display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center; }
 .shop-empty img { max-width: 100%; max-height: 40vh; }
+.shop-preview img { width: min(168px, 38vw, 32vh); border-radius: 22%; }
 .shop-empty p { margin: 0; font: 300 14px/1.8 var(--sans); color: var(--ink); }
 .shop-empty.rent { max-width: 440px; gap: 12px; }
 .rent-k { font: 500 10px var(--label); letter-spacing: .5em; margin-right: -.5em; color: var(--gold); padding: 6px 0 8px; border-bottom: 1px solid var(--gold-line); }

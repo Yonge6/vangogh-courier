@@ -9,10 +9,19 @@
 <title>星涡信使 · 骑进梵高的画</title>
 <meta name="description" content="骑着自行车走进梵高的画：在《星月夜》的小镇里收集星光、点亮小屋、乘星涡、找秘密，读懂每幅画背后的故事。Cycle into the paintings of Van Gogh: a 3D browser game.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23142a63'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23ffd84a'/%3E%3Cpath d='M32 10a22 22 0 1 1-22 22' stroke='%23f6e7a6' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=67">
+<meta name="apple-itunes-app" content="app-id=6840831511">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="星涡信使 Swirlstar Courier">
+<meta property="og:title" content="星涡信使 · 骑进梵高的画">
+<meta property="og:description" content="骑着自行车走进梵高的六幅名画：收集星光、点亮小屋、找画里的秘密。打开就能玩。">
+<meta property="og:image" content="https://star.wonderelian.com/assets/icons/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css?v=68">
+<link rel="stylesheet" href="style.css?v=68">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
@@ -67,7 +76,7 @@
 
 <!-- Loading -->
 <div id="loading" class="screen"><div class="loader"><div class="spin"></div><div data-i="loading">正在调色…</div><p class="fatal hidden" id="fatal">这台设备的浏览器打不开 3D 画面，换个浏览器试试。<br>This browser cannot show the 3D scene. Please try another browser.</p></div></div>
-<script src="loader.js?v=67"></script>
+<script src="loader.js?v=68"></script>
 
 <!-- Menu -->
 <div id="menu" class="screen hidden">
@@ -76,6 +85,7 @@
     <button class="nav" id="btnHow" data-i="how">玩法</button>
     <button class="nav" id="btnSound">♪</button>
     <button class="nav" id="btnLang">中 / EN</button>
+    <a class="nav hidden" id="btnApp" href="https://apps.apple.com/app/id6840831511" target="_blank" rel="noopener" data-i="getApp">下载 App</a>
     <a class="nav" href="privacy.html" data-i="privacy">隐私政策</a>
   </nav>
   <div class="menu-body">
@@ -207,8 +217,8 @@
   </div>
 </div>
 
-<script src="paintings.js?v=67"></script>
-<script src="shops.js?v=67"></script>
-<script type="module" src="game3d.js?v=67"></script>
+<script src="paintings.js?v=68"></script>
+<script src="shops.js?v=68"></script>
+<script type="module" src="game3d.js?v=68"></script>
 </body>
 </html>

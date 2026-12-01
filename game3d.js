@@ -42,7 +42,7 @@ const secretsHere = (pid) => { const all = SECRETS[pid] || [], got = secretsGot(
 // ------------------------------------------------------------------ i18n
 const T = {
   zh: {
-    privacy: '隐私政策',
+    privacy: '隐私政策', getApp: '下载 App',
     shopContact: '广告合作', shopContactSubject: '星涡信使广告合作',
     tagline: '骑着自行车，走进梵高的画', start: '进入画中', gallery: '画册', how: '玩法', best: '最高分', galleryCount: '已入画',
     ok: '明白了', back: '返回', paused: '暂停', resume: '继续', menu: '主菜单', finish: '结束骑行',
@@ -76,7 +76,7 @@ const T = {
     streak: '连送', night: (n) => `第 ${n} 夜`, needStar: '先收星光，再骑到黑窗小屋旁', firstTip: '顺着箭头收星光，再去点亮小屋'
   },
   en: {
-    privacy: 'Privacy',
+    privacy: 'Privacy', getApp: 'Get the App',
     shopContact: 'Advertising inquiries', shopContactSubject: 'Swirlstar Courier advertising inquiry',
     tagline: 'Cycle into the paintings of Van Gogh', start: 'Step into the painting', gallery: 'Gallery', how: 'How to play', best: 'Best', galleryCount: 'Paintings',
     ok: 'Got it', back: 'Back', paused: 'Paused', resume: 'Resume', menu: 'Menu', finish: 'End ride',
@@ -2498,9 +2498,15 @@ function completeWorld() {
 }
 let toastTimer = 0;
 function toast(m, d) { el.toast.textContent = m; el.toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.toast.classList.remove('show'), d || 1800); }
-const show = (n) => n.classList.remove('hidden'), hide = (n) => n.classList.add('hidden');
+// null-safe: during a release an old cached index.html can meet the new script, so a new element may be missing
+const show = (n) => n?.classList.remove('hidden'), hide = (n) => n?.classList.add('hidden');
 const playUI = ['hud', 'energy'].map((k) => el[k]).concat([joyZone, joyBase, btnAct, $('#joyHint')]);
 
+// The App is on the App Store outside mainland China: offer it to iPhone/iPad visitors of the website whose store is likely to have it
+// (Safari's own App banner, from the apple-itunes-app tag, appears only where the store carries the App).
+{ const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const mainland = /^zh(-hans)?(-cn)?$/i.test(navigator.language || '');
+  if (ios && !window.swirlstarNativeApp && !mainland) show($('#btnApp')); }
 function applyLang() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   document.querySelectorAll('[data-i]').forEach((n) => { const v = T[lang][n.dataset.i]; if (typeof v === 'string') n.textContent = v; });

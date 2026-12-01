@@ -1,7 +1,7 @@
 /* 星涡信使 · interface, direction C "星夜电影" (a film over the painting)
    The painting is the screen. Text sits on it like film titles: light weights, wide tracking, one gold hairline accent.
-   Type: Noto Sans SC (Chinese UI, light), Playfair Display (numbers, English titles), Manrope (small labels),
-   Noto Serif SC (painting and story titles). Surfaces are dark glass with no rounded "app" boxes. */
+   Type: system Chinese faces (PingFang / Songti / Noto CJK), Playfair Display (numbers, English titles), Manrope (small labels),
+   both Latin faces self-hosted in fonts/. Surfaces are dark glass with no rounded "app" boxes. */
 :root {
   --ink: #f4efe2; --ink-2: rgba(244, 239, 226, .76); --ink-3: rgba(244, 239, 226, .52);
   --gold: #f0d48a; --gold-2: #d6b064; --gold-line: rgba(240, 212, 138, .72); --gold-soft: rgba(240, 212, 138, .26);

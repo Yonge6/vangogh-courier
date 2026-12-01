@@ -234,11 +234,12 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   for (const [, , rest] of shops) { const m = rest.match(/img: '([^']+)'/); if (m && !existsSync(m[1])) report(`shops.js 的店招图标 ${m[1]} 不存在。`); }
 }
 
-// 界面只用一套字体：Noto Sans SC / Noto Serif SC / Playfair Display / Manrope（星夜电影方向），旧字体不许回来。
+// 界面只用一套字体：中文用系统字（苹方/宋体/Noto CJK），拉丁字 Playfair Display / Manrope 由本站 fonts/ 自带（星夜电影方向），旧字体不许回来。
 {
   for (const f of ['index.html', 'style.css']) { const src = read(f) ?? ''; for (const old of ['Cormorant', 'family=Inter', '"Inter"']) if (src.includes(old)) report(`${f} 里还在用旧字体 ${old}，请换成 style.css 顶部定义的 --sans / --serif / --display / --label。`); }
   const html = read('index.html') ?? '';
-  for (const fam of ['Noto+Sans+SC', 'Noto+Serif+SC', 'Playfair+Display', 'Manrope']) if (!html.includes(fam)) report(`index.html 没有加载字体 ${fam}，界面会退回系统字体。`);
+  if (!/<link rel="stylesheet" href="fonts\/fonts\.css/.test(html)) report('index.html 没有加载 fonts/fonts.css，英文标题和数字会退回系统字体。');
+  const fc = read('fonts/fonts.css') ?? ''; for (const fam of ['Playfair Display', 'Manrope']) if (!fc.includes(`'${fam}'`)) report(`fonts/fonts.css 没有声明字体 ${fam}。`);
 }
 
 // 声音默认开；第一次点屏幕任意处就出音乐；iPhone 静音键下也能听见；微信里一打开就放。
@@ -360,6 +361,20 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   const css = read('style.css') ?? '', g = read(gameFile) ?? '';
   if (!/html, body \{ touch-action: manipulation; \}/.test(css)) report('style.css 的 html, body 要用 touch-action: manipulation，用 none 会让部分手机滑不动面板和选关。');
   if (!/dispatchEvent\(new CustomEvent\('pick'\)\)/.test(g)) report(`${gameFile} 的选关条要保留自己的拖动和点击处理（pick 事件），否则部分手机上点不动、滑不动。`);
+}
+
+// 国内打开要快：字体自带（谷歌字体国内大多连不上），服务器要压缩 JS 和模型，发布时要带上字体目录；分享卡片和桌面图标的文件要在。
+{
+  const html = read(htmlFile) ?? '', deploy = read('deploy/server-deploy.sh') ?? '', wf = read('.github/workflows/pages.yml') ?? '';
+  if (/fonts\.googleapis|fonts\.gstatic/.test(html + (read('style.css') ?? ''))) report('index.html / style.css 不要引用谷歌字体：国内大多加载不了。字体放 fonts/ 并在 fonts/fonts.css 里声明。');
+  for (const f of ['fonts/fonts.css', 'fonts/OFL.txt', 'assets/icons/share.jpg', 'assets/icons/apple-touch-icon.png']) if (!existsSync(f)) report(`缺少 ${f}。`);
+  for (const m of (read('fonts/fonts.css') ?? '').matchAll(/url\(([^)]+)\)/g)) if (!existsSync(`fonts/${m[1]}`)) report(`fonts/fonts.css 引用的 fonts/${m[1]} 不存在。`);
+  if (!/cp -r [^\n]*\bfonts\b/.test(wf)) report('.github/workflows/pages.yml 发布时要复制 fonts 目录，否则线上字体 404。');
+  const gz = (deploy.match(/gzip_types ([^;]+);/) || [])[1] || '';
+  for (const t of ['text/javascript', 'model/gltf-binary']) if (!gz.split(/\s+/).includes(t)) report(`deploy/server-deploy.sh 的 gzip_types 要包含 ${t}（nginx 给 .js 用 text/javascript，不压缩手机要多下 1MB 以上）。`);
+  if (!/location \^~ \/vendor\//.test(deploy)) report('deploy/server-deploy.sh 的 /vendor/ 要用 location ^~，否则会被 .js 的规则抢走，three.js 每次都要重新确认。');
+  if (!/const show = \(n\) => n\?\.classList\.remove\('hidden'\), hide = \(n\) => n\?\.classList\.add\('hidden'\)/.test(read(gameFile) ?? '')) report(`${gameFile} 的 show / hide 要对不存在的元素直接跳过（n?.classList）：发布切换那一刻旧页面会配上新脚本，新按钮不存在会让游戏卡在加载页。`);
+  if (!/og:image" content="https:\/\/[^"]+\/assets\/icons\/share\.jpg"/.test(html)) report('index.html 要有 og:image（完整网址指向 assets/icons/share.jpg），分享到聊天软件才有图。');
 }
 
 for (const problem of problems) console.error(problem);

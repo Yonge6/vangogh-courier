@@ -17,7 +17,8 @@ curl -fsSL --retry 3 "https://codeload.github.com/Yonge6/vangogh-courier/tar.gz/
 mkdir -p "$REL"
 tar xzf "$TMP/site.tgz" -C "$REL" --strip-components=1
 rm -rf "$TMP" "$REL/classic"
-test -f "$REL/index.html" && test -f "$REL/game3d.js" && test -d "$REL/assets/paintings"
+for f in index.html game3d.js fonts/fonts.css assets/icons/share.jpg; do test -f "$REL/$f" || { echo "missing $f"; exit 1; }; done
+test -d "$REL/assets/paintings" || { echo "missing assets/paintings"; exit 1; }
 chmod -R a+rX "$REL"
 ln -sfn "$REL" "/srv/wonderelian/$D"
 
@@ -37,12 +38,16 @@ https_block="server {
     index index.html;
     charset utf-8;
     gzip on;
-    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_comp_level 6;
+    gzip_min_length 1024;
+    gzip_vary on;
+    gzip_types text/css text/javascript application/javascript application/json image/svg+xml model/gltf-binary application/octet-stream;
     add_header X-Content-Type-Options nosniff always;
     location / { try_files \$uri \$uri/ =404; }
     location ~* \\.(js|css|html)\$ { add_header Cache-Control \"no-cache\"; add_header X-Content-Type-Options nosniff always; }
-    location /assets/ { expires 7d; }
-    location /vendor/ { expires 30d; }
+    location ^~ /assets/ { expires 7d; }
+    location ^~ /vendor/ { expires 30d; }
+    location ^~ /fonts/ { expires 30d; add_header X-Content-Type-Options nosniff always; }
 }"
 reload() { nginx -t && systemctl reload nginx; }
 if [ ! -f "$CERT" ]; then

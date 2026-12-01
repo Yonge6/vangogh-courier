@@ -15,3 +15,5 @@
 
 1. `simplify2.mjs <比例> <原始.glb> <输出.glb> <误差>`：减面（用的是 `0.05 … 0.004`），只留颜色贴图。
 2. `bikeprep.mjs <减面后.glb> <输出.glb> 2.36`：转到面朝前、按骑手腿长放大 2.36 倍，把两个车轮和曲柄（含踏板、牙盘）切成能各自转动的部件。它打印的尺寸（中轴、曲柄长、踏板位置、车座、车把、车篮）就是 `game3d.js` 里 `BIKE_MODEL` 的数值，换模型要一起改。
+
+- `chainfix.mjs` — after `bikeprep.mjs`: moves the chain strands that fell inside the back wheel's circle out of `wheelB` into `frame`, so they stay still instead of turning with the wheel. `node chainfix.mjs in.glb out.glb` (same packages as above).

@@ -53,7 +53,7 @@ const T = {
     locked: '尚未入画', unlockedNew: '新解锁：',
     how1: '左手推摇杆骑行：上推前进，下拉刹车或倒车；电脑按 WASD 或方向键。',
     how2: '点右下按钮起跳，按住就能飞；飞起后用摇杆上下控制高低。电脑按空格。',
-    how3: '捡起金色星光，骑到黑窗小屋旁点亮它；全部点亮后，穿过金画框去下一幅画。',
+    how3: '捡起金色星光，每攒够 5 颗，骑到黑窗小屋旁点亮一间；全部点亮后，穿过金画框去下一幅画。',
     how4: '找找画里的小画框，读读这幅画背后的故事；还有 4 处秘密等你发现。',
     how5: '钻进天上的星涡，追着流星许个愿，再把高空的星星连成星座。',
     how6: '镇上的人各过各的日子，有人想要一颗星光，送他会有小惊喜；停在店门口还能下车逛逛。',
@@ -71,9 +71,9 @@ const T = {
     loreKicker: '画里的知识', loreCount: (n, t2) => `已收集 ${n} / ${t2}`, loreGoal: (n) => `找到画里的 ${n} 个小画框`, loreLocked: '还没找到，去画里找找看', loreGo: '继续骑行',
     shopEnter: '下车逛逛', shopBack: '回到街上', shopBackPath: '回到路上', shopOpen: '在新窗口打开', shopEmpty: '这间店铺还空着，等一个好品牌入驻。', shopGallery: '六幅画都挂在这里，点开看每幅画背后的故事。', shopLoading: '正在开门…', shopGet: 'App Store 下载', rentK: '招租中', rentT: '让你的品牌住进画里', rentText: '长街上的门面，骑过这条街的玩家都能看见。', rentTextPath: '画里小路边的一个摊位，骑过这里的玩家都能看见。', rentList: () => ['店招、橱窗和店内页面都能换成你的品牌', '店里可以直接打开你的网页或小程序', '适合新品发布、联名活动和 App 推广'],
     lvK: '六幅画 · 选一幅出发', mapClose: '点任意处收起', mapHouse: '待点亮的小屋', mapLit: '已点亮', mapShop: '店铺', mapYou: '你', mapTip: '点地图放大', hudScore: '得分', hudStar: '星光', hudHouse: '小屋', hudLore: '知识卡', hudSec: '秘密', soundOn: '声音 开', soundOff: '声音 关', lvLore: '知识', lvLocked: '还没解锁', lvHow: '点亮前一幅画的小屋，穿过金色画框就能来到这里', soonCh: '敬请期待', soonMeta: '还在画', soonLine: '新的画还在路上。', fbAsk: '想骑进哪一幅画？有想法或建议，欢迎在下面找我。', fbK: '联系作者',
-    goalStar: '循着箭头，收集星光', goalHouse: (n) => `点亮黑窗小屋 · 还剩 ${n} 间`, goalPortal: '穿过金色画框，去下一幅画', goalFull: '篮子满了，快去点亮小屋',
-    coachMove: '推左边的摇杆，往前骑', coachMoveKey: '按 W 或 ↑ 前进，A / D 转弯', coachStar: '篮子里有星光了，靠近黑窗小屋就能点亮', coachFly: '星光也是飞行能量：按住右下按钮飞起来', coachFlyKey: '星光也是飞行能量：按住空格飞起来', coachLore: '附近有一幅小画框，骑过去看看画里的故事', coachShop: '路边的店铺，可以下车进去逛逛', coachStuck: '卡住了？往后拉摇杆倒车，再转弯', coachStuckKey: '卡住了？按 S 或 ↓ 倒车，再转弯',
-    streak: '连送', night: (n) => `第 ${n} 夜`, needStar: '先收星光，再骑到黑窗小屋旁', firstTip: '顺着箭头收星光，再去点亮小屋'
+    goalStar: '循着箭头，收集星光', goalHouse: (n) => `点亮黑窗小屋 · 还剩 ${n} 间`, goalMore: (n) => `再收 ${n} 颗星光，就能点亮一间小屋`, goalPortal: '穿过金色画框，去下一幅画', goalFull: '篮子满了，快去点亮小屋',
+    coachMove: '推左边的摇杆，往前骑', coachMoveKey: '按 W 或 ↑ 前进，A / D 转弯', coachStar: '攒够 5 颗星光了，骑到黑窗小屋旁就能点亮', coachFly: '星光也是飞行能量：按住右下按钮飞起来', coachFlyKey: '星光也是飞行能量：按住空格飞起来', coachLore: '附近有一幅小画框，骑过去看看画里的故事', coachShop: '路边的店铺，可以下车进去逛逛', coachStuck: '卡住了？往后拉摇杆倒车，再转弯', coachStuckKey: '卡住了？按 S 或 ↓ 倒车，再转弯',
+    streak: '连送', night: (n) => `第 ${n} 夜`, needStar: (n) => `每间小屋要 5 颗星光，还差 ${n} 颗`, firstTip: '顺着箭头收星光，攒够 5 颗去点亮小屋'
   },
   en: {
     privacy: 'Privacy', getApp: 'Get the App',
@@ -87,7 +87,7 @@ const T = {
     locked: 'Not reached yet', unlockedNew: 'Unlocked: ',
     how1: 'Drag the left stick to ride: up to speed up, down to brake and reverse. WASD or arrow keys on desktop.',
     how2: 'Tap the button at the bottom right to jump, hold it to fly; the stick climbs and dives. Space on desktop.',
-    how3: 'Gather golden starlight and ride up to a dark cottage to light it. Light them all, then ride through the golden frame into the next painting.',
+    how3: 'Gather golden starlight: every 5 lights one dark cottage, so ride up to one once you have them. Light them all, then ride through the golden frame into the next painting.',
     how4: 'Find the little frames hidden in the painting to read the story behind it, and four secret places waiting to be found.',
     how5: 'Fly into the turning star vortices, chase a shooting star to make a wish, and join the high stars into a constellation.',
     how6: 'The townsfolk have lives of their own. Some would love a little starlight: give it and see. Ride up to a shop door to step inside.',
@@ -105,9 +105,9 @@ const T = {
     loreKicker: 'Inside the painting', loreCount: (n, t2) => `Collected ${n} / ${t2}`, loreGoal: (n) => `find the ${n} little frames`, loreLocked: 'Not found yet: look inside the painting', loreGo: 'Ride on',
     shopEnter: 'Step inside', shopBack: 'Back to the street', shopBackPath: 'Back to the path', shopOpen: 'Open in a new tab', shopEmpty: 'This shop is still empty, waiting for a good brand to move in.', shopGallery: 'All six paintings hang here. Tap one for the story behind it.', shopLoading: 'Opening the door…', shopGet: 'Get on the App Store', rentK: 'To let', rentT: 'Put your brand inside the painting', rentText: 'A shopfront on the long street, seen by riders passing by.', rentTextPath: 'A stall beside a path in the painting, seen by riders passing by.', rentList: () => ['Your brand on the sign, the window and inside', 'Open your own web page right in the shop', 'Made for launches, collaborations and app promotion'],
     lvK: 'Six paintings · pick where to start', mapClose: 'Tap anywhere to close', mapHouse: 'Dark cottage', mapLit: 'Lit', mapShop: 'Shop', mapYou: 'You', mapTip: 'Tap the map to enlarge', hudScore: 'Score', hudStar: 'Starlight', hudHouse: 'Cottages', hudLore: 'Stories', hudSec: 'Secrets', soundOn: 'Sound on', soundOff: 'Sound off', lvLore: 'Stories', lvLocked: 'Locked', lvHow: "Light the previous painting's cottages, then ride through its golden frame", soonCh: 'Coming soon', soonMeta: 'In the works', soonLine: 'New paintings are on the way.', fbAsk: 'Which painting should come next? Ideas and feedback welcome below.', fbK: 'Contact the maker',
-    goalStar: 'Follow the arrow to collect starlight', goalHouse: (n) => `Light the dark cottages · ${n} left`, goalPortal: 'Ride through the golden frame', goalFull: 'Basket full — light a cottage',
-    coachMove: 'Push the left stick to ride', coachMoveKey: 'Press W or ↑ to ride, A and D to turn', coachStar: 'Starlight in your basket — ride up to a dark cottage to light it', coachFly: 'Starlight is also flight energy: hold the bottom-right button to fly', coachFlyKey: 'Starlight is also flight energy: hold Space to fly', coachLore: 'A little frame nearby — ride over for its story', coachShop: 'Shops along the street: stop at a door to step inside', coachStuck: 'Stuck? Pull the stick back to reverse, then turn', coachStuckKey: 'Stuck? Press S or ↓ to reverse, then turn',
-    streak: 'Streak', night: (n) => `Night ${n}`, needStar: 'Gather starlight first, then ride to a dark cottage', firstTip: 'Follow the arrow for starlight, then light cottages'
+    goalStar: 'Follow the arrow to collect starlight', goalHouse: (n) => `Light the dark cottages · ${n} left`, goalMore: (n) => `${n} more starlight${n > 1 ? 's' : ''} to light a cottage`, goalPortal: 'Ride through the golden frame', goalFull: 'Basket full — light a cottage',
+    coachMove: 'Push the left stick to ride', coachMoveKey: 'Press W or ↑ to ride, A and D to turn', coachStar: 'Five starlights in your basket — ride up to a dark cottage to light it', coachFly: 'Starlight is also flight energy: hold the bottom-right button to fly', coachFlyKey: 'Starlight is also flight energy: hold Space to fly', coachLore: 'A little frame nearby — ride over for its story', coachShop: 'Shops along the street: stop at a door to step inside', coachStuck: 'Stuck? Pull the stick back to reverse, then turn', coachStuckKey: 'Stuck? Press S or ↓ to reverse, then turn',
+    streak: 'Streak', night: (n) => `Night ${n}`, needStar: (n) => `Each cottage takes 5 starlights: ${n} more to go`, firstTip: 'Follow the arrow for starlight; every 5 light a cottage'
   }
 };
 let lang = store.get('lang', (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
@@ -430,12 +430,12 @@ const paintImgs = PAINTINGS.map((p) => {
 
 // ------------------------------------------------------------------ world style (3D specifics per painting)
 const STYLE = {
-  starry: { night: true, fog: '#24407a', fogNear: 120, fogFar: 760, hemi: ['#8fb0ff', '#2a4a78', .55], sun: ['#c4d8ff', 3.4, [0.55, .7, 0.4]], hills: 16, ground: ['#1f3a4d', '#28505c', '#33656a', '#173040', '#3f7a74'], grass: ['#6aa59a', '#2f6b66', '#89c2a8', '#1f4d4a'], feature: 'village', houses: 5, crows: false },
-  wheat: { night: false, fog: '#5d82b8', fogNear: 140, fogFar: 820, hemi: ['#d0e0ff', '#8a7030', 1.7], sun: ['#fff0c8', 1.4, [0.6, 1, 0.2]], hills: 12, ground: ['#c99a30', '#d9a62e', '#e8c04a', '#b9822a'], grass: ['#f2d468', '#e0b445', '#c98d22', '#f7e07a'], feature: 'wheat', houses: 5, crows: true },
-  sunflowers: { night: false, fog: '#bfe0d0', fogNear: 160, fogFar: 900, hemi: ['#fff6d0', '#6a8a30', 1.8], sun: ['#fff4c0', 1.5, [0.3, 1, -0.4]], hills: 14, ground: ['#6d8f2a', '#86a634', '#5a7a22', '#a2b843'], grass: ['#c8d24a', '#8fb03a', '#5f7d22', '#e0d65a'], feature: 'sunflower', houses: 5, crows: false },
-  rhone: { night: true, fog: '#1a2c62', fogNear: 110, fogFar: 700, hemi: ['#9fb4ff', '#3a4070', 1.9], sun: ['#ffe2a0', .9, [-0.5, 1, 0.2]], hills: 9, ground: ['#3b3f6b', '#4a4f82', '#2c3058', '#585e95'], grass: ['#8a8fc0', '#5a5f9a', '#f2c24a', '#3b3f6b'], feature: 'river', houses: 5, crows: false },
-  cafe: { night: true, fog: '#22307a', fogNear: 110, fogFar: 700, hemi: ['#b0c0ff', '#4a4a70', 1.9], sun: ['#ffe7a8', 1.0, [0.2, 1, 0.5]], hills: 6, ground: ['#4a5a9a', '#5b6cae', '#3b4a86', '#7a74a8'], grass: ['#8a96d0', '#5b6cae', '#e0b44a', '#3b4a86'], feature: 'cafe', houses: 5, crows: false },
-  almond: { night: false, fog: '#9dd3cf', fogNear: 150, fogFar: 880, hemi: ['#f0fff8', '#6a9a80', 1.8], sun: ['#ffffff', 1.3, [0.3, 1, 0.3]], hills: 13, ground: ['#7fb59a', '#93c4a2', '#6aa088', '#a8d1aa'], grass: ['#d8f0d0', '#a8d1aa', '#5d8f78', '#ffffff'], feature: 'almond', houses: 5, crows: false }
+  starry: { night: true, fog: '#24407a', fogNear: 120, fogFar: 760, hemi: ['#8fb0ff', '#2a4a78', .55], sun: ['#c4d8ff', 3.4, [0.55, .7, 0.4]], hills: 16, ground: ['#1f3a4d', '#28505c', '#33656a', '#173040', '#3f7a74'], grass: ['#6aa59a', '#2f6b66', '#89c2a8', '#1f4d4a'], feature: 'village', houses: 10, crows: false },
+  wheat: { night: false, fog: '#5d82b8', fogNear: 140, fogFar: 820, hemi: ['#d0e0ff', '#8a7030', 1.7], sun: ['#fff0c8', 1.4, [0.6, 1, 0.2]], hills: 12, ground: ['#c99a30', '#d9a62e', '#e8c04a', '#b9822a'], grass: ['#f2d468', '#e0b445', '#c98d22', '#f7e07a'], feature: 'wheat', houses: 10, crows: true },
+  sunflowers: { night: false, fog: '#bfe0d0', fogNear: 160, fogFar: 900, hemi: ['#fff6d0', '#6a8a30', 1.8], sun: ['#fff4c0', 1.5, [0.3, 1, -0.4]], hills: 14, ground: ['#6d8f2a', '#86a634', '#5a7a22', '#a2b843'], grass: ['#c8d24a', '#8fb03a', '#5f7d22', '#e0d65a'], feature: 'sunflower', houses: 10, crows: false },
+  rhone: { night: true, fog: '#1a2c62', fogNear: 110, fogFar: 700, hemi: ['#9fb4ff', '#3a4070', 1.9], sun: ['#ffe2a0', .9, [-0.5, 1, 0.2]], hills: 9, ground: ['#3b3f6b', '#4a4f82', '#2c3058', '#585e95'], grass: ['#8a8fc0', '#5a5f9a', '#f2c24a', '#3b3f6b'], feature: 'river', houses: 10, crows: false },
+  cafe: { night: true, fog: '#22307a', fogNear: 110, fogFar: 700, hemi: ['#b0c0ff', '#4a4a70', 1.9], sun: ['#ffe7a8', 1.0, [0.2, 1, 0.5]], hills: 6, ground: ['#4a5a9a', '#5b6cae', '#3b4a86', '#7a74a8'], grass: ['#8a96d0', '#5b6cae', '#e0b44a', '#3b4a86'], feature: 'cafe', houses: 10, crows: false },
+  almond: { night: false, fog: '#9dd3cf', fogNear: 150, fogFar: 880, hemi: ['#f0fff8', '#6a9a80', 1.8], sun: ['#ffffff', 1.3, [0.3, 1, 0.3]], hills: 13, ground: ['#7fb59a', '#93c4a2', '#6aa088', '#a8d1aa'], grass: ['#d8f0d0', '#a8d1aa', '#5d8f78', '#ffffff'], feature: 'almond', houses: 10, crows: false }
 };
 
 // ------------------------------------------------------------------ noise & terrain
@@ -666,14 +666,20 @@ function houseParts(o, P, H, Hw) {
   for (const sd of [1, -1]) if (rnd() < .7) { const px = clamp(dx + sd * rr(1.5, 2.2), -w / 2 + .5, w / 2 - .5); put(P.roofs, new THREE.CylinderGeometry(.34, .24, .55, 9), M4(px, .28, F + .62), hex3('#ffffff')); plant(px, .5, F + .62, rnd() < .65 ? 'lavender' : 'rose', rr(1.3, 1.8)); }
   return P;
 }
+const liveSigns = new Set(); // the signs in the current painting: repainted when the language changes
 function shopSign(def) { // painted name-board and a round hanging sign with the shop's emblem
   const col = def.color || '#2f6fd0', band = mkCanvas(640, 128), c = band.getContext('2d');
+  const paintBand = () => {
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 640, 128);
   c.fillStyle = col; c.fillRect(0, 0, 640, 128); c.strokeStyle = '#f6dc8a'; c.lineWidth = 8; c.strokeRect(8, 8, 624, 112);
   rs = 91; c.lineCap = 'round'; for (let k = 0; k < 90; k++) brush(c, rr(12, 628), rr(12, 116), rr(-.3, .3), rr(20, 50), rr(4, 8), 'rgba(255,255,255,.07)');
   c.fillStyle = '#fff6da'; c.textAlign = 'center'; c.textBaseline = 'middle'; const nm = def.name[lang] || def.name.zh; let fs = 70; c.font = `700 ${fs}px "Songti SC", "Noto Serif SC", Georgia, serif`; while (c.measureText(nm).width > (def.rent ? 470 : 560) && fs > 30) { fs -= 4; c.font = `700 ${fs}px "Songti SC", "Noto Serif SC", Georgia, serif`; } c.fillText(nm, def.rent ? 290 : 320, 68);
   if (def.rent) { c.save(); c.translate(578, 64); c.fillStyle = '#b8302a'; c.beginPath(); c.arc(0, 0, 46, 0, TAU); c.fill(); c.strokeStyle = '#f6dc8a'; c.lineWidth = 4; c.stroke(); c.rotate(-.18); c.fillStyle = '#fff6da'; c.font = `700 ${lang === 'zh' ? 30 : 22}px "Songti SC", "Noto Serif SC", Georgia, serif`; c.fillText(lang === 'zh' ? '招租' : 'TO LET', 0, 2); c.restore(); }
+  };
+  paintBand();
   const ic = mkCanvas(128, 128), d = ic.getContext('2d'); d.fillStyle = '#fff6da'; d.fillRect(0, 0, 128, 128); d.strokeStyle = col; d.lineWidth = 10; d.strokeRect(5, 5, 118, 118); d.font = '76px serif'; d.textAlign = 'center'; d.textBaseline = 'middle'; d.fillText(def.icon || '★', 64, 70);
-  const out = { band: texFrom(band), icon: texFrom(ic) };
+  const out = { band: texFrom(band), icon: texFrom(ic), repaint: () => { const keep = rs; paintBand(); rs = keep; out.band.needsUpdate = true; } }; // the brush strokes reseed the shared random stream: put it back so nothing else shifts
+  liveSigns.add(out);
   if (def.img) { const im = new Image(); im.onload = () => { d.fillStyle = '#fff6da'; d.fillRect(0, 0, 128, 128); d.save(); d.beginPath(); d.roundRect(14, 14, 100, 100, 22); d.clip(); d.drawImage(im, 14, 14, 100, 100); d.restore(); d.strokeStyle = col; d.lineWidth = 10; d.strokeRect(5, 5, 118, 118); out.icon.needsUpdate = true; }; im.src = def.img; }
   return out;
 }
@@ -1749,9 +1755,12 @@ function buildWorld(idx, night) {
   const nH = st.houses;
   const baseA = rr(0, TAU);
   if (village) village.light.forEach((h) => housePos.push([h.x, h.z]));
-  else for (let k = 0; k < nH; k++) {
-    let a = baseA + k / nH * TAU + rr(-.3, .3), r = rr(110, 250), x = Math.cos(a) * r, z = Math.sin(a) * r;
-    if (st.feature === 'river') { let tries = 0; while (Math.abs(z - riverZ(x)) < 34 && tries++ < 20) { r = rr(90, 260); x = Math.cos(a) * r; z = Math.sin(a) * r; } }
+  else for (let k = 0; k < nH; k++) { // spread round the painting, never two farms on top of each other (min 55 apart)
+    let a, r, x, z, tries = 0;
+    do {
+      a = baseA + k / nH * TAU + rr(-.22, .22); r = rr(110, 250); x = Math.cos(a) * r; z = Math.sin(a) * r;
+      if (st.feature === 'river') { let t2 = 0; while (Math.abs(z - riverZ(x)) < 34 && t2++ < 20) { r = rr(90, 260); x = Math.cos(a) * r; z = Math.sin(a) * r; } }
+    } while (tries++ < 40 && housePos.some(([hx, hz]) => Math.hypot(hx - x, hz - z) < 55));
     housePos.push([x, z]);
   }
   const portalA = baseA + Math.PI / nH; const portalPos = village ? (village.portal || [-16, -24]) : [Math.cos(portalA) * 60, Math.sin(portalA) * 60];
@@ -2014,6 +2023,14 @@ function buildWorld(idx, night) {
   // every surface of the world answers to the paint
   if (w.shadows) G.traverse((o) => { if (o.isMesh && !o.userData.noPaint && o.material && !o.material.transparent && !o.material.alphaTest && o.material.isMeshLambertMaterial && !o.material.userData.rim) { o.castShadow = !o.isInstancedMesh; o.receiveShadow = true; } }); // (people move, so they stay out of the one-off shadow drawing)
   G.traverse((o) => { if (o.userData.noPaint || o.isSprite || o.isPoints || !o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m.blending !== THREE.AdditiveBlending && !m.userData.noLit) paintable(m); }); });
+  { // starlight that landed inside a wall, a church or a well can never be picked up: take it out, so the count, the compass and the refill only reckon with stars he can reach
+    const sp2 = w.stars.geometry.attributes.position;
+    w.starData.forEach((st2, k) => { if (st2.by - height(st2.x, st2.z) > 5) return;
+      const stuck = w.colliders.some((c) => { const dx = st2.x - c.x, dz = st2.z - c.z;
+        if (c.box) { const [cs, sn, hw, hd] = c.box, lx = dx * cs - dz * sn, lz = dx * sn + dz * cs; return Math.abs(lx) < hw - 2.2 && Math.abs(lz) < hd - 2.2; }
+        return Math.hypot(dx, dz) < c.r + .9 - 2.2; });
+      if (stuck) { st2.gone = true; st2.alive = false; sp2.setXYZ(k, 0, -999, 0); } });
+  }
   bakeLights(w);
   w.map = buildMapCanvas(w, village); w.village = village;
   scene.add(G);
@@ -2179,7 +2196,8 @@ function buildRider() {
 // ---- the sculpted Vincent. A modelled, skinned figure (made from the chosen character design) takes the place of the hand-built
 // torso and legs as soon as it has loaded; until then, and if it never loads, the hand-built one rides. The bicycle, the pedalling
 // and the flying cloth stay code-driven: his legs are bones that reach for the pedals every frame.
-const RIDER_MODEL = { url: 'assets/models/vincent.glb?v=1', k: 1.7, hip: [0, 1.58, -.36], fist: [.173, .619, .231], ankle: [0, .115, -.07], grow: 1.13 };
+const RIDER_MODEL = { url: 'assets/models/vincent.glb?v=1', k: 1.7, hip: [0, 1.58, -.36], fist: [.173, .619, .231], ankle: [0, .115, -.07], grow: 1.13,
+  sole: { L: [.10, .085, -.09], R: [.06, 0, -.07] } }; // measured: where each shoe's sole lands against its pedal on the sculpted bicycle (x out, y up, z forward), so both soles sit on the pedals
 async function loadRiderModel(r) {
   try {
     const { GLTFLoader } = await import('./vendor/GLTFLoader.js');
@@ -2218,7 +2236,7 @@ const ikV = { hm: new THREE.Matrix4(), a: new THREE.Vector3(), b: new THREE.Vect
 const BIKE_CODE = { bb: [0, .55, 0], crank: .25, pedalX: .18 }; // the hand-built bicycle's bottom bracket and cranks
 // ---- the sculpted bicycle (made with the rider, from the same design): frame with basket and sunflowers, two wheels and the crankset cut out
 // as separate pieces that turn about their axles. Measurements are those printed by scripts/rider-model/bikeprep.mjs.
-const BIKE_MODEL = { url: 'assets/models/bicycle.glb?v=2', bb: [0, .514, 0], crank: .247, pedalX: .224, rightPedalAngle: -1.158, saddle: [0, 1.494, -.295], grips: [0, 1.581, .467], basket: [0, 1.652, .868], flowersTop: 1.93 };
+const BIKE_MODEL = { url: 'assets/models/bicycle.glb?v=3', bb: [0, .514, 0], crank: .247, pedalX: .224, rightPedalAngle: -1.158, saddle: [0, 1.494, -.295], grips: [0, 1.581, .467], basket: [0, 1.652, .868], flowersTop: 1.93 };
 async function loadBikeModel(r) {
   try {
     const { GLTFLoader } = await import('./vendor/GLTFLoader.js');
@@ -2243,7 +2261,7 @@ async function loadBikeModel(r) {
     const hz = BM.saddle[2] + .12, Rf = Math.hypot(fy, fz), al = Math.atan2(fz, fy), d = BM.grips[2] - hz;
     const pitch = clamp(d >= Rf ? Math.PI / 2 - al : Math.asin(d / Rf) - al, 0, .6); void gy;
     holder.updateMatrix(); const before = holder.matrix.clone().invert(); // cloth hangs from his neck and hat: it moves with him
-    holder.position.set(.07, hy, hz); // the sculpted figure's pelvis sits a little to one side of his fists: split the difference so he stays on the saddle and both hands are near the grips holder.rotation.x = pitch; holder.updateMatrix();
+    holder.position.set(.07, hy, hz); holder.rotation.x = pitch; holder.updateMatrix(); // the sculpted figure's pelvis sits a little to one side of his fists: split the difference so he stays on the saddle and both hands are near the grips
     for (const R of r.ribbons) { const v = new THREE.Vector3(R.ax, R.ay, R.az).applyMatrix4(before).applyMatrix4(holder.matrix); R.ax = v.x; R.ay = v.y; R.az = v.z; }
     r.bike = { wB: N.wheelB, wF: N.wheelF, crank: N.crank }; r.bikeGeo = BM;
   } catch (err) { console.warn('bicycle model not loaded, keeping the hand-built bicycle', err); }
@@ -2255,7 +2273,7 @@ function riderIK(r) { // two-bone reach for each leg: the ankle goes over its pe
   for (const [s, sx, ph] of [['L', 1, 0], ['R', -1, Math.PI]]) {
     const an = P.crank + ph, th = B['thigh' + s], sh = B['shin' + s], ft = B['foot' + s];
     // pedal in bicycle space -> body group -> model -> the body bone's space, then up and back from the ball of the foot to the ankle
-    const T = V.a.set(sx * G.pedalX, G.bb[1] + Math.sin(an) * G.crank, G.bb[2] + Math.cos(an) * G.crank).applyMatrix4(V.m).applyMatrix4(V.hm); // the pedal, in the space of his pelvis bone
+    const sf = (r.bikeGeo && RIDER_MODEL.sole[s]) || [0, 0, 0], T = V.a.set(sx * G.pedalX + sf[0], G.bb[1] + Math.sin(an) * G.crank + sf[1], G.bb[2] + Math.cos(an) * G.crank + sf[2]).applyMatrix4(V.m).applyMatrix4(V.hm); // the pedal, in the space of his pelvis bone
     T.x += M.ankle[0]; T.y += M.ankle[1]; T.z += M.ankle[2];
     const H = th.position, d1 = sh.position, d2 = ft.position, l1 = d1.length(), l2 = d2.length();
     const D = V.b.copy(T).sub(H), d = clamp(D.length(), Math.abs(l1 - l2) + .01, l1 + l2 - .004), dir = D.normalize();
@@ -2385,6 +2403,7 @@ function actUp() { input.act = false; }
 // ------------------------------------------------------------------ game state
 let state = 'loading';
 const RIDER_SCALE = 1.06; // seated on the bicycle his head sits a little below a standing townsperson's, as it would
+const HOUSE_STARS = 5; // starlights it takes to light one cottage
 const P = { x: 0, y: 0, z: 0, yaw: 0, speed: 0, vy: 0, onGround: true, flying: false, energy: .6, carry: 0, cap: 12, roll: 0, pitch: 0, crank: 0, wheel: 0, hitT: 0 };
 let rider = null;
 let gifts = 0;
@@ -2404,6 +2423,7 @@ function placePlayerStart() {
 
 function loadWorld(idx) {
   if (W) { scene.remove(W.group); disposeGroup(W.group); }
+  liveSigns.clear();
   shopNear = null; setShopPrompt(null); $('#banner').classList.remove('show'); closeLore(); coach.hide(); hc.goal = null;
   buildWorld(idx); resetPaint(state !== 'play'); if (state === 'play') paintAt(0, 0, 13);
   if (!rider) { rider = buildRider(); scene.add(rider.g); loadFigure(rider); }
@@ -2516,6 +2536,8 @@ function applyLang() {
   $('.logo-zh').textContent = lang === 'zh' ? '星涡信使' : 'Swirlstar Courier'; $('.logo-en').textContent = lang === 'zh' ? 'Swirlstar Courier' : '星涡信使';
   if (hasKeys) $('#btnAct .a2').textContent = t('act2Key');
   if (shopNear && !$('#shopPrompt').classList.contains('hidden')) setShopPrompt(shopNear.def);
+  liveSigns.forEach((sg) => sg.repaint()); // shop signs in the street follow the language too
+  $('#coach').classList.remove('on'); $('#toast').classList.remove('show'); // a tip already on screen would stay in the old language: let it go
   refreshMenu(); buildGallery(); if (W) updateHUD(true); fitMenu(); fillFeedback();
 }
 function toggleLang() { lang = lang === 'zh' ? 'en' : 'zh'; store.set('lang', lang); applyLang(); refreshSound(); }
@@ -2647,7 +2669,7 @@ const coach = {
     this.t += dt; const key = !isMobile;
     if (Math.abs(P.speed) > 2) { this.still = 0; if (this.seen.has('move') && !this.seen.has('moved')) { this.seen.add('moved'); this.hide(); } } else this.still += dt;
     if (this.t > 3.2 && this.still > 2.6) this.say('move', t(key ? 'coachMoveKey' : 'coachMove'), 6000);
-    if (P.carry > this.lastCarry && this.lastCarry === 0 && W.houses.some((h) => !h.lit)) this.say('star', t('coachStar'), 5200);
+    if (P.carry >= HOUSE_STARS && this.lastCarry < HOUSE_STARS && W.houses.some((h) => !h.lit)) this.say('star', t('coachStar'), 5200);
     this.lastCarry = P.carry;
     if (P.unstick > 0) this.say('stuck', t(key ? 'coachStuckKey' : 'coachStuck'), 4200);
     if (this.seen.has('star') && P.energy > .45 && !P.flying) { this.flyAt += dt; if (this.flyAt > 40) this.say('fly', t(key ? 'coachFlyKey' : 'coachFly'), 5200); }
@@ -2660,7 +2682,7 @@ let rideFrom = 0; // the painting this ride started from, so 再骑一次 starts
 async function startGame(from = 0) {
   from = Number.isInteger(from) && PAINTINGS[from] && (from === 0 || store.get('unlocked', []).includes(PAINTINGS[from].id)) ? from : 0; rideFrom = from;
   AU.init();
-  hide(el.menu); hide(el.over); hide(el.pause);
+  hide(el.menu); hide(el.over); hide(el.pause); hide(el.how); hide(el.gallery);
   if (W && W.won) W.won.ride = null;
   score = 0; gifts = 0; delivered = 0; housesLit = 0; worldsCrossed = 0; newlyUnlocked = []; night = 1; worldIdx = from; streak = 0; worldT = 0; rideId++; coach.reset(from);
   P.carry = 0; P.energy = .6; P.cap = 12;
@@ -2675,7 +2697,7 @@ async function startGame(from = 0) {
 }
 function resetWorldItems() {
   const pa = W.stars.geometry.attributes.position;
-  W.starData.forEach((s, k) => { s.alive = true; pa.setXYZ(k, s.x, s.by, s.z); }); pa.needsUpdate = true;
+  W.starData.forEach((s, k) => { s.alive = !s.gone; pa.setXYZ(k, s.x, s.gone ? -999 : s.by, s.z); }); pa.needsUpdate = true;
   W.rings.forEach((r) => { r.done = false; r.mesh.visible = true; r.hal.visible = true; });
   W.portal.open = false; W.portal.g.visible = false; W.portal.g.scale.setScalar(.01);
 }
@@ -2695,8 +2717,9 @@ function toMenu() { state = 'menu'; resetPaint(true); hide(el.over); hide(el.pau
 $('#btnStart').addEventListener('click', () => startGame(0));
 $('#btnAgain').addEventListener('click', () => startGame(rideFrom));
 $('#btnGallery').addEventListener('click', () => { buildGallery(); show(el.gallery); });
-$('#btnHow').addEventListener('click', () => show(el.how));
-$('#btnPauseHow').addEventListener('click', () => { hide(el.pause); show(el.how); });
+// the privacy policy is a separate page: offer it only from the menu, never mid-ride, where leaving would lose the ride
+$('#btnHow').addEventListener('click', () => { el.how.classList.remove('in-ride'); show(el.how); });
+$('#btnPauseHow').addEventListener('click', () => { hide(el.pause); el.how.classList.add('in-ride'); show(el.how); });
 $('#btnLang').addEventListener('click', toggleLang); $('#btnPauseLang').addEventListener('click', toggleLang);
 $('#btnSound').addEventListener('click', toggleSound); $('#btnPauseSound').addEventListener('click', toggleSound);
 $('#btnPause').addEventListener('click', pauseGame);
@@ -3134,11 +3157,11 @@ function gameplay(dt) {
     } else pa.setY(k, y);
   }
   // never strand the player: if cottages still need light but no starlight is left on the ground, it grows back
-  if (P.carry === 0 && time - (W.reseedT || 0) > 2) {
+  if (P.carry < HOUSE_STARS && time - (W.reseedT || 0) > 2) { // never leave him short of a cottage's worth with nothing left to pick up
     W.reseedT = time;
     const ground = (s) => s.by - height(s.x, s.z) < 5;
-    if (W.houses.some((h) => !h.lit) && !W.starData.some((s) => s.alive && ground(s))) {
-      W.starData.forEach((s, k) => { if (!s.alive && ground(s)) { s.alive = true; pa.setXYZ(k, s.x, s.by, s.z); burst(s.x, s.by, s.z, '#ffe27a', 3); } });
+    if (W.houses.some((h) => !h.lit) && P.carry + W.starData.filter((s) => s.alive && ground(s)).length < HOUSE_STARS) {
+      W.starData.forEach((s, k) => { if (!s.alive && !s.gone && ground(s)) { s.alive = true; pa.setXYZ(k, s.x, s.by, s.z); burst(s.x, s.by, s.z, '#ffe27a', 3); } });
     }
   }
   pa.needsUpdate = true;
@@ -3155,14 +3178,14 @@ function gameplay(dt) {
     if (h.lit) continue;
     const d = Math.hypot(h.x - rx, h.z - rz);
     if (d < 13 && P.y - height(rx, rz) < 20) {
-      if (P.carry > 0) {
-        const n = P.carry; P.carry = 0; streak++;
+      if (P.carry >= HOUSE_STARS) {
+        const n = HOUSE_STARS; P.carry -= n; streak++;
         const pts = Math.round(n * 20 * (1 + (streak - 1) * .25)); score += pts; delivered += n; housesLit++;
         setHouseLit(h, true); AU.play('deliver', Math.min(streak, 7));
         toast(`${t('lit')} +${pts}${streak > 1 ? ` · ${t('streak')} ×${streak}` : ''}`, 1500);
         if (!PAINT.complete && W.houses.every((hh) => hh.lit)) completeWorld();
         for (let j = 0; j < Math.min(n, 14); j++) flyers.push({ sx: rx, sy: ry + .5, sz: rz, tx: h.x, ty: height(h.x, h.z) + 4, tz: h.z, t: -j * .05 });
-      } else if (!h.warnT || time - h.warnT > 8) { h.warnT = time; toast(t('needStar'), 1600); }
+      } else if (!h.warnT || time - h.warnT > 8) { h.warnT = time; toast(t('needStar')(HOUSE_STARS - P.carry), 1800); }
     }
   }
   // crows
@@ -3191,11 +3214,11 @@ function updateCompass() {
   if (W.portal.open) { tx = W.portal.x; tz = W.portal.z; portal = true; }
   else if (W.houses.some((h) => !h.lit)) {
     const groundStar = (st) => st.alive && st.by - height(st.x, st.z) < 5;
-    if (P.carry > 0 || !W.starData.some(groundStar)) { let bd = 1e9; for (const h of W.houses) if (!h.lit) { const d = Math.hypot(h.x - P.x, h.z - P.z); if (d < bd) { bd = d; tx = h.x; tz = h.z; } } }
+    if (P.carry >= HOUSE_STARS || !W.starData.some(groundStar)) { let bd = 1e9; for (const h of W.houses) if (!h.lit) { const d = Math.hypot(h.x - P.x, h.z - P.z); if (d < bd) { bd = d; tx = h.x; tz = h.z; } } }
     else { let bd = 1e9; for (const st of W.starData) if (groundStar(st)) { const d = Math.hypot(st.x - P.x, st.z - P.z); if (d < bd) { bd = d; tx = st.x; tz = st.z; } } }
   }
   W.tgt = tx === undefined ? null : [tx, tz];
-  { const left = W.houses.filter((h) => !h.lit).length, g = portal ? t('goalPortal') : !left ? '' : P.carry >= P.cap ? t('goalFull') : P.carry > 0 ? t('goalHouse')(left) : t('goalStar');
+  { const left = W.houses.filter((h) => !h.lit).length, g = portal ? t('goalPortal') : !left ? '' : P.carry >= P.cap ? t('goalFull') : P.carry >= HOUSE_STARS ? t('goalHouse')(left) : P.carry > 0 ? t('goalMore')(HOUSE_STARS - P.carry) : t('goalStar');
     if (hc.goal !== g) { hc.goal = g; const e = $('#goalLine'); e.textContent = g; e.classList.toggle('portal', portal); e.classList.remove('pulse'); void e.offsetWidth; if (g) e.classList.add('pulse'); } }
   if (tx === undefined) { el.compass.style.visibility = 'hidden'; return; }
   el.compass.style.visibility = 'visible';
@@ -3412,4 +3435,4 @@ async function boot() {
   Promise.all(paintImgs.map((r) => r.p)).then(() => buildGallery());
 }
 boot().catch((err) => { console.error(err); try { fatal(err); } catch (e) { /* the 2D link is now showing */ } });
-window.__swc = { THREE, paintable, renderer, scene, P, post, PAINT, input, pct: () => paintPct(), get time() { return worldT; }, camera, completeWorld, finishRide, get state() { return state; }, get W() { return W; }, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; }, get audio() { return { ctx: AU.ac && AU.ac.state, on: AU.on, silentTrack: unmute.el ? !unmute.el.paused : null }; } };
+window.__swc = { THREE, paintable, renderer, scene, P, post, PAINT, input, pct: () => paintPct(), get time() { return worldT; }, camera, completeWorld, finishRide, get state() { return state; }, get W() { return W; }, get rider() { return rider; }, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; }, get audio() { return { ctx: AU.ac && AU.ac.state, on: AU.on, silentTrack: unmute.el ? !unmute.el.paused : null }; } };

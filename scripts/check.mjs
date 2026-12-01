@@ -377,6 +377,47 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!/og:image" content="https:\/\/[^"]+\/assets\/icons\/share\.jpg"/.test(html)) report('index.html 要有 og:image（完整网址指向 assets/icons/share.jpg），分享到聊天软件才有图。');
 }
 
+// 骑行姿势：脚要踩在踏板上（鞋底修正 RIDER_MODEL.sole 用在腿的 IK 里），身体前倾那行不能被注释吞掉，后轮模型不能带着链条转。
+{
+  const g = read(gameFile) ?? '';
+  if (!/sole: \{ L: \[[^\]]+\], R: \[[^\]]+\] \}/.test(g) || !/RIDER_MODEL\.sole\[s\]/.test(g)) report(`${gameFile}：RIDER_MODEL.sole 要保留并在 riderIK 里用上，否则鞋底会离开踏板（左脚踩到曲柄里侧、鞋底沉到踏板下）。`);
+  const lean = g.split('\n').find((l) => l.includes('holder.rotation.x = pitch'));
+  if (!lean || lean.indexOf('holder.rotation.x = pitch') > (lean.indexOf('//') < 0 ? Infinity : lean.indexOf('//'))) report(`${gameFile}：holder.rotation.x = pitch 要写在注释前面，被 // 吞掉后梵高不会前倾，手够不到车把。`);
+  try {
+    const b = readFileSync('assets/models/bicycle.glb'), len = b.readUInt32LE(12), J = JSON.parse(b.toString('utf8', 20, 20 + len));
+    const m = J.meshes.find((x) => x.name === 'wheelB'), n = m && J.accessors[m.primitives[0].indices].count;
+    if (!n || n > 29000) report('assets/models/bicycle.glb 的后轮（wheelB）三角面太多：链条又被算进后轮了，会跟着车轮转像掉链子。用 scripts/rider-model/chainfix.mjs 处理。');
+  } catch (e) { report(`读不了 assets/models/bicycle.glb：${e.message}`); }
+}
+
+// 关卡规则：每关至少 10 间小屋，每间至少 5 颗星光才能点亮（点亮时只扣这么多，多出来的留在篮子里）。
+{
+  const g = read(gameFile) ?? '';
+  const hs = Number((g.match(/const HOUSE_STARS = (\d+)/) || [])[1]);
+  if (!(hs >= 5)) report(`${gameFile}：HOUSE_STARS 要 ≥ 5（每间小屋至少 5 颗星光才能点亮）。`);
+  if (!/if \(P\.carry >= HOUSE_STARS\) \{\n\s*const n = HOUSE_STARS; P\.carry -= n;/.test(g)) report(`${gameFile}：点亮小屋要先判断 P.carry >= HOUSE_STARS，且只扣 HOUSE_STARS 颗。`);
+  for (const m of g.matchAll(/^  (\w+): \{ night:[^\n]*?houses: (\d+)/gm)) if (Number(m[2]) < 10) report(`${gameFile}：${m[1]} 关的小屋只有 ${m[2]} 间，每关至少 10 间。`);
+  for (const m of g.matchAll(/while \(light\.length < (\d+) && light\.length < cand\.length\)/g)) if (Number(m[1]) < 10) report(`${gameFile}：小镇关卡要点亮的小屋只有 ${m[1]} 间，每关至少 10 间。`);
+}
+
+// 骑行中不能有离开游戏的链接：玩法弹窗里的隐私政策只在从主菜单打开时出现。
+{
+  const g = read(gameFile) ?? '', css = read('style.css') ?? '';
+  if (!/btnPauseHow'\)\.addEventListener\('click', \(\) => \{[^}]*classList\.add\('in-ride'\)/.test(g) || !/#how\.in-ride \.how-privacy \{ display: none; \}/.test(css)) report('暂停里打开「玩法」时要隐藏隐私政策链接（#how.in-ride），否则点进去再返回会丢掉这一局。');
+}
+
+// 店铺招牌跟着界面语言：切换中英文时要重画街上的招牌。
+{
+  const g = read(gameFile) ?? '';
+  if (!/liveSigns\.forEach\(\(sg\) => sg\.repaint\(\)\)/.test(g) || !/const nm = def\.name\[lang\]/.test(g)) report(`${gameFile}：店铺招牌要用 def.name[lang]，并在 applyLang 里 liveSigns.forEach(sg => sg.repaint())，否则切换语言后招牌还是旧语言。`);
+}
+
+// 顶部菜单在窄屏上可以折行，但不许把任何入口挤出屏幕。
+{
+  const css = read('style.css') ?? '';
+  if (!/\.topbar \{[^}]*flex-wrap: wrap;/.test(css)) report('style.css 的 .topbar 要 flex-wrap: wrap：英文 iPhone 上 5 个入口放不下时要能折行，不能把「画册」挤出屏幕。');
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

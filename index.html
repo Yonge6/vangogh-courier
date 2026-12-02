@@ -20,8 +20,8 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts/fonts.css?v=86">
-<link rel="stylesheet" href="style.css?v=86">
+<link rel="stylesheet" href="fonts/fonts.css?v=95">
+<link rel="stylesheet" href="style.css?v=95">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
@@ -55,6 +55,9 @@
 <div id="joyBase" class="hidden"><div id="joyKnob"></div></div>
 <div id="joyHint" class="hidden" data-i="joyHint">左手拖动：转向 / 加速</div>
 <button id="btnWalk" class="hidden" type="button">下车</button>
+<button id="galPrompt" class="shop-prompt gal-prompt hidden" type="button"></button>
+<button id="galBack" class="gal-back hidden" type="button" data-i="galBack">离开画廊</button>
+<div id="galTitle" class="gal-title hidden" data-i="galTitle">提奥的画廊</div>
 <button id="btnAct" class="hidden"><span class="a1" data-i="act1">跳</span><span class="a2" data-i="act2">按住飞</span></button>
 
 <div id="bubbles"></div>
@@ -77,7 +80,7 @@
 
 <!-- Loading -->
 <div id="loading" class="screen"><div class="loader"><div class="spin"></div><div data-i="loading">正在调色…</div><p class="fatal hidden" id="fatal">这台设备的浏览器打不开 3D 画面，换个浏览器试试。<br>This browser cannot show the 3D scene. Please try another browser.</p></div></div>
-<script src="loader.js?v=86"></script>
+<script src="loader.js?v=95"></script>
 
 <!-- Menu -->
 <div id="menu" class="screen hidden">
@@ -98,6 +101,7 @@
     <p class="tagline" data-i="tagline">骑着自行车，走进梵高的画</p>
     <div class="chal hidden" id="chal"><span class="chal-ic"></span><span id="chalText"></span></div>
     <button class="btn primary cta" id="btnStart" data-i="start">进入画中</button>
+    <button class="btn gal-link" id="btnGalleryWalk" type="button" data-i="galleryWalk">走进画廊</button>
     <div class="best"><span data-i="best">最高分</span> <b id="mBest">0</b> · <span data-i="galleryCount">已入画</span> <b id="mUnlocked">0</b>/6</div>
   </div>
   <div class="menu-levels">
@@ -177,20 +181,23 @@
 
 <!-- Pause -->
 <div id="pause" class="screen modal hidden">
-  <div class="card">
+  <div class="card pause-card">
+    <div class="pc-k" id="pauseK"></div>
     <h2 data-i="paused">暂停</h2>
+    <div class="pc-orn" aria-hidden="true"><i></i><b>✦</b><i></i></div>
+    <div class="pc-stats">
+      <div><b id="pScore">0</b><span data-i="hudScore">得分</span></div>
+      <div><b id="pLit">0/0</b><span data-i="hudHouse">小屋</span></div>
+      <div><b id="pLore">0/0</b><span data-i="hudLore">知识卡</span></div>
+    </div>
     <button class="btn primary" id="btnResume" data-i="resume">继续</button>
-    <div class="row">
-      <button class="btn" id="btnPauseLang">中 / EN</button>
-      <button class="btn" id="btnPauseSound">♪</button>
+    <div class="pc-grid">
+      <button class="pc-tile" id="btnPauseLang">中 / EN</button>
+      <button class="pc-tile" id="btnPauseSound">声音 开</button>
+      <button class="pc-tile" id="btnPauseHow" data-i="how">玩法</button>
+      <button class="pc-tile" id="btnPauseShare" data-i="chalSend">发起挑战</button>
     </div>
-    <div class="row">
-      <button class="btn" id="btnPauseHow" data-i="how">玩法</button>
-      <button class="btn ghost" id="btnFinish" data-i="finish">结束骑行</button>
-    </div>
-    <div class="row">
-      <button class="btn" id="btnPauseShare" data-i="chalSend">发起挑战</button>
-    </div>
+    <button class="pc-end" id="btnFinish" data-i="finish">结束骑行</button>
   </div>
 </div>
 
@@ -219,8 +226,8 @@
   </div>
 </div>
 
-<script src="paintings.js?v=86"></script>
-<script src="shops.js?v=86"></script>
-<script type="module" src="game3d.js?v=86"></script>
+<script src="paintings.js?v=95"></script>
+<script src="shops.js?v=95"></script>
+<script type="module" src="game3d.js?v=95"></script>
 </body>
 </html>

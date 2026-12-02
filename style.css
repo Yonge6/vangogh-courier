@@ -596,3 +596,46 @@ html:lang(en) .fb-ask { font: 400 13px/1.6 var(--label); letter-spacing: .02em; 
 #btnWalk { position: fixed; right: calc(40px + var(--safe-r)); bottom: calc(134px + var(--safe-b)); z-index: 5; width: 64px; height: 34px; border-radius: 17px; font: 400 13px/1 var(--sans); letter-spacing: .12em; color: var(--gold); border: 1px solid rgba(240, 212, 138, .8); background: rgba(4, 6, 18, .42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); text-shadow: 0 1px 6px rgba(0, 0, 0, .6); touch-action: manipulation; transition: background .2s, color .2s; }
 html:lang(en) #btnWalk { font: 500 11px/1 var(--label); letter-spacing: .14em; text-transform: uppercase; }
 #btnWalk.on { background: var(--gilt-flat); color: #1b1530; text-shadow: none; }
+
+/* Théo's gallery: the way in from the menu, and the few controls inside */
+.btn.gal-link { margin-top: 12px; min-width: 200px; padding: 11px 28px; color: var(--gold); border-color: rgba(240, 212, 138, .55); background: rgba(4, 6, 18, .38); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.btn.gal-link:hover { border-color: var(--gold); color: #fff3cf; }
+.gal-back { position: fixed; left: calc(16px + var(--safe-l)); top: calc(14px + var(--safe-t)); z-index: 6; padding: 9px 14px; font: 400 13px/1 var(--sans); letter-spacing: .12em; color: var(--gold); border: 1px solid rgba(240, 212, 138, .6); background: rgba(4, 6, 18, .45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.gal-back::before { content: "← "; }
+.gal-title { position: fixed; left: 50%; top: calc(18px + var(--safe-t)); transform: translateX(-50%); z-index: 5; pointer-events: none; font: 300 16px/1 var(--sans); letter-spacing: .3em; margin-right: -.3em; color: #f6e3ac; text-shadow: 0 1px 10px rgba(0, 0, 0, .7); white-space: nowrap; }
+html:lang(en) .gal-title { font: italic 500 20px/1 var(--display); letter-spacing: .02em; margin-right: 0; }
+.gal-prompt { background: var(--gilt-flat) !important; color: #1b1530 !important; border-color: #8a6222 !important; text-shadow: none !important; font-weight: 500; }
+.gal-prompt.locked { background: rgba(4, 6, 18, .6) !important; color: var(--ink-2) !important; border-color: var(--line) !important; }
+
+/* ------------------------------------------------------------------ the pause card: a gilt frame, where he is, how the ride stands, then the choices */
+.pause-card { width: min(92vw, 400px); gap: 0; padding: 30px 26px 22px; border: 0; background: radial-gradient(ellipse 120% 70% at 50% 0%, rgba(58, 78, 160, .34), rgba(10, 14, 34, 0) 70%), linear-gradient(180deg, rgba(12, 17, 42, .95), rgba(5, 8, 22, .97)); box-shadow: 0 0 0 1px rgba(40, 26, 4, .9), 0 40px 100px rgba(0, 0, 0, .65); }
+.pause-card::before { left: 0; top: 0; width: auto; height: auto; margin: 0; inset: 0; padding: 2px; background: var(--gilt); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+.pause-card::after { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(240, 212, 138, .22); pointer-events: none; }
+.pc-k { font: 400 12px/1.3 var(--sans); letter-spacing: .18em; color: var(--gold); opacity: .9; }
+html:lang(en) .pc-k { font: italic 500 15px/1.3 var(--display); letter-spacing: .02em; }
+.pause-card h2 { margin-top: 8px; font-size: 26px; }
+.pc-orn { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px 0 16px; color: var(--gold); font-size: 11px; line-height: 1; }
+.pc-orn i { width: 64px; height: 1px; background: linear-gradient(90deg, rgba(240, 212, 138, 0), rgba(240, 212, 138, .8)); }
+.pc-orn i:last-child { transform: scaleX(-1); }
+.pc-stats { align-self: stretch; display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 18px; border-top: 1px solid rgba(240, 212, 138, .16); border-bottom: 1px solid rgba(240, 212, 138, .16); }
+.pc-stats > div { padding: 12px 4px 11px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pc-stats > div + div { border-left: 1px solid rgba(240, 212, 138, .16); }
+.pc-stats b { font: 500 24px/1 var(--display); color: #fff; font-variant-numeric: lining-nums tabular-nums; }
+.pc-stats span { font: 400 11px/1 var(--sans); letter-spacing: .14em; color: rgba(240, 212, 138, .86); }
+html:lang(en) .pc-stats span { font: 500 9px/1 var(--label); letter-spacing: .2em; text-transform: uppercase; }
+.pause-card .btn.primary { align-self: stretch; padding: 15px 20px; font-size: 15px; letter-spacing: .3em; }
+.pc-grid { align-self: stretch; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.pc-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 72px; padding: 10px 2px 9px; font: 400 12px/1.25 var(--sans); letter-spacing: .06em; color: var(--ink); border: 1px solid rgba(240, 212, 138, .26); background: rgba(240, 212, 138, .05); transition: border-color .2s, background .2s, color .2s; }
+html:lang(en) .pc-tile { font: 500 9.5px/1.3 var(--label); letter-spacing: .1em; text-transform: uppercase; }
+.pc-tile::before { font: 500 20px/1 var(--display); color: var(--gold); letter-spacing: 0; text-transform: none; }
+#btnPauseLang::before { content: "文"; font-family: var(--serif); font-size: 18px; }
+#btnPauseSound::before { content: "♪"; }
+#btnPauseHow::before { content: "?"; font-style: italic; }
+#btnPauseShare::before { content: "✦"; font-size: 17px; }
+.pc-tile:hover { border-color: var(--gold); background: rgba(240, 212, 138, .12); color: #fff3cf; }
+.pc-tile:active { transform: scale(.97); }
+/* ending the ride is the one destructive choice: vermilion, set apart at the foot of the card */
+.pc-end { align-self: center; margin-top: 16px; padding: 9px 22px; font: 400 13px/1 var(--sans); letter-spacing: .22em; color: #f08a72; border: 1px solid rgba(232, 106, 82, .6); background: rgba(120, 28, 18, .26); transition: color .2s, border-color .2s, background .2s; }
+html:lang(en) .pc-end { font: 500 11px/1 var(--label); letter-spacing: .2em; text-transform: uppercase; }
+.pc-end:hover { color: #ffd2c6; border-color: #f08a72; background: rgba(160, 40, 26, .42); }
+.btn.gal-link.busy { opacity: .7; pointer-events: none; }

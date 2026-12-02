@@ -429,6 +429,16 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!/c\.rotate\(ph\)/.test(g) || !/const ph = Math\.PI \+ P\.yaw|ph = Math\.PI \+ P\.yaw/.test(g)) report(`${gameFile}：小地图要跟着人转向（drawLiveMini 里按 P.yaw 旋转）。`);
 }
 
+// 画廊：菜单能走进去，走到画前能穿越到对应关卡，没解锁的画不能进；步行时也能跳。
+{
+  const g = read(gameFile) ?? '', html = read(htmlFile) ?? '';
+  for (const id of ['btnGalleryWalk', 'galPrompt', 'galBack', 'galTitle']) if (!html.includes(`id="${id}"`)) report(`index.html 缺少画廊用的 #${id}。`);
+  if (!g.includes('async function enterGallery()') || !g.includes("if (state === 'gallery') { updateGallery3D(dt); return; }") || !g.includes('if (sp.locked) { toast(t(\'galLocked\')')) report(`${gameFile}：画廊要保留 enterGallery / updateGallery3D，未解锁的画只提示、不放行。`);
+  if (!g.includes("rej(new Error('walking model: timed out'))") || !g.includes('walkerLoading = null; return null;')) report(`${gameFile}：步行模型的下载要有时限，超时或失败后清掉 walkerLoading，下次点击重新下载，否则慢网下画廊会一直进不去。`);
+  if (!g.includes('P.vy = P.walk ? 9.5 : 12')) report(`${gameFile}：步行时按跳跃键也要能跳（actDown 里 P.walk 也起跳）。`);
+  if (!g.includes('w.ph += dt * sp / stride * TAU')) report(`${gameFile}：走路的步频要按走过的距离算（sp / stride），否则脚会在地上打滑。`);
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

@@ -42,7 +42,7 @@ const secretsHere = (pid) => { const all = SECRETS[pid] || [], got = secretsGot(
 // ------------------------------------------------------------------ i18n
 const T = {
   zh: {
-    privacy: '隐私政策', getApp: '下载 App', walkOff: '下车', walkOn: '上车', walkFail: '这会儿下不了车，稍后再试', coachWalk: '下车走走：可以慢慢看画里的细节',
+    privacy: '隐私政策', getApp: '下载 App', galleryWalk: '走进画廊', galTitle: '提奥的画廊', galBack: '离开画廊', galHint: '走到一幅画前，就能走进画里', galLoading: '正在开门…', galFail: '画廊的门没打开，再点一次试试', galEnter: (n) => `走进《${n}》`, galLocked: (n) => `还没解锁 · 先点亮《${n}》`, galLockedShort: '未解锁', walkOff: '下车', walkOn: '上车', act2Walk: '步行中', act2WalkKey: '空格', walkFail: '这会儿下不了车，稍后再试', coachWalk: '下车走走：可以慢慢看画里的细节',
     shopContact: '广告合作', shopContactSubject: '星涡信使广告合作',
     tagline: '骑着自行车，走进梵高的画', start: '进入画中', gallery: '画册', how: '玩法', best: '最高分', galleryCount: '已入画',
     ok: '明白了', back: '返回', paused: '暂停', resume: '继续', menu: '主菜单', finish: '结束骑行',
@@ -76,7 +76,7 @@ const T = {
     streak: '连送', night: (n) => `第 ${n} 夜`, needStar: (n) => `每间小屋要 5 颗星光，还差 ${n} 颗`, firstTip: '顺着箭头收星光，攒够 5 颗去点亮小屋'
   },
   en: {
-    privacy: 'Privacy', getApp: 'Get the App', walkOff: 'Walk', walkOn: 'Ride', walkFail: 'Could not get off just now. Try again in a moment', coachWalk: 'Get off and stroll: take in the painting up close',
+    privacy: 'Privacy', getApp: 'Get the App', galleryWalk: 'Walk into the gallery', galTitle: "Théo's Gallery", galBack: 'Leave the gallery', galHint: 'Walk up to a painting to step into it', galLoading: 'Opening the door…', galFail: 'The gallery door did not open. Please try again', galEnter: (n) => `Step into ${n}`, galLocked: (n) => `Locked · light up ${n} first`, galLockedShort: 'locked', walkOff: 'Walk', walkOn: 'Ride', act2Walk: 'on foot', act2WalkKey: 'SPACE', walkFail: 'Could not get off just now. Try again in a moment', coachWalk: 'Get off and stroll: take in the painting up close',
     shopContact: 'Advertising inquiries', shopContactSubject: 'Swirlstar Courier advertising inquiry',
     tagline: 'Cycle into the paintings of Van Gogh', start: 'Step into the painting', gallery: 'Gallery', how: 'How to play', best: 'Best', galleryCount: 'Paintings',
     ok: 'Got it', back: 'Back', paused: 'Paused', resume: 'Resume', menu: 'Menu', finish: 'End ride',
@@ -2272,13 +2272,15 @@ async function loadBikeModel(r) {
 }
 async function loadFigure(r) { await loadRiderModel(r); if (r.model) await loadBikeModel(r); } // the bicycle is only swapped under the sculpted rider: the hand-built pair stays a matched pair
 // ---- on foot: the same Vincent, standing (modelled from the same design in an A-pose and given arms and legs), for getting off the bicycle and for walking into shops
-const WALK_MODEL = { url: 'assets/models/vincent-walk.glb?v=2', k: 1.92 };
-let walker = null, walkerLoading = null;
+const WALK_MODEL = { url: 'assets/models/vincent-walk.glb?v=3', k: 1.92, sole: .09 }; // sole: his boots stand on the paint, not in it
+let walker = null, walkerLoading = null, walkerTries = 0;
 const WALK_TWIST = [new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(.078, -.155, .02).normalize(), .45), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(-.068, -.155, .02).normalize(), -.45)];
 function loadWalker() {
   if (walker) return Promise.resolve(walker); if (walkerLoading) return walkerLoading;
   walkerLoading = (async () => { try {
-    const { GLTFLoader } = await import('./vendor/GLTFLoader.js'); const gltf = await new GLTFLoader().loadAsync(WALK_MODEL.url);
+    const { GLTFLoader } = await import('./vendor/GLTFLoader.js');
+    // a slow line gets a minute; a request that never answers is given up, and the next try starts a fresh one (walkerLoading is cleared in the catch below)
+    const gltf = await Promise.race([new GLTFLoader().loadAsync(WALK_MODEL.url + (walkerTries++ ? '&r=' + walkerTries : '')), new Promise((_, rej) => setTimeout(() => rej(new Error('walking model: timed out')), 60000))]);
     const B = {}; let mesh = null; gltf.scene.traverse((o) => { if (o.isBone) B[o.name] = o; if (o.isSkinnedMesh) mesh = o; });
     if (!mesh || ['body', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR', 'armL', 'foreL', 'armR', 'foreR'].some((n) => !B[n])) throw new Error('walking model: mesh or bones missing');
     const map = mesh.material.map; if (!map || !map.image) throw new Error('walking model: colour texture missing');
@@ -2288,16 +2290,21 @@ function loadWalker() {
   } catch (err) { console.warn('walking model not loaded', err); walkerLoading = null; return null; } })();
   return walkerLoading;
 }
-function poseWalker(w, ph, amp) { // a walk cycle: legs swing and bend, arms swing the other way, the body rises on each step; amp 0 = standing easy
-  const B = w.B, s = Math.sin(ph), c = Math.cos(ph);
-  B.thighL.rotation.x = -s * .62 * amp; B.thighR.rotation.x = s * .62 * amp;
-  B.shinL.rotation.x = (Math.max(0, c) * .95 + .05) * amp; B.shinR.rotation.x = (Math.max(0, -c) * .95 + .05) * amp; // the knee folds as the leg comes forward
-  B.footL.rotation.x = -Math.max(0, c) * .3 * amp; B.footR.rotation.x = -Math.max(0, -c) * .3 * amp;
-  // the arms hang at his sides (the model stands with them held out) and swing against the legs
-  B.armL.rotation.set(s * .5 * amp, 0, -.62); B.armR.rotation.set(-s * .5 * amp, 0, .62);
-  B.foreL.rotation.set(-.18 - Math.max(0, s) * .35 * amp, 0, -.06); B.foreR.rotation.set(-.18 - Math.max(0, -s) * .35 * amp, 0, .06);
+function poseWalker(w, ph, amp, run = 0, air = 0) { // a walk cycle built the way a person walks: the stride matches the ground covered, the hips drop as the legs part,
+  // the leg that swings forward folds at the knee, heel first and toe last, and each arm swings against its own leg. run 0..1 leans him into a jog; air 0..1 tucks him for a jump
+  const B = w.B, s = Math.sin(ph), c = Math.cos(ph), A = (.4 + .3 * run) * amp, K = (.85 + .6 * run) * amp;
+  B.thighL.rotation.x = -s * A - .05 * amp; B.thighR.rotation.x = s * A - .05 * amp;
+  B.shinL.rotation.x = Math.max(0, c) * K + Math.max(0, -s) * .22 * amp + .04; B.shinR.rotation.x = Math.max(0, -c) * K + Math.max(0, s) * .22 * amp + .04; // folds as it comes through; the trailing heel lifts
+  B.footL.rotation.x = (-Math.max(0, s) * .32 + Math.max(0, -s) * .28) * amp; B.footR.rotation.x = (-Math.max(0, -s) * .32 + Math.max(0, s) * .28) * amp; // toes up to land, down to push off
+  const sw = (.42 + .45 * run) * amp, el = .22 + .55 * run * amp; // arms hang at his sides (the model stands with them held out), swing against the legs, and bend more the faster he goes
+  B.armL.rotation.set(s * sw + .1, 0, -.6); B.armR.rotation.set(-s * sw + .1, 0, .6);
+  B.foreL.rotation.set(-el - Math.max(0, -s) * .3 * amp, 0, -.05); B.foreR.rotation.set(-el - Math.max(0, s) * .3 * amp, 0, .05);
   B.foreL.quaternion.multiply(WALK_TWIST[0]); B.foreR.quaternion.multiply(WALK_TWIST[1]); // palms turned in to his trouser legs, not splayed backwards
-  B.body.position.y = w.bodyY + Math.abs(c) * .012 * amp; B.body.rotation.y = s * .07 * amp; B.body.rotation.x = .04 * amp;
+  B.body.position.y = w.bodyY - s * s * .52 * (1 - Math.cos(A)) + Math.abs(c) * .006 * amp; // hips sink as the legs part, rise as they pass
+  B.body.rotation.set((.03 + .1 * run) * amp, s * .08 * amp, c * .025 * amp);
+  if (air > 0) { const a = air; // off the ground: knees up, arms out a little
+    B.thighL.rotation.x = lerp(B.thighL.rotation.x, -.75, a); B.thighR.rotation.x = lerp(B.thighR.rotation.x, -.35, a); B.shinL.rotation.x = lerp(B.shinL.rotation.x, 1.15, a); B.shinR.rotation.x = lerp(B.shinR.rotation.x, .8, a);
+    B.armL.rotation.set(lerp(B.armL.rotation.x, -.5, a), 0, lerp(-.6, -.25, a)); B.armR.rotation.set(lerp(B.armR.rotation.x, -.5, a), 0, lerp(.6, .25, a)); B.body.position.y = lerp(B.body.position.y, w.bodyY, a); }
 }
 function setWalk(on) { // off the bicycle and back on. The bicycle waits where he left it; getting back on brings it to him (it is his painting, after all)
   if (state !== 'play' || on === !!P.walk) return;
@@ -2309,12 +2316,15 @@ function setWalk(on) { // off the bicycle and back on. The bicycle waits where h
 }
 function resetWalk() { P.walk = false; P.park = null; if (walker) walker.g.visible = false; if (rider) riderOnBike(true); $('#btnWalk')?.classList.remove('on'); refreshWalkBtn(); } // every new ride and every new painting starts on the bicycle
 function refreshWalkBtn() { const b = $('#btnWalk'); if (b) b.textContent = t(P.walk ? 'walkOn' : 'walkOff');
-  const a1 = $('#btnAct .a1'), a2 = $('#btnAct .a2'); if (a1 && a2) { a1.textContent = P.walk ? t('walkOn') : t('act1'); a2.textContent = P.walk ? '' : t(hasKeys ? 'act2Key' : 'act2'); } } // on foot the big button gets him back on the bicycle
+  const a2 = $('#btnAct .a2'); if (a2) a2.textContent = P.walk ? t(hasKeys ? 'act2WalkKey' : 'act2Walk') : t(hasKeys ? 'act2Key' : 'act2'); } // on foot the big button is a plain jump
 function updateWalker(dt) {
   if (!walker || !P.walk) return; const w = walker, sp = Math.abs(P.speed);
-  w.amp = lerp(w.amp, clamp(sp / 3.2, 0, 1), clamp(dt * 8, 0, 1)); w.ph += dt * (2.2 + sp * 1.25) * Math.sign(P.speed || 1);
-  poseWalker(w, w.ph, w.amp);
-  w.g.position.set(P.x, P.y + (W && W.village ? ROAD_LIFT : 0), P.z); w.g.rotation.y = P.yaw;
+  w.amp = lerp(w.amp, clamp(sp / 1.6, 0, 1), clamp(dt * 9, 0, 1)); const run = clamp((sp - 3.4) / 2, 0, 1); w.run = lerp(w.run || 0, run, clamp(dt * 5, 0, 1));
+  const stride = lerp(1.7, 3.3, clamp(sp / 5.4, 0, 1)); w.ph += dt * sp / stride * TAU * Math.sign(P.speed || 1); // one full cycle (two steps) for every stride of ground: the feet do not slide
+  w.air = lerp(w.air || 0, P.onGround ? 0 : 1, clamp(dt * 12, 0, 1));
+  poseWalker(w, w.ph, w.amp, w.run, w.air);
+  w.lift = lerp(w.lift || 0, !P.onGround ? 0 : W.village ? ROAD_LIFT : W.country && W.country.near(P.x, P.z, 1.2) ? ROAD_LIFT + .08 : 0, clamp(dt * 8, 0, 1)); // streets and field paths lie a little above the ground
+  w.g.position.set(P.x, P.y + w.lift + WALK_MODEL.sole, P.z); w.g.rotation.y = P.yaw;
 }
 function riderIK(r) { // two-bone reach for each leg: the ankle goes over its pedal, the knee points forward and a little out
   const { holder, B, k } = r.model, M = RIDER_MODEL, V = ikV;
@@ -2437,6 +2447,7 @@ window.addEventListener('keydown', (e) => {
   if (e.repeat) return; input.keys[e.code] = true;
   if (e.code === 'Space') { const tag = document.activeElement?.tagName; if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT') return; e.preventDefault(); if (state === 'menu') { if (!document.querySelector('.modal:not(.hidden)')) startGame(); } else actDown(); }
   if ((e.code === 'KeyE' || e.code === 'Enter') && state === 'play' && shopNear) { e.preventDefault(); enterShop(); }
+  if (state === 'gallery') { const tag = document.activeElement?.tagName, onCtl = tag === 'BUTTON' || tag === 'A'; if (e.code === 'KeyE' || ((e.code === 'Enter' || e.code === 'Space') && !onCtl)) { e.preventDefault(); galleryAct(); } else if (e.code === 'Escape') leaveGallery(); return; } // a focused button keeps its own Enter
   if (e.code === 'KeyF' && state === 'play') { setWalk(!P.walk); return; }
   if (e.code === 'KeyM' && (state === 'play' || bigMap.open)) { bigMap.toggle(); return; }
   if (e.code === 'Escape' && bigMap.open) { bigMap.hide(); return; }
@@ -2447,7 +2458,7 @@ document.addEventListener('gesturestart', (e) => e.preventDefault());
 window.addEventListener('blur', () => { input.keys = {}; input.steer = 0; input.throttle = 0; input.act = false; joyId = null; joyRest(); btnAct.classList.remove('on'); });
 renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
 
-function actDown() { if (state !== 'play') return; if (P.walk) { setWalk(false); return; } input.act = true; input.actT = 0; if (P.onGround) { P.vy = 12; P.onGround = false; AU.play('jump'); } } // on foot the big button puts him back on the bicycle
+function actDown() { if (state !== 'play') return; input.act = true; input.actT = 0; if (P.onGround) { P.vy = P.walk ? 9.5 : 12; P.onGround = false; AU.play('jump'); } } // on foot he jumps too (no flying without the bicycle)
 function actUp() { input.act = false; }
 
 // ------------------------------------------------------------------ game state
@@ -2627,7 +2638,8 @@ function applyLang() {
   if (hasKeys) $('#btnAct .a2').textContent = t('act2Key');
   if (shopNear && !$('#shopPrompt').classList.contains('hidden')) setShopPrompt(shopNear.def);
   liveSigns.forEach((sg) => sg.repaint()); // shop signs in the street follow the language too
-  refreshWalkBtn();
+  refreshWalkBtn(); if (GAL.g) { refreshGalleryCards(); GAL.near = null; }
+  if (state === 'paused') fillPause();
   $('#coach').classList.remove('on'); $('#toast').classList.remove('show'); // a tip already on screen would stay in the old language: let it go
   refreshMenu(); buildGallery(); if (W) updateHUD(true); fitMenu(); fillFeedback();
 }
@@ -2792,7 +2804,8 @@ function resetWorldItems() {
   W.rings.forEach((r) => { r.done = false; r.mesh.visible = true; r.hal.visible = true; });
   W.portal.open = false; W.portal.g.visible = false; W.portal.g.scale.setScalar(.01);
 }
-function pauseGame() { if (state !== 'play') return; state = 'paused'; show(el.pause); }
+function pauseGame() { if (state !== 'play') return; state = 'paused'; fillPause(); show(el.pause); }
+function fillPause() { if (!W || !$('#pauseK')) return; $('#pauseK').textContent = `${t('night')(night)} · ${W.p.title[lang]}`; $('#pScore').textContent = Math.floor(score); $('#pLit').textContent = `${W.houses.filter((h) => h.lit).length}/${W.houses.length}`; const [n, tot] = loreCount(W.p.id); $('#pLore').textContent = `${n}/${tot}`; } // the pause card says where he is and how the ride stands
 function resumeGame() { if (state !== 'paused') return; state = 'play'; hide(el.pause); hide(el.how); clock.getDelta(); }
 function finishRide() {
   state = 'over'; rideId++; hide(el.pause); playUI.forEach(hide);
@@ -3094,6 +3107,7 @@ function updateLore() {
     if (k.lo.at === 'sky' ? P.y - height(P.x, P.z) > 70 : k.air ? d2 + (k.y - P.y) ** 2 < 15 * 15 : d2 < 5.5 * 5.5) { showLore(k); break; } }
 }
 function setHouseLit(h, lit) {
+  if (state === 'paused') setTimeout(fillPause, 0);
   h.lit = lit; h.winMat.map = lit ? TX.window : TX.windowDark; h.winMat.color.setRGB(lit ? 2.6 : 1, lit ? 2.0 : 1, lit ? 1.1 : 1); h.winMat.needsUpdate = true;
   if (h.facMat) { h.facMat.color.set(lit ? '#c8cee8' : '#56628e'); h.facMat.emissiveIntensity = lit ? 1 : 0; }
   if (W && W.houses.includes(h)) bakeLights(W); // a sleeping house is its own painting gone cold and blue
@@ -3126,6 +3140,7 @@ let time = 0;
 const fwd = new THREE.Vector3();
 function update(dt) {
   time += dt; windUniform.value = time;
+  if (state === 'gallery') { updateGallery3D(dt); return; }
   if (!W) return;
   W.anim.forEach((f) => f(dt, time));
   const playing = state === 'play' && !transitioning;
@@ -3142,7 +3157,7 @@ function update(dt) {
   const cruise = P.flying ? 20 : 13;
   const airborne = P.flying || !P.onGround;
   P.unstick = Math.max(0, (P.unstick || 0) - dt);
-  const target = P.walk ? (thr > 0 ? 2.4 + thr * 4.2 : thr < -.25 ? thr * 2.2 : 0) : airborne ? Math.max(0, thr >= 0 ? cruise + thr * 12 : cruise * (1 + thr * 1.1)) : P.unstick > 0 ? -6.5 : thr > 0 ? 9 + thr * 15 : thr < -.25 ? thr * 7 : 0; // pull back / S: roll backwards (on foot: a stroll)
+  const target = P.walk ? (thr > 0 ? 1.8 + thr * 3.6 : thr < -.25 ? thr * 1.8 : 0) : airborne ? Math.max(0, thr >= 0 ? cruise + thr * 12 : cruise * (1 + thr * 1.1)) : P.unstick > 0 ? -6.5 : thr > 0 ? 9 + thr * 15 : thr < -.25 ? thr * 7 : 0; // pull back / S: roll backwards (on foot: a stroll)
   P.speed = lerp(P.speed, target, clamp(dt * (P.walk ? 7 : P.unstick > 0 ? 6 : thr < 0 ? 3.2 : thr > 0 || airborne ? 1.5 : .8), 0, 1));
   if (state === 'shop') P.speed = 0;
   if (waterAt(P.x, P.z) && P.onGround) P.speed = Math.min(P.speed, 7);
@@ -3159,7 +3174,7 @@ function update(dt) {
   }
 
   // flight
-  if (input.act && playing) { input.actT += dt; if (!P.onGround && P.energy > 0.02) { if (!P.flying) { P.flying = true; AU.play('fly'); } } else if (!P.onGround && P.energy <= 0.02 && input.actT < .1) toast(t('noEnergy'), 1200); }
+  if (input.act && playing && !P.walk) { input.actT += dt; if (!P.onGround && P.energy > 0.02) { if (!P.flying) { P.flying = true; AU.play('fly'); } } else if (!P.onGround && P.energy <= 0.02 && input.actT < .1) toast(t('noEnergy'), 1200); }
   if (P.flying && (!input.act || P.energy <= 0)) P.flying = false;
 
   const ground = height(P.x, P.z);
@@ -3169,7 +3184,7 @@ function update(dt) {
     P.vy = lerp(P.vy, climb, clamp(dt * 3, 0, 1));
   } else if (!P.onGround) {
     P.vy -= 30 * dt;
-    if (input.act && P.vy < 0) P.vy = Math.max(P.vy, -6); // gentle glide while holding
+    if (input.act && !P.walk && P.vy < 0) P.vy = Math.max(P.vy, -6); // gentle glide while holding
   }
   fwd.set(Math.sin(P.yaw), 0, Math.cos(P.yaw));
   let nx = P.x + fwd.x * P.speed * dt, nz = P.z + fwd.z * P.speed * dt;
@@ -3496,11 +3511,113 @@ function watchQuality(raw) {
   }
   if (avg > 1 / 38) { Q.base = avg; Q.undo = qualityStep(); if (!Q.undo) Q.done = true; }
 }
+
+// ------------------------------------------------------------------ Théo's gallery: a room to walk through, the paintings hung in gilt frames; step up to one and walk into it
+// (Theo van Gogh, his brother, was an art dealer. The room borrows the palette of "The Bedroom": lilac walls, red-brown boards.)
+const GAL = { g: null, on: false, x: 0, z: 0, yaw: 0, speed: 0, spots: [], near: null, L: 50, Wd: 16, H: 8.5, fog: null, cards: [] };
+function galleryCard(i, locked) { // the little label under each frame, in the current language
+  const p = PAINTINGS[i], cv = mkCanvas(512, 160), c = cv.getContext('2d'); c.fillStyle = '#f4ecd8'; c.fillRect(0, 0, 512, 160); c.strokeStyle = '#b98634'; c.lineWidth = 6; c.strokeRect(5, 5, 502, 150);
+  c.fillStyle = '#1b1c3a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 ${lang === 'zh' ? 54 : 44}px "Songti SC", "Noto Serif SC", "Playfair Display", Georgia, serif`; let nm = p.title[lang]; while (c.measureText(nm).width > 470) { c.font = c.font.replace(/(\d+)px/, (m, n) => (n - 4) + 'px'); } c.fillText(nm, 256, 62);
+  const [n, tot] = loreCount(p.id); c.fillStyle = '#8a5a12'; c.font = 'italic 500 34px "Playfair Display", Georgia, serif'; c.fillText(locked ? `${p.year} · ${t('galLockedShort')}` : `${p.year} · ${t('loreKicker')} ${n}/${tot}`, 256, 118);
+  return cv;
+}
+function buildGallery3D() {
+  const keep = rs, g = new THREE.Group(), L = GAL.L, Wd = GAL.Wd, H = GAL.H, basic = (map, extra = {}) => new THREE.MeshBasicMaterial({ map, ...extra });
+  const planks = (() => { rs = 4411; const cv = mkCanvas(512, 512), c = cv.getContext('2d'); c.fillStyle = '#8a4a2a'; c.fillRect(0, 0, 512, 512); c.lineCap = 'round';
+    for (let k = 0; k < 900; k++) brush(c, rr(0, 512), rr(0, 512), rr(-.06, .06) + Math.PI / 2, rr(40, 120), rr(5, 11), pick(['#9a5632', '#7a3f24', '#a8663a', '#6b3520', '#b5723f', '#8f4c2c']));
+    c.strokeStyle = 'rgba(40,18,8,.55)'; c.lineWidth = 3; for (let x = 0; x <= 512; x += 64) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 512); c.stroke(); } const t = texFrom(cv, 1); t.repeat.set(Wd / 8, L / 8); return t; })();
+  const plaster = (rep) => { rs = 5527; const cv = mkCanvas(512, 512), c = cv.getContext('2d'); c.fillStyle = '#9fb0d8'; c.fillRect(0, 0, 512, 512); c.lineCap = 'round';
+    for (let k = 0; k < 1100; k++) brush(c, rr(0, 512), rr(0, 512), rr(-.5, .5), rr(18, 46), rr(5, 10), pick(['#aebde2', '#8fa2cf', '#b9c6e8', '#8698c6', '#a6b4dc', '#96a8d4']));
+    const gr = c.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, 'rgba(20,20,60,.28)'); gr.addColorStop(.35, 'rgba(20,20,60,0)'); gr.addColorStop(.72, 'rgba(20,20,60,0)'); gr.addColorStop(.74, 'rgba(30,60,70,.55)'); gr.addColorStop(1, 'rgba(22,48,58,.7)'); c.fillStyle = gr; c.fillRect(0, 0, 512, 512); // shade under the ceiling, a darker dado below
+    c.fillStyle = '#3a2416'; c.fillRect(0, 372, 512, 7); c.fillRect(0, 498, 512, 14); const t = texFrom(cv, 1); t.repeat.set(rep, 1); return t; };
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(Wd, L), basic(planks)); floor.rotation.x = -Math.PI / 2; g.add(floor);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(Wd, L), new THREE.MeshBasicMaterial({ color: '#d9cfae' })); ceil.rotation.x = Math.PI / 2; ceil.position.y = H; g.add(ceil);
+  const wall = (w, x, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, H), basic(plaster(w / 9))); m.position.set(x, H / 2, z); m.rotation.y = ry; g.add(m); };
+  wall(L, -Wd / 2, 0, Math.PI / 2); wall(L, Wd / 2, 0, -Math.PI / 2); wall(Wd, 0, L / 2, Math.PI); wall(Wd, 0, -L / 2, 0);
+  const gold = basic(TX.gold), dark = new THREE.MeshBasicMaterial({ color: '#2a1a10' }), glowT = (() => { const cv = mkCanvas(128, 128), c = cv.getContext('2d'), gr = c.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(255,236,170,.55)'); gr.addColorStop(1, 'rgba(255,236,170,0)'); c.fillStyle = gr; c.fillRect(0, 0, 128, 128); return texFrom(cv); })();
+  GAL.spots = []; GAL.cards = [];
+  const hang = (i, x, z, ry) => { // one painting: a pool of light on the wall, the canvas, four gilt bars, a card below
+    const rec = paintImgs[i], asp = rec.ok ? rec.img.naturalWidth / rec.img.naturalHeight : 1.26, ph = asp > 1.1 ? 3.5 : 4.3, pw = Math.min(5.6, ph * asp), hgt = pw / asp, o = new THREE.Group(); o.position.set(x, 4.25, z); o.rotation.y = ry;
+    const gl = new THREE.Mesh(new THREE.PlaneGeometry(pw * 2.3, hgt * 2.4), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, depthWrite: false })); gl.position.z = .02; o.add(gl);
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(pw, hgt), new THREE.MeshBasicMaterial({ map: galleryArtTex(i), color: '#ffffff' })); art.position.z = .14; art.userData.real = rec.ok; o.add(art);
+    const fw = .34; for (const [bx, by, bw, bh] of [[0, hgt / 2 + fw / 2, pw + fw * 2, fw], [0, -hgt / 2 - fw / 2, pw + fw * 2, fw], [-pw / 2 - fw / 2, 0, fw, hgt], [pw / 2 + fw / 2, 0, fw, hgt]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, .3), gold); b.position.set(bx, by, .15); o.add(b); }
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(pw + fw * 2 + .16, hgt + fw * 2 + .16), dark); back.position.z = .05; o.add(back);
+    const card = new THREE.Mesh(new THREE.PlaneGeometry(2.3, .72), new THREE.MeshBasicMaterial({ map: texFrom(galleryCard(i, false)) })); card.position.set(0, -hgt / 2 - fw - .75, .08); o.add(card);
+    g.add(o); const nx = Math.sin(ry), nz = Math.cos(ry); GAL.spots.push({ i, x: x + nx * 2.6, z: z + nz * 2.6, face: Math.atan2(-nx, -nz), art, card }); };
+  const zs = [-L / 2 + 13, -L / 2 + 25, -L / 2 + 37];
+  [0, 2, 4].forEach((i, k) => hang(i, -Wd / 2 + .02, zs[k], Math.PI / 2)); [1, 3, 5].forEach((i, k) => hang(i, Wd / 2 - .02, zs[k], -Math.PI / 2));
+  { // the far wall: an empty gilt frame for the paintings still to come
+    const o = new THREE.Group(); o.position.set(0, 4.3, L / 2 - .02); o.rotation.y = Math.PI; const pw = 4.6, hgt = 3.6, fw = .34;
+    const cv = mkCanvas(256, 200), c = cv.getContext('2d'), gr = c.createLinearGradient(0, 0, 0, 200); gr.addColorStop(0, '#0d1a45'); gr.addColorStop(1, '#2a3a74'); c.fillStyle = gr; c.fillRect(0, 0, 256, 200); const sg = c.createRadialGradient(128, 110, 4, 128, 110, 70); sg.addColorStop(0, '#ffe9a0'); sg.addColorStop(.25, '#f0c860'); sg.addColorStop(1, 'rgba(240,200,96,0)'); c.fillStyle = sg; c.fillRect(0, 0, 256, 200);
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(pw, hgt), basic(texFrom(cv))); art.position.z = .14; o.add(art);
+    for (const [bx, by, bw, bh] of [[0, hgt / 2 + fw / 2, pw + fw * 2, fw], [0, -hgt / 2 - fw / 2, pw + fw * 2, fw], [-pw / 2 - fw / 2, 0, fw, hgt], [pw / 2 + fw / 2, 0, fw, hgt]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, .3), gold); b.position.set(bx, by, .15); o.add(b); } g.add(o); }
+  { // the way out: a door with the evening behind it; two benches down the middle of the room
+    const door = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 5.6), new THREE.MeshBasicMaterial({ color: '#ffd98a' })); door.position.set(0, 2.8, -L / 2 + .03); g.add(door);
+    for (const [bx, by, bw, bh] of [[0, 5.75, 3.9, .34], [-1.78, 2.8, .34, 5.6], [1.78, 2.8, .34, 5.6]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, .3), new THREE.MeshBasicMaterial({ color: '#7fa08a' })); b.position.set(bx, by, -L / 2 + .15); g.add(b); }
+    const woodT = texFrom(strokeTile(['#c79a3e', '#b5862f', '#d8ad55', '#a87726', '#e0bb66'], 260, 128, 0, .12, [18, 40], [4, 8], 77), 1), woodDT = texFrom(strokeTile(['#6a4420', '#7a5228', '#5a3818', '#86602e'], 260, 128, 0, .12, [18, 40], [4, 8], 78), 1);
+    const wood = new THREE.MeshBasicMaterial({ map: woodT }), woodD = new THREE.MeshBasicMaterial({ map: woodDT });
+    for (let bz = -L / 2 + 5; bz < L / 2; bz += 8) { const beam = new THREE.Mesh(new THREE.BoxGeometry(Wd, .45, .6), woodD); beam.position.set(0, H - .22, bz); g.add(beam); } // beams across the ceiling
+    const lampT = (() => { const cv = mkCanvas(128, 128), c = cv.getContext('2d'), gr = c.createRadialGradient(64, 64, 2, 64, 64, 64); gr.addColorStop(0, 'rgba(255,244,200,1)'); gr.addColorStop(.18, 'rgba(255,224,140,.75)'); gr.addColorStop(1, 'rgba(255,214,120,0)'); c.fillStyle = gr; c.fillRect(0, 0, 128, 128); return texFrom(cv); })();
+    for (let bz = -L / 2 + 9; bz < L / 2; bz += 12) { const rod = new THREE.Mesh(new THREE.BoxGeometry(.08, 1.5, .08), woodD); rod.position.set(0, H - .95, bz); g.add(rod); // a hanging lamp between the beams
+      const bulb = new THREE.Sprite(new THREE.SpriteMaterial({ map: lampT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); bulb.scale.set(3.4, 3.4, 1); bulb.position.set(0, H - 1.8, bz); g.add(bulb);
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ map: lampT, transparent: true, depthWrite: false, opacity: .28, blending: THREE.AdditiveBlending })); pool.rotation.x = -Math.PI / 2; pool.position.set(0, .03, bz); g.add(pool); }
+    { const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.2, L - 14), new THREE.MeshBasicMaterial({ map: texFrom(strokeTile(['#3a4f9a', '#2f437f', '#4459a6', '#28386c', '#35488c'], 420, 256, 1.2, 1.4, [10, 26], [4, 7], 79), 1) })); rug.material.map.repeat.set(1, 6); rug.rotation.x = -Math.PI / 2; rug.position.set(0, .02, 1); g.add(rug); } // a long blue runner down the room
+    for (const bz of [-L / 2 + 19, -L / 2 + 31]) { const seat = new THREE.Mesh(new THREE.BoxGeometry(1.5, .22, 4.4), wood); seat.position.set(0, 1.0, bz); g.add(seat); for (const lz of [-1.9, 1.9]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.0, .22), woodD); leg.position.set(0, .5, bz + lz); g.add(leg); } } }
+  g.add(new THREE.HemisphereLight('#fff2d6', '#8a6a58', 1.5)); // for Vincent himself: the room is painted, he is lit
+  g.traverse((o) => { o.userData.noPaint = true; }); g.visible = false; scene.add(g); GAL.g = g; rs = keep;
+}
+function galleryArtTex(i) { // the painting itself, or the game's own painterly stand-in while the real one has not arrived
+  const rec = paintImgs[i], tx = rec.ok ? new THREE.Texture(rec.img) : texFrom(proceduralSkyCanvas(PAINTINGS[i], 3 + i)); tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true; return tx; }
+function refreshGalleryCards() { if (!GAL.g) return; const un = store.get('unlocked', []); for (const sp of GAL.spots) {
+    if (!sp.art.userData.real && paintImgs[sp.i].ok) { sp.art.material.map?.dispose(); sp.art.material.map = galleryArtTex(sp.i); sp.art.material.needsUpdate = true; sp.art.userData.real = true; } /* a painting that arrived late takes its place in the frame */ const locked = sp.i !== 0 && !un.includes(PAINTINGS[sp.i].id); sp.locked = locked; sp.art.material.color.set(locked ? '#56566a' : '#ffffff'); sp.card.material.map.dispose(); sp.card.material.map = texFrom(galleryCard(sp.i, locked)); sp.card.material.needsUpdate = true; } }
+async function enterGallery() {
+  if (state !== 'menu' || GAL.busy) return; GAL.busy = true; AU.init(); const btn = $('#btnGalleryWalk'); if (btn) { btn.textContent = t('galLoading'); btn.classList.add('busy'); }
+  const w = await loadWalker(); if (w) await Promise.race([Promise.all(paintImgs.map((r) => r.p)), new Promise((r) => setTimeout(r, 6000))]);
+  GAL.busy = false; if (btn) { btn.textContent = t('galleryWalk'); btn.classList.remove('busy'); }
+  if (!w) { toast(t('galFail'), 2400); return; } // the loader gave up (it has its own time limit): the next press starts a fresh download
+  if (state !== 'menu' || document.querySelector('.modal:not(.hidden)')) return; // he opened something else while waiting: do not walk off behind it
+  if (!GAL.g) buildGallery3D(); refreshGalleryCards();
+  state = 'gallery'; GAL.on = true; hide(el.menu); GAL.x = 0; GAL.z = -GAL.L / 2 + 4; GAL.yaw = 0; GAL.speed = 0; GAL.near = null;
+  if (W) W.group.visible = false; if (rider) { rider.g.visible = false; if (rider.sh) rider.sh.visible = false; }
+  GAL.fog = scene.fog; scene.fog = null; renderer.setClearColor('#120e18'); GAL.g.visible = true; w.g.visible = true; w.amp = 0;
+  [joyZone, joyBase, $('#galBack'), $('#galTitle')].forEach(show); joyRest(); camPos.set(0, 3, GAL.z - 5); camLook.set(0, 2.4, GAL.z);
+  coach.say('gal', t('galHint'), 5200);
+}
+function leaveGallery(to) { // to: undefined = back to the menu, a number = into that painting
+  if (state !== 'gallery') return; GAL.on = false; GAL.g.visible = false; if (walker) walker.g.visible = false; scene.fog = GAL.fog; if (W) W.group.visible = true; if (rider) { rider.g.visible = true; if (rider.sh) rider.sh.visible = true; }
+  [joyZone, joyBase, $('#galBack'), $('#galTitle'), $('#galPrompt')].forEach(hide); GAL.near = null; coach.hide(); input.steer = 0; input.throttle = 0;
+  state = 'menu'; if (to === undefined) { toMenu(); return; }
+  flashEl(); startGame(to);
+}
+function flashEl() { const f = el.flash; if (!f) return; f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 520); } // the same warm flash as riding through a golden frame
+function galleryAct() { const sp = GAL.near; if (!sp || state !== 'gallery') return; if (sp.locked) { toast(t('galLocked')(PAINTINGS[sp.i - 1].title[lang]), 2200); return; } AU.play('portal'); leaveGallery(sp.i); }
+function updateGallery3D(dt) {
+  const w = walker; if (!w) return; let steer = input.steer, thr = input.throttle; const k = input.keys;
+  if (k.KeyA || k.ArrowLeft) steer = -1; if (k.KeyD || k.ArrowRight) steer = 1; if (k.KeyW || k.ArrowUp) thr = 1; if (k.KeyS || k.ArrowDown) thr = -1;
+  const target = thr > 0 ? 1.8 + thr * 3.2 : thr < -.25 ? thr * 1.8 : 0; GAL.speed = lerp(GAL.speed, target, clamp(dt * 7, 0, 1)); GAL.yaw -= steer * dt * 2.3;
+  const hx = GAL.Wd / 2 - 1.1, hz = GAL.L / 2 - 1.1; GAL.x = clamp(GAL.x + Math.sin(GAL.yaw) * GAL.speed * dt, -hx, hx); GAL.z = clamp(GAL.z + Math.cos(GAL.yaw) * GAL.speed * dt, -hz, hz);
+  for (const bz of [-GAL.L / 2 + 19, -GAL.L / 2 + 31]) if (Math.abs(GAL.x) < 1.35 && Math.abs(GAL.z - bz) < 2.8) GAL.x = Math.sign(GAL.x || 1) * 1.35; // round the benches
+  const sp = Math.abs(GAL.speed); w.amp = lerp(w.amp, clamp(sp / 1.6, 0, 1), clamp(dt * 9, 0, 1)); w.run = lerp(w.run || 0, clamp((sp - 3.4) / 2, 0, 1), clamp(dt * 5, 0, 1)); w.ph += dt * sp / lerp(1.7, 3.3, clamp(sp / 5.4, 0, 1)) * TAU * Math.sign(GAL.speed || 1);
+  poseWalker(w, w.ph, w.amp, w.run, 0); w.g.position.set(GAL.x, WALK_MODEL.sole, GAL.z); w.g.rotation.y = GAL.yaw;
+  // camera: behind him, kept inside the room
+  const portrait = window.innerHeight > window.innerWidth, back = portrait ? 5.6 : 5, cx = clamp(GAL.x - Math.sin(GAL.yaw) * back, -GAL.Wd / 2 + .6, GAL.Wd / 2 - .6), cz = clamp(GAL.z - Math.cos(GAL.yaw) * back, -GAL.L / 2 + .6, GAL.L / 2 - .6), kk = clamp(dt * 6, 0, 1);
+  camPos.x = lerp(camPos.x, cx, kk); camPos.z = lerp(camPos.z, cz, kk); camPos.y = lerp(camPos.y, 3.1, kk); camLook.lerp(tmpV.set(GAL.x + Math.sin(GAL.yaw) * 5, 2.9, GAL.z + Math.cos(GAL.yaw) * 5), clamp(dt * 6, 0, 1)); camera.position.copy(camPos); camera.lookAt(camLook);
+  { const f = portrait ? 74 : 58; if (Math.abs(camera.fov - f) > .05) { camera.fov = f; camera.updateProjectionMatrix(); } }
+  // which painting is he standing before? the door at the near end leads out
+  let near = null, bd = 3.4 * 3.4; for (const s of GAL.spots) { const d2 = (s.x - GAL.x) ** 2 + (s.z - GAL.z) ** 2; if (d2 < bd) { bd = d2; near = s; } }
+  if (near !== GAL.near) { GAL.near = near; const b = $('#galPrompt'); if (near) { b.textContent = near.locked ? t('galLocked')(PAINTINGS[near.i - 1].title[lang]) : t('galEnter')(PAINTINGS[near.i].title[lang]); b.classList.toggle('locked', !!near.locked); show(b); } else hide(b); }
+  GAL.t = (GAL.t || 0) + dt; if (GAL.t > 1) { GAL.t = 0; if (GAL.spots.some((q) => !q.art.userData.real && paintImgs[q.i].ok)) refreshGalleryCards(); }
+  if (GAL.z < -GAL.L / 2 + 1.6 && Math.abs(GAL.x) < 1.6 && thr < -.2) leaveGallery();
+}
+$('#btnGalleryWalk')?.addEventListener('click', enterGallery);
+$('#galBack')?.addEventListener('click', () => leaveGallery());
+$('#galPrompt')?.addEventListener('click', galleryAct);
+
 function loop() {
   const raw = clock.getDelta(), dt = Math.min(raw, .05);
   if (state !== 'paused' && state !== 'loading') update(dt);
   renderFrame();
-  if (W && (state === 'play' || state === 'menu')) AU.tick(W.p, state === 'play');
+  if (W && (state === 'play' || state === 'menu' || state === 'gallery')) AU.tick(W.p, state === 'play');
   if (bigMap.open && state !== 'play') bigMap.hide();
   watchQuality(raw);
   requestAnimationFrame(loop);
@@ -3527,4 +3644,4 @@ async function boot() {
   Promise.all(paintImgs.map((r) => r.p)).then(() => buildGallery());
 }
 boot().catch((err) => { console.error(err); try { fatal(err); } catch (e) { /* the 2D link is now showing */ } });
-window.__swc = { THREE, paintable, renderer, scene, P, post, PAINT, input, pct: () => paintPct(), get time() { return worldT; }, camera, completeWorld, finishRide, get state() { return state; }, get W() { return W; }, get rider() { return rider; }, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; }, get audio() { return { ctx: AU.ac && AU.ac.state, on: AU.on, silentTrack: unmute.el ? !unmute.el.paused : null }; } };
+window.__swc = { THREE, paintable, renderer, scene, P, post, PAINT, input, pct: () => paintPct(), get time() { return worldT; }, camera, completeWorld, finishRide, get state() { return state; }, get W() { return W; }, get rider() { return rider; }, get gal() { return GAL; }, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; }, get audio() { return { ctx: AU.ac && AU.ac.state, on: AU.on, silentTrack: unmute.el ? !unmute.el.paused : null }; } };

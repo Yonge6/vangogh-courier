@@ -22,7 +22,7 @@ const RAW = [];
 for (let i = 0; i < n; i++) { pos.getElement(i, v); let w = { body: 1 };
   if (v[1] < .56 && Math.abs(v[0]) < .2 && v[2] > -.09) { // a leg (the hands hang lower than the hips, but far out to the side)
     const s = v[0] >= 0 ? 'L' : 'R', T = 'thigh' + s, S = 'shin' + s, F = 'foot' + s, y = v[1];
-    const leg = 1 - sm(.44, .54, y), knee = 1 - sm(.24, .33, y), ank = 1 - sm(.05, .11, y);
+    const leg = 1 - sm(.47, .56, y), knee = 1 - sm(.24, .33, y), ank = 1 - sm(.05, .11, y);
     w = { body: 1 - leg, [T]: leg * (1 - knee), [S]: leg * knee * (1 - ank), [F]: leg * knee * ank };
   } else if (v[2] > -.1) { // an arm: close to the line from shoulder to hand, and outside the trunk
     for (const s of ['L', 'R']) { const sx = s === 'L' ? 1 : -1, a = seg(v, J['arm' + s], J['hand' + s]);

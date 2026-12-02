@@ -453,6 +453,14 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!g.includes("console.warn('townsfolk model not loaded, keeping the hand-built figure:'") || !existsSync('vendor/SkeletonUtils.js')) report(`${gameFile}：NPC 模型读不到时要退回手搭小人（loadNpcModels 里逐个 try/catch），vendor/SkeletonUtils.js 要在。`);
 }
 
+// 马车：模型文件和三个部件（车身、前后轮）要在；读不到时街上没有马车，但游戏照常。
+{
+  const g = read(gameFile) ?? '', f = 'assets/models/carriage.glb';
+  if (!existsSync(f)) report(`缺少 ${f}（小镇主街上的马车）。`);
+  else { try { const b = readFileSync(f), J = JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))), names = J.nodes.map((n) => n.name); for (const n of ['body', 'wheelR', 'wheelF']) if (!names.includes(n)) report(`${f} 缺少部件 ${n}：用 scripts/rider-model/carprep.mjs 重新生成。`); if (b.length > 2600000) report(`${f} 有 ${(b.length / 1048576).toFixed(1)}MB，控制在 2.5MB 以内。`); } catch (e) { report(`读不了 ${f}：${e.message}`); } }
+  if (!g.includes("console.warn('carriage model not loaded: the street stays without it'") || !g.includes('if (!carKit || !V.lanes')) report(`${gameFile}：马车模型读不到时要跳过（loadCarriage 的 try/catch、addCarriage 开头的判断），不能让关卡建不出来。`);
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

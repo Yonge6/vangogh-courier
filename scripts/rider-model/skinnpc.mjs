@@ -25,7 +25,7 @@ for (let i = 0; i < n; i++) { pos.getElement(i, v); let w = { body: 1 };
   } else { // an arm: close to the line from shoulder to hand, and outside the trunk
     for (const s of ['L', 'R']) { const sx = s === 'L' ? 1 : -1, a = seg(v, J['arm' + s], J['hand' + s]);
       const out = v[0] * sx; // how far to this side
-      if ((a.d < .075 || (a.t > .8 && a.d < .16 && out > .2)) && a.t > .0 && out > .13 + Math.max(0, v[1] - .72) * .25) { /* the hand and its spread fingers reach past the wrist: all of it is forearm */ const arm = sm(.0, .22, a.t), el = sm(.42, .58, a.t); w = { body: 1 - arm, ['arm' + s]: arm * (1 - el), ['fore' + s]: arm * el }; }
+      if ((a.d < .075 || (a.t > .8 && a.d < .16 && out > .2)) && a.t > .0 && out > (CFG.armOut ?? .13) + Math.max(0, v[1] - .72) * .25 && v[1] > J['hand' + s][1] - .09) { /* nothing far below the hand is arm: a wide skirt passes close to the fingers */ /* the hand and its spread fingers reach past the wrist: all of it is forearm */ const arm = sm(.0, .22, a.t), el = sm(.42, .58, a.t); w = { body: 1 - arm, ['arm' + s]: arm * (1 - el), ['fore' + s]: arm * el }; }
     }
   }
   RAW.push(w); }

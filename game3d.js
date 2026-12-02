@@ -934,11 +934,12 @@ const roadY = (x, z) => height(x, z) + ROAD_LIFT;
 // take the place of the hand-built ones kind by kind as their models arrive. Everything the townsfolk do was written for the hand-built limbs
 // (a shoulder or hip pivot with an elbow or knee pivot .j under it), so each bone is given the same handles: the behaviour code does not change.
 // dyes: the same figure in other cloth. Only pixels in the model's own cloth hues (dyeFrom, degrees) are re-dyed [to hue, saturation ×, lightness ×]; faces, hands and trims stay as painted
-const NPC_MODELS = { man: { url: 'assets/models/npc-man.glb?v=1', k: 1.75, legs: true, dyeFrom: [200, 290], dyes: [[24, .8, .8], [150, .7, .75], [345, .85, .8], [212, .55, 1.25]] } };
+const NPC_MODELS = { man: { url: 'assets/models/npc-man.glb?v=1', k: 1.75, legs: true, dyeFrom: [200, 290], dyes: [[24, .8, .8], [150, .7, .75], [345, .85, .8], [212, .55, 1.25]] },
+  woman: { url: 'assets/models/npc-woman.glb?v=1', k: 1.75, legs: false, dyeFrom: [318, 14, .6], dyes: [[214, .85, .95], [168, .7, .85], [42, .95, 1.15], [272, .7, .9]] } };
 function dyeTexture(map, from, [toHue, sMul, lMul]) {
   const im = map.image, cv = mkCanvas(im.width, im.height), c = cv.getContext('2d'); c.drawImage(im, 0, 0); const id = c.getImageData(0, 0, cv.width, cv.height), d = id.data;
   for (let o = 0; o < d.length; o += 4) { const r = d[o] / 255, g = d[o + 1] / 255, b = d[o + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dl = mx - mn; if (dl < .04) continue;
-    let h = mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4; h = (h * 60 + 360) % 360; if (h < from[0] || h > from[1]) continue;
+    let h = mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4; h = (h * 60 + 360) % 360; if (from[0] <= from[1] ? (h < from[0] || h > from[1]) : (h < from[0] && h > from[1])) continue; if (from[2] && l > from[2]) continue; // from: [hue from, hue to (may wrap past 360), brightest lightness to dye]: skin is lighter than cloth
     const sat = dl / (1 - Math.abs(2 * l - 1) || 1), S = clamp(sat * sMul, 0, 1), L = clamp(l * lMul, 0, 1), C = (1 - Math.abs(2 * L - 1)) * S, hh = toHue / 60, X = C * (1 - Math.abs(hh % 2 - 1)), m = L - C / 2;
     const [r2, g2, b2] = hh < 1 ? [C, X, 0] : hh < 2 ? [X, C, 0] : hh < 3 ? [0, C, X] : hh < 4 ? [0, X, C] : hh < 5 ? [X, 0, C] : [C, 0, X]; d[o] = (r2 + m) * 255; d[o + 1] = (g2 + m) * 255; d[o + 2] = (b2 + m) * 255; }
   c.putImageData(id, 0, 0); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = map.colorSpace; tx.flipY = map.flipY; tx.wrapS = map.wrapS; tx.wrapT = map.wrapT; tx.anisotropy = 4; return tx;
@@ -968,6 +969,38 @@ function npcFromModel(kind) {
     const j = { rotation: euler((e) => lo.quaternion.setFromEuler(e)), add: (o) => hold.add(o) }; rot.z = (s ? -1 : 1) * .07; return { rotation: rot, j }; };
   const leg = (s) => { const up = B[s ? 'thighR' : 'thighL'], lo = B[s ? 'shinR' : 'shinL']; return { rotation: euler((e) => up.quaternion.setFromEuler(e)), j: { rotation: euler((e) => lo.quaternion.setFromEuler(e)) } }; };
   return { g, arms: [arm(0), arm(1)], legs: M.legs ? [leg(0), leg(1)] : null };
+}
+// ---- the carriage: a horse-drawn cab that keeps to the middle of the main street (designed in the same style, modelled with Hunyuan 3D, wheels cut out by
+// scripts/rider-model/carprep.mjs so they turn). It drives the length of the street and back, waits for anyone in its way, and cannot be ridden through.
+const CAR_MODEL = { url: 'assets/models/carriage.glb?v=1', wheelR: 1.176, wheelF: .864 };
+let carKit = null, carReady = null;
+function loadCarriage() {
+  if (carReady) return carReady;
+  carReady = (async () => { try {
+    const { GLTFLoader } = await import('./vendor/GLTFLoader.js'); const gltf = await new GLTFLoader().loadAsync(CAR_MODEL.url);
+    const N = {}; let map = null; gltf.scene.traverse((o) => { if (o.name) N[o.name] = o; if (o.isMesh && o.material.map) map = o.material.map; });
+    if (!N.body || !N.wheelR || !N.wheelF || !map) throw new Error('carriage model: parts or texture missing');
+    const mat = paintable(Object.assign(new THREE.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .09, side: THREE.DoubleSide }), { userData: { rim: true } }));
+    gltf.scene.traverse((o) => { if (o.isMesh) { o.material = mat; o.userData.kit = true; } }); carKit = { scene: gltf.scene };
+  } catch (err) { console.warn('carriage model not loaded: the street stays without it', err); } })();
+  return carReady;
+}
+function addCarriage(w, G, V) {
+  if (!carKit || !V.lanes || !V.lanes[0] || V.lanes[0].length < 12) return;
+  const L = V.lanes[0].slice(3, -2), cum = [0]; for (let k = 1; k < L.length; k++) cum.push(cum[k - 1] + Math.hypot(L[k][0] - L[k - 1][0], L[k][1] - L[k - 1][1])); const total = cum[cum.length - 1]; if (total < 60) return;
+  const g = carKit.scene.clone(true), N = {}; g.traverse((o) => { if (o.name) N[o.name] = o; }); G.add(g);
+  const at = (d) => { let k = 1; while (k < cum.length - 1 && cum[k] < d) k++; const e = (d - cum[k - 1]) / (cum[k] - cum[k - 1] || 1); return [lerp(L[k - 1][0], L[k][0], e), lerp(L[k - 1][1], L[k][1], e), L[k][0] - L[k - 1][0], L[k][1] - L[k - 1][1]]; };
+  const c = { d: total * .35, dir: 1, sp: 0, turn: 0, yaw: 0, hit: [{ x: 0, z: 0, r: 2.3, dyn: true }, { x: 0, z: 0, r: 2.3, dyn: true }] }; w.colliders.push(...c.hit); w.carriage = c;
+  w.anim.push((dt, tm) => {
+    const [x, z, tx, tz] = at(c.d), want = Math.atan2(tx * c.dir, tz * c.dir);
+    const dx = P.x - x, dz = P.z - z, ahead = dx * Math.sin(c.yaw) + dz * Math.cos(c.yaw), side = Math.abs(dx * Math.cos(c.yaw) - dz * Math.sin(c.yaw)), blocked = state === 'play' && ahead > 1 && ahead < 12 && side < 3.2 && P.y - height(P.x, P.z) < 6; // someone in the road: the horse waits
+    if (c.turn > 0) { c.turn -= dt; c.sp = 0; } // at the end of the street it stands a moment, then comes back
+    else { c.sp = lerp(c.sp, blocked ? 0 : 4.4, clamp(dt * (blocked ? 4 : 1.2), 0, 1)); c.d += c.dir * c.sp * dt; if (c.d > total - 1 || c.d < 1) { c.d = clamp(c.d, 1, total - 1); c.dir = -c.dir; c.turn = 2.2; } }
+    let da = want - c.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); c.yaw += da * clamp(dt * (c.turn > 0 ? 1.8 : 3.5), 0, 1);
+    const trot = c.sp / 4.4; g.position.set(x, roadY(x, z) + Math.abs(Math.sin(tm * 8.5)) * .05 * trot, z); g.rotation.set(Math.sin(tm * 8.5) * .008 * trot, c.yaw, Math.sin(tm * 4.25) * .006 * trot);
+    N.wheelR.rotation.x += c.sp * dt / CAR_MODEL.wheelR; N.wheelF.rotation.x += c.sp * dt / CAR_MODEL.wheelF;
+    const s = Math.sin(c.yaw), co = Math.cos(c.yaw); c.hit[0].x = x + s * 2.2; c.hit[0].z = z + co * 2.2; c.hit[1].x = x - s * 2.2; c.hit[1].z = z - co * 2.2;
+  });
 }
 function buildTownsfolk(w, G, V) {
   const mat = paintable(Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true }), { userData: { rim: true } }));
@@ -1560,6 +1593,7 @@ function buildVillage(w, G, V, addCypresses) {
     G.add(new THREE.Points(g, new THREE.PointsMaterial({ map: TX.glowW, size: .62, sizeAttenuation: true, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
   }
   buildTownsfolk(w, G, V);
+  if (carKit) addCarriage(w, G, V); else loadCarriage().then(() => { if (W === w && !w.carriage) addCarriage(w, G, V); });
   if (w.p.id === 'starry') buildWonders(w, G, V);
   { // where each piece of knowledge waits
     const L0 = V.lanes[0], t = V.tree, last = L0[L0.length - 6], ex = last[0] * 1.08, ez = last[1] * 1.08, td = Math.hypot(t.x, t.z) || 1;
@@ -1735,7 +1769,7 @@ function buildSky(i) {
 // ------------------------------------------------------------------ world builder
 function disposeGroup(obj) {
   obj.traverse((o) => { if (o.isLight && o.dispose) o.dispose(); // frees the moon's large shadow map
- if (o.isSkinnedMesh && o.userData.kit) { o.skeleton?.dispose(); return; } // a townsperson cloned from a shared model: only his own bone texture is his to free
+ if (o.userData.kit) { if (o.isSkinnedMesh) o.skeleton?.dispose(); return; } // a townsperson cloned from a shared model: only his own bone texture is his to free
  if (o.geometry) o.geometry.dispose(); if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { for (const k in m) { const v = m[k]; if (v && v.isTexture && !Object.values(TX).includes(v)) v.dispose(); } m.dispose(); }); } });
 }
 
@@ -2069,7 +2103,7 @@ function buildWorld(idx, night) {
   { // starlight that landed inside a wall, a church or a well can never be picked up: take it out, so the count, the compass and the refill only reckon with stars he can reach
     const sp2 = w.stars.geometry.attributes.position;
     w.starData.forEach((st2, k) => { if (st2.by - height(st2.x, st2.z) > 5) return;
-      const stuck = w.colliders.some((c) => { const dx = st2.x - c.x, dz = st2.z - c.z;
+      const stuck = w.colliders.some((c) => { if (c.dyn) return false; const dx = st2.x - c.x, dz = st2.z - c.z;
         if (c.box) { const [cs, sn, hw, hd] = c.box, lx = dx * cs - dz * sn, lz = dx * sn + dz * cs; return Math.abs(lx) < hw - 2.2 && Math.abs(lz) < hd - 2.2; }
         return Math.hypot(dx, dz) < c.r + .9 - 2.2; });
       if (stuck) { st2.gone = true; st2.alive = false; sp2.setXYZ(k, 0, -999, 0); } });
@@ -3669,7 +3703,7 @@ function loop() {
 // ------------------------------------------------------------------ boot
 let bootDeadline = 0;
 async function boot() {
-  applyLang(); refreshSound(); loadNpcModels(); // the townsfolk start downloading alongside everything else
+  applyLang(); refreshSound(); loadNpcModels(); loadCarriage(); // the townsfolk and the carriage start downloading alongside everything else
   { // the loading line fills as the painted textures arrive; a slow connection gets time to finish rather than a half-painted world
     const parts = [atlas.p, atlas2.p, facImg.p, sprImg.p, spr2Img.p, paintImgs[0].p], bar = document.querySelector('#loading .spin'); let got = 0;
     let last = performance.now(); const t0 = last;
@@ -3680,7 +3714,7 @@ async function boot() {
   }
   buildSharedTextures(); buildAtlasTextures(); buildPaintedAssets(); initPaint(); initLight(); initPost(); initBurst(); initFlyers();
   await Promise.race([paintImgs[0].p, new Promise((r) => setTimeout(r, clamp(bootDeadline - performance.now(), 0, 4000)))]);
-  await Promise.race([loadNpcModels(), new Promise((r) => setTimeout(r, 6000))]); // the townsfolk models are small; if they are slow the hand-built people stand in for this painting
+  await Promise.race([loadNpcModels(), new Promise((r) => setTimeout(r, 6000))]); // (the carriage is bigger: it joins the street when it arrives, without holding the menu back) // the townsfolk models are small; if they are slow the hand-built people stand in for this painting
   loadWorld(0);
   state = 'menu'; hide(el.loading); show(el.menu); fitMenu();
   clock.getDelta(); loop();

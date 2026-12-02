@@ -1739,7 +1739,8 @@ function skyAlive(mat, whirls) {
   mat.customProgramCacheKey = () => 'skyAlive' + (whirls ? 'W' : '');
   return mat;
 }
-function proceduralSkyCanvas(p, seed) {
+function proceduralSkyCanvas(p, seed) { const keepRs = rs; try { return proceduralSkyCanvas0(p, seed); } finally { rs = keepRs; } } // the stand-in sky draws on its own: the painting's layout must not depend on whether the real picture has arrived
+function proceduralSkyCanvas0(p, seed) {
   rs = seed;
   const w = 2048, h = 1024, cv = mkCanvas(w, h), c = cv.getContext('2d'); c.lineCap = 'round';
   const pal = p.pal.sky; const g = c.createLinearGradient(0, 0, 0, h); pal.forEach((col, i) => g.addColorStop(i / (pal.length - 1), col)); c.fillStyle = g; c.fillRect(0, 0, w, h);
@@ -3279,10 +3280,11 @@ function enterPortal() {
   const go = () => {
     if (rid !== rideId || state === 'over' || state === 'menu') { el.flash.classList.remove('on'); transitioning = false; return; }
     if (state === 'paused') { setTimeout(go, 200); return; } // the switch waits for the ride to resume
-    score += 200 + Math.max(0, 240 - worldT) * 2;
+    if (RIDE_WORLDS.rid !== rideId) { RIDE_WORLDS.rid = rideId; RIDE_WORLDS.by = {}; RIDE_WORLDS.paid = new Set(); } if (!RIDE_WORLDS.paid.has(worldIdx)) { RIDE_WORLDS.paid.add(worldIdx); score += 200 + Math.max(0, 240 - worldT) * 2; } // the frame pays once per painting per ride
+    saveRideWorld(); // the painting left behind keeps its evening, should he come back to it through the atelier
     worldIdx++; worldsCrossed++;
     if (worldIdx % NZ === 0) night++;
-    loadWorld(worldIdx);
+    loadWorld(worldIdx); restoreRideWorld();
     P.energy = Math.max(P.energy, .5);
     playIntro(W.i);
     el.flash.classList.remove('on');
@@ -3458,7 +3460,8 @@ function gameplay(dt) {
   if (po.open) {
     po.g.scale.setScalar(lerp(po.g.scale.x, 1, clamp(dt * 2, 0, 1)));
     const lx = rx - po.x, lz = rz - po.z, ly = ry - po.g.position.y;
-    if (Math.hypot(lx, lz) < 8 && ly > -2 && ly < 13) enterPortal();
+    if (W.portalArmed === false && Math.hypot(lx, lz) > 14) W.portalArmed = true; // a frame that was already open when he arrived waits until he has stepped away from it
+    if (Math.hypot(lx, lz) < 8 && ly > -2 && ly < 13 && W.portalArmed !== false) enterPortal();
   }
   // flyers
   for (let j = flyers.length - 1; j >= 0; j--) { const f = flyers[j]; f.t += dt; if (f.t > .7) { flyers.splice(j, 1); continue; } }
@@ -3778,11 +3781,13 @@ function leaveGallery(to) { // to: undefined = back to the menu, a number = into
   flashEl(); startGame(to);
 }
 // a painting left through the atelier keeps its evening: the cottages he lit stay lit and the starlight he took stays taken, for the rest of this ride
-const RIDE_WORLDS = { rid: -1, by: {} };
-function saveRideWorld() { if (RIDE_WORLDS.rid !== rideId) { RIDE_WORLDS.rid = rideId; RIDE_WORLDS.by = {}; } RIDE_WORLDS.by[worldIdx] = { lit: W.houses.map((h) => h.lit), stars: W.starData.map((st) => st.alive) }; }
+const RIDE_WORLDS = { rid: -1, by: {}, paid: new Set() };
+function saveRideWorld() { if (!W) return; if (RIDE_WORLDS.rid !== rideId) { RIDE_WORLDS.rid = rideId; RIDE_WORLDS.by = {}; RIDE_WORLDS.paid = new Set(); } RIDE_WORLDS.by[worldIdx] = { lit: W.houses.map((h) => h.lit), stars: W.starData.map((st) => st.alive), rings: W.rings.map((r) => r.done), constNext: W.won ? W.won.starNext : 0, portal: !!W.portal.open }; } // what this evening has already given: lit cottages, starlight taken, rings flown through, stars of the constellation joined
 function restoreRideWorld() { const sv = RIDE_WORLDS.rid === rideId && RIDE_WORLDS.by[worldIdx]; if (!sv) return; const pa = W.stars.geometry.attributes.position;
   W.houses.forEach((h, k) => { if (sv.lit[k]) setHouseLit(h, true); }); W.starData.forEach((st, k) => { if (sv.stars[k] === false && !st.gone) { st.alive = false; pa.setXYZ(k, 0, -999, 0); } }); pa.needsUpdate = true;
-  if (W.houses.length && W.houses.every((h) => h.lit)) { PAINT.complete = true; openPortal(); } updateHUD(true); }
+  (sv.rings || []).forEach((d, k) => { const r = W.rings[k]; if (d && r) { r.done = true; r.hal.visible = false; } });
+  if (W.won && sv.constNext) { const won = W.won; won.starNext = Math.min(sv.constNext, won.stars.length); won.stars.forEach((st, k) => { st.lit = k < won.starNext; }); if (won.lines) { const la = won.lines.geometry.attributes.position; won.stars.forEach((st, k) => la.setXYZ(k, st.s.position.x, st.s.position.y, st.s.position.z)); la.needsUpdate = true; won.lines.geometry.setDrawRange(0, won.starNext); } }
+  if (W.houses.length && W.houses.every((h) => h.lit)) { PAINT.complete = true; openPortal(); W.portalArmed = false; } updateHUD(true); }
 function flashEl() { const f = el.flash; if (!f) return; f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 520); } // the same warm flash as riding through a golden frame
 function galleryAct() { const sp = GAL.near; if (!sp || state !== 'gallery') return; if (sp.locked) { toast(t('galLocked')(PAINTINGS[sp.i - 1].title[lang]), 2200); return; } AU.play('portal'); leaveGallery(sp.i); }
 function updateGallery3D(dt) {

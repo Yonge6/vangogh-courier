@@ -477,6 +477,14 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   for (const pid of ['starry', 'wheat', 'sunflowers', 'rhone', 'cafe', 'almond']) if (!new RegExp(`talkLore: \\(\\) => \\(\\{[\\s\\S]*?${pid}: \\[`).test(g)) report(`${gameFile}：talkLore 缺少 ${pid} 的知识台词。`);
 }
 
+// 同一趟骑行里换画（金色画框或画室画廊）再回来，这幅画的进度要还在：小屋、星光、光环、星座。
+{
+  const g = read(gameFile) ?? '';
+  if (!/saveRideWorld\(\); \/\/ the painting left behind[^\n]*\n\s*worldIdx\+\+;[\s\S]{0,80}loadWorld\(worldIdx\); restoreRideWorld\(\);/.test(g)) report(`${gameFile}：穿过金色画框前要 saveRideWorld()，进新画后 restoreRideWorld()。`);
+  if (!g.includes('flashEl(); saveRideWorld(); worldIdx = worldIdx - (worldIdx % NZ) + to; worldsCrossed++; loadWorld(worldIdx); restoreRideWorld();')) report(`${gameFile}：经画室画廊换画也要保存和恢复进度。`);
+  if (!/rings: W\.rings\.map\(\(r\) => r\.done\), constNext:/.test(g)) report(`${gameFile}：保存的进度要包括飞过的光环和星座，否则回来能重复领奖励。`);
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

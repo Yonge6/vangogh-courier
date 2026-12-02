@@ -439,6 +439,20 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!g.includes('w.ph += dt * sp / stride * TAU')) report(`${gameFile}：走路的步频要按走过的距离算（sp / stride），否则脚会在地上打滑。`);
 }
 
+// 人物模型（NPC）：NPC_MODELS 里登记的每个模型文件要在、骨骼要齐；读不到时退回手搭小人，不能卡住。
+{
+  const g = read(gameFile) ?? '';
+  for (const m of g.matchAll(/(\w+): \{ url: '(assets\/models\/npc-[\w-]+\.glb)[^']*', k: [\d.]+, legs: (true|false)/g)) {
+    const [, kind, file, legs] = m;
+    if (!existsSync(file)) { report(`缺少 ${file}（NPC_MODELS.${kind}）。`); continue; }
+    try { const b = readFileSync(file), J = JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))), names = J.nodes.map((n) => n.name);
+      for (const n of ['body', 'armL', 'foreL', 'armR', 'foreR'].concat(legs === 'true' ? ['thighL', 'shinL', 'thighR', 'shinR'] : [])) if (!names.includes(n)) report(`${file} 缺少骨骼 ${n}：用 scripts/rider-model/skinnpc.mjs 重新生成。`);
+      if (b.length > 900000) report(`${file} 有 ${(b.length / 1024).toFixed(0)}KB，NPC 模型同屏几十个，单个要控制在 900KB 以内（低模约 6000 面、贴图 1024）。`);
+    } catch (e) { report(`读不了 ${file}：${e.message}`); }
+  }
+  if (!g.includes("console.warn('townsfolk model not loaded, keeping the hand-built figure:'") || !existsSync('vendor/SkeletonUtils.js')) report(`${gameFile}：NPC 模型读不到时要退回手搭小人（loadNpcModels 里逐个 try/catch），vendor/SkeletonUtils.js 要在。`);
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

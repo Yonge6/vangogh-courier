@@ -930,15 +930,57 @@ function updateBubbles(dt) {
 const WALL_GAP = 1.35; // how far the bike's middle stays from a house wall: the hat brim and handlebars must not sink into the plaster
 const ROAD_LIFT = .19;
 const roadY = (x, z) => height(x, z) + ROAD_LIFT;
+// ---- sculpted townsfolk: low-poly figures (designed in the same style as Vincent, modelled with Hunyuan 3D, rigged by scripts/rider-model/skinnpc.mjs)
+// take the place of the hand-built ones kind by kind as their models arrive. Everything the townsfolk do was written for the hand-built limbs
+// (a shoulder or hip pivot with an elbow or knee pivot .j under it), so each bone is given the same handles: the behaviour code does not change.
+// dyes: the same figure in other cloth. Only pixels in the model's own cloth hues (dyeFrom, degrees) are re-dyed [to hue, saturation ×, lightness ×]; faces, hands and trims stay as painted
+const NPC_MODELS = { man: { url: 'assets/models/npc-man.glb?v=1', k: 1.75, legs: true, dyeFrom: [200, 290], dyes: [[24, .8, .8], [150, .7, .75], [345, .85, .8], [212, .55, 1.25]] } };
+function dyeTexture(map, from, [toHue, sMul, lMul]) {
+  const im = map.image, cv = mkCanvas(im.width, im.height), c = cv.getContext('2d'); c.drawImage(im, 0, 0); const id = c.getImageData(0, 0, cv.width, cv.height), d = id.data;
+  for (let o = 0; o < d.length; o += 4) { const r = d[o] / 255, g = d[o + 1] / 255, b = d[o + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dl = mx - mn; if (dl < .04) continue;
+    let h = mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4; h = (h * 60 + 360) % 360; if (h < from[0] || h > from[1]) continue;
+    const sat = dl / (1 - Math.abs(2 * l - 1) || 1), S = clamp(sat * sMul, 0, 1), L = clamp(l * lMul, 0, 1), C = (1 - Math.abs(2 * L - 1)) * S, hh = toHue / 60, X = C * (1 - Math.abs(hh % 2 - 1)), m = L - C / 2;
+    const [r2, g2, b2] = hh < 1 ? [C, X, 0] : hh < 2 ? [X, C, 0] : hh < 3 ? [0, C, X] : hh < 4 ? [0, X, C] : hh < 5 ? [X, 0, C] : [C, 0, X]; d[o] = (r2 + m) * 255; d[o + 1] = (g2 + m) * 255; d[o + 2] = (b2 + m) * 255; }
+  c.putImageData(id, 0, 0); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = map.colorSpace; tx.flipY = map.flipY; tx.wrapS = map.wrapS; tx.wrapT = map.wrapT; tx.anisotropy = 4; return tx;
+}
+const npcKit = {};
+let npcReady = null;
+function loadNpcModels() {
+  if (npcReady) return npcReady;
+  npcReady = (async () => { try {
+    const [{ GLTFLoader }, SU] = await Promise.all([import('./vendor/GLTFLoader.js'), import('./vendor/SkeletonUtils.js')]);
+    await Promise.all(Object.entries(NPC_MODELS).map(async ([kind, M]) => { try {
+      const gltf = await new GLTFLoader().loadAsync(M.url); let mesh = null; const names = new Set(); gltf.scene.traverse((o) => { if (o.isBone) names.add(o.name); if (o.isSkinnedMesh) mesh = o; });
+      if (!mesh || !mesh.material.map || ['body', 'armL', 'foreL', 'armR', 'foreR'].some((n) => !names.has(n)) || (M.legs && ['thighL', 'shinL', 'thighR', 'shinR'].some((n) => !names.has(n)))) throw new Error('townsfolk model: mesh, texture or bones missing');
+      const map = mesh.material.map, maps = [map].concat((isMobile ? M.dyes.slice(0, 2) : M.dyes).map((d) => dyeTexture(map, M.dyeFrom, d))), mats = maps.map((mp) => paintable(Object.assign(new THREE.MeshLambertMaterial({ map: mp, emissive: '#ffffff', emissiveMap: mp, emissiveIntensity: .09 }), { userData: { rim: true } })));
+      npcKit[kind] = { scene: gltf.scene, clone: SU.clone, mats, M };
+    } catch (err) { console.warn('townsfolk model not loaded, keeping the hand-built figure:', kind, err); } }));
+  } catch (err) { console.warn('townsfolk models not loaded', err); } })();
+  return npcReady;
+}
+const NPC_DOWN = [new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -.62), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), .62)]; // the models stand with their arms held out: this hangs them at their sides
+function npcFromModel(kind) {
+  const kit = npcKit[kind], M = kit.M, g = new THREE.Group(), sc = kit.clone(kit.scene); sc.scale.setScalar(M.k); g.add(sc);
+  const B = {}; sc.traverse((o) => { if (o.isBone) B[o.name] = o; if (o.isSkinnedMesh) { o.material = kit.mats[(Math.random() * kit.mats.length) | 0]; o.userData.kit = true; } }); // his cloth is chosen outside the painting's own random stream, so the painting is laid out the same with or without the models
+  const euler = (apply) => { const e = new THREE.Euler(); e._onChange(() => apply(e)); return e; };
+  const arm = (s) => { const up = B[s ? 'armR' : 'armL'], lo = B[s ? 'foreR' : 'foreL'], rot = euler((e) => up.quaternion.setFromEuler(e).multiply(NPC_DOWN[s]));
+    const hold = new THREE.Group(); hold.scale.setScalar(1 / M.k); hold.rotation.z = (s ? -1 : 1) * .545; lo.add(hold); // things put in a hand (a broom, a loaf) hang along the forearm at the size they were made
+    const j = { rotation: euler((e) => lo.quaternion.setFromEuler(e)), add: (o) => hold.add(o) }; rot.z = (s ? -1 : 1) * .07; return { rotation: rot, j }; };
+  const leg = (s) => { const up = B[s ? 'thighR' : 'thighL'], lo = B[s ? 'shinR' : 'shinL']; return { rotation: euler((e) => up.quaternion.setFromEuler(e)), j: { rotation: euler((e) => lo.quaternion.setFromEuler(e)) } }; };
+  return { g, arms: [arm(0), arm(1)], legs: M.legs ? [leg(0), leg(1)] : null };
+}
 function buildTownsfolk(w, G, V) {
   const mat = paintable(Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true }), { userData: { rim: true } }));
   const folk = [], blobGeo = new THREE.CircleGeometry(.42, 14), blobMat = new THREE.MeshBasicMaterial({ color: '#000010', transparent: true, opacity: .32, depthWrite: false }); blobMat.userData.noLit = true;
-  const make = (kind, child) => {
-    const g = new THREE.Group(), p = npcParts(kind); g.add(new THREE.Mesh(p.body, mat)); g.scale.setScalar(NPC_S * (child ? .62 : rr(.95, 1.05)));
-    const { arms, legs } = rigFigure(g, p, mat, kind);
+  const make = (kind, child) => { const keep = rs; rs = (keep ^ 0x5bd1e995) >>> 0; const n = make0(kind, child); rs = keep; rnd(); return n; }; // each person is made on a side stream: the painting's own random sequence moves on by one step whether he is sculpted or hand-built
+  const make0 = (kind, child) => {
+    const model = !child && !!npcKit[kind]; // children stay hand-built for now: there is no child model yet
+    let g, arms, legs;
+    if (model) { ({ g, arms, legs } = npcFromModel(kind)); g.scale.setScalar(NPC_S * rr(.95, 1.05)); }
+    else { g = new THREE.Group(); const p = npcParts(kind); g.add(new THREE.Mesh(p.body, mat)); g.scale.setScalar(NPC_S * (child ? .62 : rr(.95, 1.05))); ({ arms, legs } = rigFigure(g, p, mat, kind)); }
     const shd = new THREE.Mesh(blobGeo, blobMat); shd.rotation.x = -Math.PI / 2; shd.position.y = .03; g.add(shd);
-    const mood = pick([FACE.smile, FACE.smile, FACE.calm, FACE.content, FACE.smile]), setFace = addFace(g, mood);
-    G.add(g); const r0 = rnd(), n = { g, arms, legs, setFace, mood, blink: rr(1, 5), expr: 0, ph: rr(0, TAU), kind, hop: 0, cool: rr(0, 4), say: rr(1, 6), temper: r0 < .28 ? 'warm' : r0 < .6 ? 'glance' : 'busy', idle: rr(6, 22) }; folk.push(n); return n; // only some are the greeting kind
+    const mood = pick([FACE.smile, FACE.smile, FACE.calm, FACE.content, FACE.smile]), setFace = model ? Object.assign(() => {}, { cur: mood }) : addFace(g, mood); /* a sculpted face is painted on: it keeps its own smile */
+    G.add(g); const r0 = rnd(), n = { g, arms, legs, model, setFace, mood, blink: rr(1, 5), expr: 0, ph: rr(0, TAU), kind, hop: 0, cool: rr(0, 4), say: rr(1, 6), temper: r0 < .28 ? 'warm' : r0 < .6 ? 'glance' : 'busy', idle: rr(6, 22) }; folk.push(n); return n; // only some are the greeting kind
   };
   const place = (n, x, z, yaw) => { n.g.position.set(x, roadY(x, z), z); n.yaw0 = yaw; n.g.rotation.y = yaw; };
   const nWalk = V.nWalk ?? (isMobile ? 10 : 26), nPair = V.nPair ?? (isMobile ? 3 : 8);
@@ -961,7 +1003,7 @@ function buildTownsfolk(w, G, V) {
   for (let k = 0; k < (isMobile ? 2 : 3); k++) { const c = make(rnd() < .5 ? 'woman' : 'man', true); c.mode = 'kid'; c.off = k * 1.1; }
   // people sitting out the evening at the café tables and on the fountain's rim
   { const seats = V.seats.slice().sort(() => rnd() - .5).slice(0, isMobile ? 4 : 11); for (const st of seats) { const n = make(rnd() < .5 ? 'woman' : 'man', false); n.mode = 'sit'; place(n, st.x, st.z, st.yaw); const sc = n.g.scale.y; n.g.position.y = st.y - .82 * sc; n.sitY = n.g.position.y; n.temper = rnd() < .2 ? 'warm' : 'busy';
-      if (n.legs) { n.legs.forEach((l) => { l.visible = false; }); const tr = hex3(pick(['#4a4438', '#3a3a4a', '#5a4a30'])), parts = []; for (const sx of [1, -1]) { parts.push([new THREE.CapsuleGeometry(.085, .34, 3, 8), M4(sx * .1, .84, .24, Math.PI / 2), tr], [new THREE.CapsuleGeometry(.07, .36, 3, 8), M4(sx * .1, .58, .48), tr], [new THREE.CapsuleGeometry(.065, .16, 3, 8), M4(sx * .1, .34, .54, Math.PI / 2), hex3('#3a2418')]); } n.g.add(new THREE.Mesh(mergeGeos(parts), mat)); }
+      if (n.legs && !n.model) { n.legs.forEach((l) => { l.visible = false; }); const tr = hex3(pick(['#4a4438', '#3a3a4a', '#5a4a30'])), parts = []; for (const sx of [1, -1]) { parts.push([new THREE.CapsuleGeometry(.085, .34, 3, 8), M4(sx * .1, .84, .24, Math.PI / 2), tr], [new THREE.CapsuleGeometry(.07, .36, 3, 8), M4(sx * .1, .58, .48), tr], [new THREE.CapsuleGeometry(.065, .16, 3, 8), M4(sx * .1, .34, .54, Math.PI / 2), hex3('#3a2418')]); } n.g.add(new THREE.Mesh(mergeGeos(parts), mat)); }
       n.g.children.forEach((c) => { if (c.geometry === blobGeo) c.visible = false; }); } }
   // and a few sweeping their own doorsteps
   { const broomGeo = mergeGeos([[new THREE.CylinderGeometry(.018, .018, 1.25, 5), M4(0, -.75, .25, .35), hex3('#a8733a')], [new THREE.CylinderGeometry(.05, .13, .22, 8), M4(0, -1.4, .49, .35), hex3('#b8904a')], [new THREE.CylinderGeometry(.055, .055, .04, 8), M4(0, -1.3, .455, .35), hex3('#5a3a22')]]);
@@ -982,7 +1024,7 @@ function buildTownsfolk(w, G, V) {
   const joints = (n, tm) => {
     if (n.legs) for (const l of n.legs) l.j.rotation.x = l.visible === false ? 0 : Math.max(0, l.rotation.x) * 1.25 + Math.max(0, -l.rotation.x) * .12 + .06;
     for (let k = 0; k < 2; k++) { const a = n.arms[k]; a.j.rotation.x = -.22 - Math.max(0, -a.rotation.x) * .55; a.j.rotation.z = 0; }
-    if (n.mode === 'sit') { n.arms[0].j.rotation.x = -1.25; n.arms[1].j.rotation.x = -1.1; }
+    if (n.mode === 'sit') { n.arms[0].j.rotation.x = -1.25; n.arms[1].j.rotation.x = -1.1; if (n.model && n.legs) for (const l of n.legs) { l.rotation.x = -1.45; l.j.rotation.x = 1.5; } } // a sculpted sitter folds his own legs
     if (n.mode === 'sweep') { n.arms[0].j.rotation.x = -.75; n.arms[1].j.rotation.x = -.9; }
     if (n.mode === 'dance') { n.arms[0].j.rotation.x = n.arms[1].j.rotation.x = -.5; }
     if (n.mode === 'music') { n.arms[0].j.rotation.x = -1.7; n.arms[1].j.rotation.x = -1.2 + Math.sin(tm * 9) * .3; }
@@ -1693,6 +1735,7 @@ function buildSky(i) {
 // ------------------------------------------------------------------ world builder
 function disposeGroup(obj) {
   obj.traverse((o) => { if (o.isLight && o.dispose) o.dispose(); // frees the moon's large shadow map
+ if (o.isSkinnedMesh && o.userData.kit) { o.skeleton?.dispose(); return; } // a townsperson cloned from a shared model: only his own bone texture is his to free
  if (o.geometry) o.geometry.dispose(); if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { for (const k in m) { const v = m[k]; if (v && v.isTexture && !Object.values(TX).includes(v)) v.dispose(); } m.dispose(); }); } });
 }
 
@@ -3626,7 +3669,7 @@ function loop() {
 // ------------------------------------------------------------------ boot
 let bootDeadline = 0;
 async function boot() {
-  applyLang(); refreshSound();
+  applyLang(); refreshSound(); loadNpcModels(); // the townsfolk start downloading alongside everything else
   { // the loading line fills as the painted textures arrive; a slow connection gets time to finish rather than a half-painted world
     const parts = [atlas.p, atlas2.p, facImg.p, sprImg.p, spr2Img.p, paintImgs[0].p], bar = document.querySelector('#loading .spin'); let got = 0;
     let last = performance.now(); const t0 = last;
@@ -3637,6 +3680,7 @@ async function boot() {
   }
   buildSharedTextures(); buildAtlasTextures(); buildPaintedAssets(); initPaint(); initLight(); initPost(); initBurst(); initFlyers();
   await Promise.race([paintImgs[0].p, new Promise((r) => setTimeout(r, clamp(bootDeadline - performance.now(), 0, 4000)))]);
+  await Promise.race([loadNpcModels(), new Promise((r) => setTimeout(r, 6000))]); // the townsfolk models are small; if they are slow the hand-built people stand in for this painting
   loadWorld(0);
   state = 'menu'; hide(el.loading); show(el.menu); fitMenu();
   clock.getDelta(); loop();

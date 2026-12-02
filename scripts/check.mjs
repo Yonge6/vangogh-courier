@@ -418,6 +418,17 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!/\.topbar \{[^}]*flex-wrap: wrap;/.test(css)) report('style.css 的 .topbar 要 flex-wrap: wrap：英文 iPhone 上 5 个入口放不下时要能折行，不能把「画册」挤出屏幕。');
 }
 
+// 下车步行：站姿梵高的模型和骨骼要在，读不到模型时不能卡住（loadWalker 有 try/catch），小地图要跟着人转。
+{
+  const g = read(gameFile) ?? '';
+  if (!existsSync('assets/models/vincent-walk.glb')) report('缺少 assets/models/vincent-walk.glb（下车步行用的站姿梵高）。');
+  else { try { const b = readFileSync('assets/models/vincent-walk.glb'), J = JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))), names = J.nodes.map((n) => n.name);
+    for (const n of ['body', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR', 'armL', 'foreL', 'armR', 'foreR']) if (!names.includes(n)) report(`assets/models/vincent-walk.glb 缺少骨骼 ${n}：用 scripts/rider-model/skinwalk.mjs 重新生成。`); } catch (e) { report(`读不了 assets/models/vincent-walk.glb：${e.message}`); } }
+  if (!g.includes('resetWalk(); setTimeout(loadWalker') || !g.includes('liveSigns.clear(); resetWalk();') || !g.includes('if (rider) riderOnBike(true)')) report(`${gameFile}：每一局开始、每进一幅新画都要 resetWalk()（回到车上并显示骑手），否则下车后重开会只剩一辆空车。`);
+  if (!/function setWalk\(on\)/.test(g) || !/catch \(err\) \{ console\.warn\('walking model not loaded'/.test(g)) report(`${gameFile}：下车步行要保留 setWalk，且 loadWalker 读不到模型时只告警不报错。`);
+  if (!/c\.rotate\(ph\)/.test(g) || !/const ph = Math\.PI \+ P\.yaw|ph = Math\.PI \+ P\.yaw/.test(g)) report(`${gameFile}：小地图要跟着人转向（drawLiveMini 里按 P.yaw 旋转）。`);
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

@@ -58,8 +58,8 @@ html:lang(en) .stat small { font-size: 9px; letter-spacing: .32em; text-transfor
 .stat.basket.full small { color: var(--gold); }
 .hud-world { font: 400 12px/1.4 var(--sans); letter-spacing: .14em; color: var(--ink-2); }
 html:lang(en) .hud-world { font: italic 500 14px/1.3 var(--display); letter-spacing: .02em; }
-.easel { position: relative; width: 66px; height: 66px; margin-top: 6px; padding: 0; opacity: .9; outline: 1px solid var(--gold-soft); outline-offset: 3px; }
-.easel canvas { display: block; width: 100%; height: 100%; background: #1a2140; }
+.easel { position: relative; width: 104px; height: 104px; margin-top: 6px; padding: 0; border-radius: 50%; box-shadow: 0 0 0 1px var(--gold-soft), 0 6px 22px rgba(0, 0, 0, .35); }
+.easel canvas { display: block; width: 100%; height: 100%; border-radius: 50%; background: transparent; }
 .easel .pct { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); font: 500 10px var(--label); color: var(--gold); white-space: nowrap; }
 .easel .pct[hidden] { display: none; }
 .icon-btn { pointer-events: auto; width: 34px; height: 34px; margin-top: 2px; border-radius: 50%; border: 1px solid rgba(244, 239, 226, .4); display: inline-flex; align-items: center; justify-content: center; gap: 4px; background: rgba(4, 6, 18, .25); transition: border-color .2s, background .2s; }
@@ -380,7 +380,7 @@ html:lang(en) .rent-list { font: 400 13px/1.5 var(--label); letter-spacing: 0; }
   .stat b { font-size: 18px; } .stat.score b { font-size: 28px; }
   .stat small { font-size: 10.5px; letter-spacing: .08em; }
   .hud-world { font-size: 11px; letter-spacing: .08em; }
-  .easel { width: 52px; height: 52px; }
+  .easel { width: 82px; height: 82px; }
   .compass .cdist { font-size: 18px; }
   .goal-line { font-size: 12.5px; letter-spacing: .06em; max-width: 100%; white-space: normal; line-height: 1.45; }
   .hud-mid { min-width: 0; }
@@ -422,7 +422,7 @@ html:lang(en) .rent-list { font: 400 13px/1.5 var(--label); letter-spacing: 0; }
   #btnAct { width: 78px; height: 78px; right: calc(20px + var(--safe-r)); bottom: calc(18px + var(--safe-b)); }
   #joyHint { bottom: calc(176px + var(--safe-b)); }
   #joyZone { height: 80vh; width: 50vw; }
-  .easel { width: 48px; height: 48px; }
+  .easel { width: 70px; height: 70px; }
   .coach { bottom: calc(30% + var(--safe-b)); }
   .lore-toast { top: calc(70px + var(--safe-t)); }
 }
@@ -484,7 +484,7 @@ html:lang(en) .card-back { font: 500 11px/1 var(--label); letter-spacing: .16em;
 
 /* the map: tap the small one to see it large */
 .easel { pointer-events: auto; cursor: zoom-in; transition: outline-color .2s; }
-.easel:hover { outline-color: var(--gold-line); }
+.easel:hover { box-shadow: 0 0 0 1px var(--gold-line), 0 6px 22px rgba(0, 0, 0, .35); }
 .big-map { position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: calc(16px + var(--safe-t)) 16px calc(16px + var(--safe-b)); background: rgba(4, 6, 18, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); cursor: zoom-out; animation: fadeIn .25s ease-out; }
 .bm-frame { width: min(86vw, 72vh, 620px); aspect-ratio: 1; outline: 1px solid var(--gold-line); outline-offset: 8px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); animation: rise .35s var(--ease); }
 .bm-frame canvas { display: block; width: 100%; height: 100%; }
@@ -570,3 +570,29 @@ html:lang(en) .fb-ask { font: 400 13px/1.6 var(--label); letter-spacing: .02em; 
 /* centred with left:50%, a box only gets half the screen to lay its text out in unless told its own width */
 .banner { width: max-content; max-width: 88vw; box-sizing: border-box; }
 @media (max-width: 560px) { .banner { padding-left: 22px; padding-right: 22px; } .banner-k { letter-spacing: .34em; } }
+
+/* ------------------------------------------------------------------ gold: one warm metal runs through the buttons, the frames and the titles
+   (the paintings hang in gilt frames; the interface borrows that gold and nothing else) */
+:root { --gilt: linear-gradient(135deg, #fbe7a8 0%, #d9a84a 28%, #f6dc93 52%, #b98634 78%, #f3d58a 100%); --gilt-flat: linear-gradient(180deg, #f9e3a0, #dba94c); }
+.btn.primary { color: #1b1530; border-color: #8a6222; background: var(--gilt-flat); box-shadow: inset 0 1px 0 rgba(255, 250, 225, .65), 0 0 0 1px rgba(60, 38, 6, .35), 0 10px 34px rgba(240, 190, 90, .28), 0 12px 32px rgba(0, 0, 0, .35); text-shadow: none; font-weight: 500; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.btn.primary:hover { color: #1b1530; border-color: #8a6222; background: linear-gradient(180deg, #fff0bd, #e6b85c); box-shadow: inset 0 1px 0 rgba(255, 250, 225, .8), 0 0 0 1px rgba(60, 38, 6, .35), 0 12px 44px rgba(240, 190, 90, .42), 0 12px 32px rgba(0, 0, 0, .35); }
+.logo-zh { background: linear-gradient(180deg, #fffaf0 18%, #f7e2a6 62%, #e2b964 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; text-shadow: none; filter: drop-shadow(0 4px 26px rgba(0, 0, 0, .55)); }
+.menu-k { color: var(--gold); opacity: .9; }
+.stat small { color: rgba(240, 212, 138, .86); }
+.lv .lv-art { box-shadow: 0 0 0 1px rgba(40, 26, 4, .7); }
+.lv::before { content: ""; position: absolute; inset: -3px; padding: 3px; background: var(--gilt); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; opacity: .92; }
+.lv.locked::before { opacity: .45; filter: saturate(.5); }
+.lv.soon::before { display: none; }
+.easel { box-shadow: 0 0 0 1px rgba(40, 26, 4, .8), 0 6px 22px rgba(0, 0, 0, .4); }
+.easel::before { content: ""; position: absolute; inset: -3px; border-radius: 50%; padding: 3px; background: var(--gilt); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+.easel:hover { box-shadow: 0 0 0 1px rgba(40, 26, 4, .8), 0 6px 26px rgba(240, 190, 90, .35); }
+.card { border-color: rgba(240, 212, 138, .34); }
+.card::before { width: 96px; margin-left: -48px; height: 2px; background: var(--gilt); }
+.card h2 { color: #f6e3ac; }
+.toast, .coach { border-color: rgba(240, 212, 138, .26); color: #fff6dc; }
+#btnAct { border-color: rgba(240, 212, 138, .85); box-shadow: inset 0 0 0 3px rgba(4, 6, 18, .35), inset 0 0 0 4px rgba(240, 212, 138, .28), 0 8px 24px rgba(0, 0, 0, .35); }
+
+/* off the bicycle / back on: a small gold-rimmed button above the big one */
+#btnWalk { position: fixed; right: calc(40px + var(--safe-r)); bottom: calc(134px + var(--safe-b)); z-index: 5; width: 64px; height: 34px; border-radius: 17px; font: 400 13px/1 var(--sans); letter-spacing: .12em; color: var(--gold); border: 1px solid rgba(240, 212, 138, .8); background: rgba(4, 6, 18, .42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); text-shadow: 0 1px 6px rgba(0, 0, 0, .6); touch-action: manipulation; transition: background .2s, color .2s; }
+html:lang(en) #btnWalk { font: 500 11px/1 var(--label); letter-spacing: .14em; text-transform: uppercase; }
+#btnWalk.on { background: var(--gilt-flat); color: #1b1530; text-shadow: none; }

@@ -42,7 +42,7 @@ const secretsHere = (pid) => { const all = SECRETS[pid] || [], got = secretsGot(
 // ------------------------------------------------------------------ i18n
 const T = {
   zh: {
-    privacy: '隐私政策', getApp: '下载 App',
+    privacy: '隐私政策', getApp: '下载 App', walkOff: '下车', walkOn: '上车', walkFail: '这会儿下不了车，稍后再试', coachWalk: '下车走走：可以慢慢看画里的细节',
     shopContact: '广告合作', shopContactSubject: '星涡信使广告合作',
     tagline: '骑着自行车，走进梵高的画', start: '进入画中', gallery: '画册', how: '玩法', best: '最高分', galleryCount: '已入画',
     ok: '明白了', back: '返回', paused: '暂停', resume: '继续', menu: '主菜单', finish: '结束骑行',
@@ -76,7 +76,7 @@ const T = {
     streak: '连送', night: (n) => `第 ${n} 夜`, needStar: (n) => `每间小屋要 5 颗星光，还差 ${n} 颗`, firstTip: '顺着箭头收星光，攒够 5 颗去点亮小屋'
   },
   en: {
-    privacy: 'Privacy', getApp: 'Get the App',
+    privacy: 'Privacy', getApp: 'Get the App', walkOff: 'Walk', walkOn: 'Ride', walkFail: 'Could not get off just now. Try again in a moment', coachWalk: 'Get off and stroll: take in the painting up close',
     shopContact: 'Advertising inquiries', shopContactSubject: 'Swirlstar Courier advertising inquiry',
     tagline: 'Cycle into the paintings of Van Gogh', start: 'Step into the painting', gallery: 'Gallery', how: 'How to play', best: 'Best', galleryCount: 'Paintings',
     ok: 'Got it', back: 'Back', paused: 'Paused', resume: 'Resume', menu: 'Menu', finish: 'End ride',
@@ -2048,7 +2048,11 @@ function drawMapLayer(c, w, V, S, R) { // the town from above at any size: S pix
     c.fillStyle = '#c9c4e4'; c.beginPath(); c.arc(X(0), X(0), 36 * sc, 0, TAU); c.fill();
     for (const h of V.houses) { c.save(); c.translate(X(h.x), X(h.z)); c.rotate(-h.yaw); const hw = h.w * sc * 1.2, hd = h.d * sc * 1.2; if (S > 200) { c.fillStyle = 'rgba(10,14,40,.35)'; c.fillRect(-hw / 2 + 1.5 * sc, -hd / 2 + 1.5 * sc, hw, hd); } c.fillStyle = h.roofC; c.fillRect(-hw / 2, -hd / 2, hw, hd); if (S > 200) { c.strokeStyle = 'rgba(20,16,30,.45)'; c.lineWidth = Math.max(1, .5 * sc); c.strokeRect(-hw / 2, -hd / 2, hw, hd); c.beginPath(); c.moveTo(-hw / 2, 0); c.lineTo(hw / 2, 0); c.stroke(); } c.restore(); }
     c.fillStyle = '#f2e6b0'; c.beginPath(); c.arc(X(V.church.x), X(V.church.z), 19 * sc, 0, TAU); c.fill();
-  } else for (const h of w.houses) { c.fillStyle = '#c96a3c'; c.fillRect(X(h.x) - 12 * sc, X(h.z) - 12 * sc, 24 * sc, 24 * sc); }
+  } else {
+    if (w.country && w.country.lanes) { c.lineJoin = c.lineCap = 'round'; // the field paths, so the small map shows the way to each farm
+      for (const [col, wd] of [['rgba(20,24,60,.3)', 8], ['rgba(236,222,180,.85)', 5]]) { c.strokeStyle = col; c.lineWidth = Math.max(1, wd * sc); for (const L of w.country.lanes) { const pts = L.pts || L; if (!pts.length || !Array.isArray(pts[0])) continue; c.beginPath(); pts.forEach(([x, z], j) => (j ? c.lineTo(X(x), X(z)) : c.moveTo(X(x), X(z)))); c.stroke(); } } }
+    for (const h of w.houses) { c.fillStyle = '#c96a3c'; c.fillRect(X(h.x) - 12 * sc, X(h.z) - 12 * sc, 24 * sc, 24 * sc); }
+  }
 }
 function buildMapCanvas(w, V) {
   const S = 128, cv = mkCanvas(S, S), c = cv.getContext('2d'); drawMapLayer(c, w, V, S, 300);
@@ -2267,6 +2271,51 @@ async function loadBikeModel(r) {
   } catch (err) { console.warn('bicycle model not loaded, keeping the hand-built bicycle', err); }
 }
 async function loadFigure(r) { await loadRiderModel(r); if (r.model) await loadBikeModel(r); } // the bicycle is only swapped under the sculpted rider: the hand-built pair stays a matched pair
+// ---- on foot: the same Vincent, standing (modelled from the same design in an A-pose and given arms and legs), for getting off the bicycle and for walking into shops
+const WALK_MODEL = { url: 'assets/models/vincent-walk.glb?v=2', k: 1.92 };
+let walker = null, walkerLoading = null;
+const WALK_TWIST = [new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(.078, -.155, .02).normalize(), .45), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(-.068, -.155, .02).normalize(), -.45)];
+function loadWalker() {
+  if (walker) return Promise.resolve(walker); if (walkerLoading) return walkerLoading;
+  walkerLoading = (async () => { try {
+    const { GLTFLoader } = await import('./vendor/GLTFLoader.js'); const gltf = await new GLTFLoader().loadAsync(WALK_MODEL.url);
+    const B = {}; let mesh = null; gltf.scene.traverse((o) => { if (o.isBone) B[o.name] = o; if (o.isSkinnedMesh) mesh = o; });
+    if (!mesh || ['body', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR', 'armL', 'foreL', 'armR', 'foreR'].some((n) => !B[n])) throw new Error('walking model: mesh or bones missing');
+    const map = mesh.material.map; if (!map || !map.image) throw new Error('walking model: colour texture missing');
+    mesh.material = paintable(Object.assign(new THREE.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .1 }), { userData: { rim: true } })); mesh.frustumCulled = false;
+    const g = new THREE.Group(); gltf.scene.scale.setScalar(WALK_MODEL.k); g.add(gltf.scene); g.visible = false; scene.add(g);
+    walker = { g, B, ph: 0, amp: 0, bodyY: B.body.position.y }; poseWalker(walker, 0, 0); return walker;
+  } catch (err) { console.warn('walking model not loaded', err); walkerLoading = null; return null; } })();
+  return walkerLoading;
+}
+function poseWalker(w, ph, amp) { // a walk cycle: legs swing and bend, arms swing the other way, the body rises on each step; amp 0 = standing easy
+  const B = w.B, s = Math.sin(ph), c = Math.cos(ph);
+  B.thighL.rotation.x = -s * .62 * amp; B.thighR.rotation.x = s * .62 * amp;
+  B.shinL.rotation.x = (Math.max(0, c) * .95 + .05) * amp; B.shinR.rotation.x = (Math.max(0, -c) * .95 + .05) * amp; // the knee folds as the leg comes forward
+  B.footL.rotation.x = -Math.max(0, c) * .3 * amp; B.footR.rotation.x = -Math.max(0, -c) * .3 * amp;
+  // the arms hang at his sides (the model stands with them held out) and swing against the legs
+  B.armL.rotation.set(s * .5 * amp, 0, -.62); B.armR.rotation.set(-s * .5 * amp, 0, .62);
+  B.foreL.rotation.set(-.18 - Math.max(0, s) * .35 * amp, 0, -.06); B.foreR.rotation.set(-.18 - Math.max(0, -s) * .35 * amp, 0, .06);
+  B.foreL.quaternion.multiply(WALK_TWIST[0]); B.foreR.quaternion.multiply(WALK_TWIST[1]); // palms turned in to his trouser legs, not splayed backwards
+  B.body.position.y = w.bodyY + Math.abs(c) * .012 * amp; B.body.rotation.y = s * .07 * amp; B.body.rotation.x = .04 * amp;
+}
+function setWalk(on) { // off the bicycle and back on. The bicycle waits where he left it; getting back on brings it to him (it is his painting, after all)
+  if (state !== 'play' || on === !!P.walk) return;
+  if (on) { if (!P.onGround || P.flying) return; if (!walker) { const rid = rideId, wi = W; loadWalker().then((w) => { if (rid !== rideId || wi !== W || state !== 'play') return; if (w) setWalk(true); else toast(t('walkFail'), 1800); }); return; }
+    P.walk = true; P.park = { x: P.x, y: P.y, z: P.z, yaw: P.yaw }; P.speed = 0; riderOnBike(false);
+    const sx = Math.cos(P.yaw), sz = -Math.sin(P.yaw); P.x += sx * 1.5; P.z += sz * 1.5; walker.g.visible = true; walker.amp = 0; AU.play('jump'); }
+  else { P.walk = false; P.speed = 0; walker.g.visible = false; riderOnBike(true); burst(P.x, P.y + 1.5, P.z, '#ffe27a', 12); AU.play('jump'); }
+  $('#btnWalk')?.classList.toggle('on', !!P.walk); refreshWalkBtn();
+}
+function resetWalk() { P.walk = false; P.park = null; if (walker) walker.g.visible = false; if (rider) riderOnBike(true); $('#btnWalk')?.classList.remove('on'); refreshWalkBtn(); } // every new ride and every new painting starts on the bicycle
+function refreshWalkBtn() { const b = $('#btnWalk'); if (b) b.textContent = t(P.walk ? 'walkOn' : 'walkOff');
+  const a1 = $('#btnAct .a1'), a2 = $('#btnAct .a2'); if (a1 && a2) { a1.textContent = P.walk ? t('walkOn') : t('act1'); a2.textContent = P.walk ? '' : t(hasKeys ? 'act2Key' : 'act2'); } } // on foot the big button gets him back on the bicycle
+function updateWalker(dt) {
+  if (!walker || !P.walk) return; const w = walker, sp = Math.abs(P.speed);
+  w.amp = lerp(w.amp, clamp(sp / 3.2, 0, 1), clamp(dt * 8, 0, 1)); w.ph += dt * (2.2 + sp * 1.25) * Math.sign(P.speed || 1);
+  poseWalker(w, w.ph, w.amp);
+  w.g.position.set(P.x, P.y + (W && W.village ? ROAD_LIFT : 0), P.z); w.g.rotation.y = P.yaw;
+}
 function riderIK(r) { // two-bone reach for each leg: the ankle goes over its pedal, the knee points forward and a little out
   const { holder, B, k } = r.model, M = RIDER_MODEL, V = ikV;
   r.body.updateMatrix(); V.m.copy(r.body.matrix).invert(); holder.updateMatrix(); V.hm.copy(holder.matrix).invert(); const G = r.bikeGeo || BIKE_CODE;
@@ -2388,6 +2437,7 @@ window.addEventListener('keydown', (e) => {
   if (e.repeat) return; input.keys[e.code] = true;
   if (e.code === 'Space') { const tag = document.activeElement?.tagName; if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT') return; e.preventDefault(); if (state === 'menu') { if (!document.querySelector('.modal:not(.hidden)')) startGame(); } else actDown(); }
   if ((e.code === 'KeyE' || e.code === 'Enter') && state === 'play' && shopNear) { e.preventDefault(); enterShop(); }
+  if (e.code === 'KeyF' && state === 'play') { setWalk(!P.walk); return; }
   if (e.code === 'KeyM' && (state === 'play' || bigMap.open)) { bigMap.toggle(); return; }
   if (e.code === 'Escape' && bigMap.open) { bigMap.hide(); return; }
   if (e.code === 'Escape' || e.code === 'KeyP') { if (state === 'shop') leaveShop(); else if (state === 'play') pauseGame(); else if (state === 'paused') resumeGame(); }
@@ -2397,7 +2447,7 @@ document.addEventListener('gesturestart', (e) => e.preventDefault());
 window.addEventListener('blur', () => { input.keys = {}; input.steer = 0; input.throttle = 0; input.act = false; joyId = null; joyRest(); btnAct.classList.remove('on'); });
 renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
 
-function actDown() { if (state !== 'play') return; input.act = true; input.actT = 0; if (P.onGround) { P.vy = 12; P.onGround = false; AU.play('jump'); } }
+function actDown() { if (state !== 'play') return; if (P.walk) { setWalk(false); return; } input.act = true; input.actT = 0; if (P.onGround) { P.vy = 12; P.onGround = false; AU.play('jump'); } } // on foot the big button puts him back on the bicycle
 function actUp() { input.act = false; }
 
 // ------------------------------------------------------------------ game state
@@ -2423,7 +2473,7 @@ function placePlayerStart() {
 
 function loadWorld(idx) {
   if (W) { scene.remove(W.group); disposeGroup(W.group); }
-  liveSigns.clear();
+  liveSigns.clear(); resetWalk();
   shopNear = null; setShopPrompt(null); $('#banner').classList.remove('show'); closeLore(); coach.hide(); hc.goal = null;
   buildWorld(idx); resetPaint(state !== 'play'); if (state === 'play') paintAt(0, 0, 13);
   if (!rider) { rider = buildRider(); scene.add(rider.g); loadFigure(rider); }
@@ -2450,8 +2500,7 @@ function updateHUD(force) {
   const ew = Math.round(P.energy * 100) + '%'; if (hc.e !== ew) { hc.e = ew; el.eFill.style.width = ew; }
 }
 const paintPct = () => (W && W.houses.length ? Math.round(W.houses.filter((h) => h.lit).length / W.houses.length * 100) : 0);
-let miniCtx = null, miniImg = null, miniT = 0;
-let miniBase = null;
+let miniT = 0;
 function drawMarks(c, X, k, big) { // cottages, the golden frame, shops (big map only) and the rider, at any scale
   if (big) for (const sh of W.shops) { c.fillStyle = 'rgba(244,239,226,.9)'; c.strokeStyle = 'rgba(10,14,40,.6)'; c.lineWidth = .8 * k; c.fillRect(X(sh.stand.x) - 2.2 * k, X(sh.stand.z) - 2.2 * k, 4.4 * k, 4.4 * k); c.strokeRect(X(sh.stand.x) - 2.2 * k, X(sh.stand.z) - 2.2 * k, 4.4 * k, 4.4 * k); }
   for (const h of W.houses) {
@@ -2461,19 +2510,58 @@ function drawMarks(c, X, k, big) { // cottages, the golden frame, shops (big map
   if (W.portal.open) { c.fillStyle = '#fff'; c.fillRect(X(W.portal.x) - 4 * k, X(W.portal.z) - 3 * k, 8 * k, 6 * k); c.strokeStyle = '#d9a63a'; c.lineWidth = 2 * k; c.strokeRect(X(W.portal.x) - 4 * k, X(W.portal.z) - 3 * k, 8 * k, 6 * k); }
   c.save(); c.translate(X(P.x), X(P.z)); c.rotate(-P.yaw); c.scale(k, k); c.fillStyle = '#fff'; c.strokeStyle = '#101838'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, 7); c.lineTo(4.5, -5); c.lineTo(0, -2.5); c.lineTo(-4.5, -5); c.closePath(); c.fill(); c.stroke(); c.restore();
 }
-function drawMini() { // the small canvas: the finished picture shows through wherever paint has landed
-  if (!W || !W.map) return; const S = W.map.S, src = W.map.data;
-  if (!miniCtx || el.mini.width !== S) { el.mini.width = el.mini.height = S; miniCtx = el.mini.getContext('2d'); miniImg = miniCtx.createImageData(S, S); miniBase = mkCanvas(S, S); }
-  const out = miniImg.data, N = PAINT.N, g = PAINT.grid, fl = PAINT.flood.value, cell = PAINT.SIZE / N;
-  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
-    const x = (i + .5) / S * 600 - 300, z = (j + .5) / S * 600 - 300, o = (j * S + i) * 4;
-    const gi = Math.floor((x + PAINT.SIZE / 2) / cell), gj = Math.floor((z + PAINT.SIZE / 2) / cell), pk = Math.max(g[gj * N + gi] >= 128 ? 1 : 0, fl);
-    const r = src[o], gg = src[o + 1], b = src[o + 2], l = (r * .3 + gg * .59 + b * .11) * .55 + 34;
-    out[o] = l + (r - l) * pk; out[o + 1] = l + (gg - l) * pk; out[o + 2] = l * 1.08 + (b - l * 1.08) * pk; out[o + 3] = 255;
-  }
-  miniBase.getContext('2d').putImageData(miniImg, 0, 0);
-  miniCtx.drawImage(miniBase, 0, 0); drawMarks(miniCtx, (v) => (v + 300) / 600 * S, 1, false);
+// The small map rides with him: it turns so the way he faces is always up, a little window onto the painting around him.
+// The town shows in colour wherever paint has landed and in grey where it has not (the reveal is rebuilt five times a second);
+// the window itself is redrawn about twenty times a second: nearby starlight, dark cottages, the golden frame, a dotted way to the arrow's target.
+const MINI = { VR: 96, base: null, grey: null, reveal: null, tmp: null, mask: null, maskImg: null, for: null, B: 768, t: 0 };
+function miniBases() {
+  if (MINI.for === W) return; const B = MINI.B;
+  MINI.base = mkCanvas(B, B); drawMapLayer(MINI.base.getContext('2d'), W, W.village, B, 300);
+  MINI.grey = mkCanvas(B, B); const gc = MINI.grey.getContext('2d'), im = MINI.base.getContext('2d').getImageData(0, 0, B, B), d = im.data;
+  for (let o = 0; o < d.length; o += 4) { const l = (d[o] * .3 + d[o + 1] * .59 + d[o + 2] * .11) * .36 + 22; d[o] = l * .9; d[o + 1] = l * .95; d[o + 2] = l * 1.25; } // unpainted: a dim blue-grey night
+  gc.putImageData(im, 0, 0);
+  MINI.reveal = mkCanvas(B, B); MINI.tmp = mkCanvas(B, B);
+  MINI.mask = mkCanvas(PAINT.N, PAINT.N); MINI.maskImg = MINI.mask.getContext('2d').createImageData(PAINT.N, PAINT.N); MINI.for = W;
+}
+function drawMini() { // every .2 s: grey town, coloured where painted
+  if (!W || !W.map) return; miniBases();
+  const N = PAINT.N, g = PAINT.grid, fl = PAINT.flood.value, md = MINI.maskImg.data;
+  for (let k = 0; k < N * N; k++) md[k * 4 + 3] = Math.max(g[k] >= 128 ? 255 : 0, fl * 255);
+  MINI.mask.getContext('2d').putImageData(MINI.maskImg, 0, 0);
+  const B = MINI.B, px = (v) => (v + 300) / 600 * B, side = PAINT.SIZE / 600 * B;
+  const t = MINI.tmp.getContext('2d'); t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, B, B); t.drawImage(MINI.base, 0, 0);
+  t.globalCompositeOperation = 'destination-in'; t.imageSmoothingEnabled = true; t.drawImage(MINI.mask, px(-PAINT.SIZE / 2), px(-PAINT.SIZE / 2), side, side); t.globalCompositeOperation = 'source-over';
+  const r = MINI.reveal.getContext('2d'); r.drawImage(MINI.grey, 0, 0); r.drawImage(MINI.tmp, 0, 0);
   if (bigMap.open) bigMap.draw();
+}
+function drawLiveMini() {
+  if (!W || !MINI.reveal || MINI.for !== W) return;
+  const cv = el.mini, css = cv.clientWidth || 66, S = Math.round(css * Math.min(2, window.devicePixelRatio || 1));
+  if (cv.width !== S) cv.width = cv.height = S;
+  const c = cv.getContext('2d'), k = S / (2 * MINI.VR), ph = Math.PI + P.yaw, VR = MINI.VR;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, S, S); c.fillStyle = '#121a36'; c.fillRect(0, 0, S, S);
+  c.save(); c.translate(S / 2, S / 2); c.rotate(ph); c.scale(k, k); c.translate(-P.x, -P.z);
+  c.imageSmoothingEnabled = true; c.drawImage(MINI.reveal, -300, -300, 600, 600);
+  c.fillStyle = 'rgba(8,12,40,.32)'; c.fillRect(P.x - VR * 2, P.z - VR * 2, VR * 4, VR * 4); // a night wash so the map stays quiet under the gold marks
+  const near = (x, z, m) => Math.abs(x - P.x) < VR * 1.5 + m && Math.abs(z - P.z) < VR * 1.5 + m, u = 1 / k; // u: one screen pixel in world units
+  c.fillStyle = 'rgba(255,240,190,.85)';
+  for (const st of W.starData) { if (!st.alive || st.by - height(st.x, st.z) > 5 || !near(st.x, st.z, 0)) continue; c.beginPath(); c.arc(st.x, st.z, 1.6 * u, 0, TAU); c.fill(); }
+  const pulse = .5 + .5 * Math.sin(time * 4);
+  for (const h of W.houses) { if (!near(h.x, h.z, 20)) continue;
+    if (h.lit) { c.strokeStyle = 'rgba(255,217,90,.7)'; c.lineWidth = 1.2 * u; c.beginPath(); c.arc(h.x, h.z, 3.4 * u, 0, TAU); c.stroke(); continue; }
+    c.fillStyle = `rgba(255,217,90,${.18 + .22 * pulse})`; c.beginPath(); c.arc(h.x, h.z, (6 + 3 * pulse) * u, 0, TAU); c.fill();
+    c.fillStyle = '#ffd95a'; c.strokeStyle = '#3a2a08'; c.lineWidth = u; c.beginPath(); c.arc(h.x, h.z, 3.4 * u, 0, TAU); c.fill(); c.stroke(); }
+  if (W.portal.open) { c.fillStyle = '#fff'; c.strokeStyle = '#d9a63a'; c.lineWidth = 1.6 * u; c.fillRect(W.portal.x - 4 * u, W.portal.z - 3 * u, 8 * u, 6 * u); c.strokeRect(W.portal.x - 4 * u, W.portal.z - 3 * u, 8 * u, 6 * u); }
+  if (W.tgt) { // a dotted way from him towards the arrow's target, stopping at the window's edge
+    const dx = W.tgt[0] - P.x, dz = W.tgt[1] - P.z, d = Math.hypot(dx, dz), L = Math.min(d, VR * 1.2);
+    if (d > 6) { c.strokeStyle = 'rgba(255,226,140,.9)'; c.lineWidth = 1.6 * u; c.setLineDash([3 * u, 3.5 * u]); c.lineDashOffset = -time * 14 * u; c.beginPath(); c.moveTo(P.x + dx / d * 5 * u, P.z + dz / d * 5 * u); c.lineTo(P.x + dx / d * L, P.z + dz / d * L); c.stroke(); c.setLineDash([]); }
+  }
+  c.restore();
+  // him, always in the middle and facing up; north on the rim
+  c.save(); c.translate(S / 2, S / 2); const a = S / 132; c.scale(a, a); c.fillStyle = '#fff'; c.strokeStyle = '#101838'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, -8); c.lineTo(5.5, 6); c.lineTo(0, 3); c.lineTo(-5.5, 6); c.closePath(); c.fill(); c.stroke(); c.restore();
+  { const nx = Math.sin(ph), ny = -Math.cos(ph), R = S / 2 - 9 * S / 132; c.font = `600 ${Math.round(10 * S / 132)}px Manrope, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(240,212,138,.95)'; c.fillText('N', S / 2 + nx * R, S / 2 + ny * R); }
+  // soft edge: the window fades into the night rather than ending in a hard line
+  c.globalCompositeOperation = 'destination-in'; const gr = c.createRadialGradient(S / 2, S / 2, S * .3, S / 2, S / 2, S * .5); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = gr; c.fillRect(0, 0, S, S); c.globalCompositeOperation = 'source-over';
 }
 // tap the small map to see it large; tap again (or anywhere, or M / Esc) to put it away. The ride keeps going.
 const bigMap = {
@@ -2505,6 +2593,7 @@ function updatePaint(dt) {
   PAINT.alive.value = lerp(PAINT.alive.value, Math.max(tgt, PAINT.flood.value), clamp(dt * 1.5, 0, 1));
   if (W && W.fogC) { scene.fog.color.copy(W.fogGrey).lerp(W.fogC, PAINT.alive.value); renderer.setClearColor(scene.fog.color); const u = W.sky.userData; u.haze.color.copy(scene.fog.color); u.cap.color.copy(W.fogGrey).lerp(u.capC, PAINT.alive.value); }
   miniT += dt; if (miniT > .2 && state === 'play') { miniT = 0; drawMini(); }
+  MINI.t += dt; if (MINI.t > .05 && (state === 'play' || state === 'shop')) { MINI.t = 0; drawLiveMini(); }
 }
 function completeWorld() {
   const bonus = Math.round(500 + Math.max(0, 360 - worldT) * 3);
@@ -2520,7 +2609,8 @@ let toastTimer = 0;
 function toast(m, d) { el.toast.textContent = m; el.toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.toast.classList.remove('show'), d || 1800); }
 // null-safe: during a release an old cached index.html can meet the new script, so a new element may be missing
 const show = (n) => n?.classList.remove('hidden'), hide = (n) => n?.classList.add('hidden');
-const playUI = ['hud', 'energy'].map((k) => el[k]).concat([joyZone, joyBase, btnAct, $('#joyHint')]);
+const playUI = ['hud', 'energy'].map((k) => el[k]).concat([joyZone, joyBase, btnAct, $('#joyHint'), $('#btnWalk')]);
+$('#btnWalk')?.addEventListener('click', (e) => { e.stopPropagation(); setWalk(!P.walk); if (e.detail) e.currentTarget.blur(); }); // after a mouse click the button lets go of the keyboard, so Space is jump again
 
 // The App is on the App Store outside mainland China: offer it to iPhone/iPad visitors of the website whose store is likely to have it
 // (Safari's own App banner, from the apple-itunes-app tag, appears only where the store carries the App).
@@ -2537,6 +2627,7 @@ function applyLang() {
   if (hasKeys) $('#btnAct .a2').textContent = t('act2Key');
   if (shopNear && !$('#shopPrompt').classList.contains('hidden')) setShopPrompt(shopNear.def);
   liveSigns.forEach((sg) => sg.repaint()); // shop signs in the street follow the language too
+  refreshWalkBtn();
   $('#coach').classList.remove('on'); $('#toast').classList.remove('show'); // a tip already on screen would stay in the old language: let it go
   refreshMenu(); buildGallery(); if (W) updateHUD(true); fitMenu(); fillFeedback();
 }
@@ -2685,7 +2776,7 @@ async function startGame(from = 0) {
   hide(el.menu); hide(el.over); hide(el.pause); hide(el.how); hide(el.gallery);
   if (W && W.won) W.won.ride = null;
   score = 0; gifts = 0; delivered = 0; housesLit = 0; worldsCrossed = 0; newlyUnlocked = []; night = 1; worldIdx = from; streak = 0; worldT = 0; rideId++; coach.reset(from);
-  P.carry = 0; P.energy = .6; P.cap = 12;
+  P.carry = 0; P.energy = .6; P.cap = 12; resetWalk(); setTimeout(loadWalker, 5000);
   loadWorld(from); // a fresh world each ride: townsfolk, constellation and gifts all start over (collected cards and secrets are kept)
   swingT = -2.4;
   resetPaint(false); paintAt(P.x, P.z, 13);
@@ -2713,7 +2804,7 @@ function finishRide() {
   $('#btnShare').textContent = t('chalSend');
   makeCard(s); show(el.over); buildGallery();
 }
-function toMenu() { state = 'menu'; resetPaint(true); hide(el.over); hide(el.pause); playUI.forEach(hide); refreshMenu(); show(el.menu); fitMenu(); }
+function toMenu() { state = 'menu'; if (P.walk) { P.walk = false; if (walker) walker.g.visible = false; riderOnBike(true); } resetPaint(true); hide(el.over); hide(el.pause); playUI.forEach(hide); refreshMenu(); show(el.menu); fitMenu(); }
 $('#btnStart').addEventListener('click', () => startGame(0));
 $('#btnAgain').addEventListener('click', () => startGame(rideFrom));
 $('#btnGallery').addEventListener('click', () => { buildGallery(); show(el.gallery); });
@@ -2766,7 +2857,7 @@ function makeCard(s) {
 }
 // ------------------------------------------------------------------ shops: get off the bicycle and step inside
 const SHOP_CONTACT_EMAIL = 'hustyy986@gmail.com';
-let shopNear = null, shopNow = null, shopPhase = '', shopT = 0, vincent = null, shopFrom = null;
+let shopNear = null, shopNow = null, shopPhase = '', shopT = 0, vincent = null, shopFrom = null, shopModel = false;
 function setShopContact(link, def) {
   if (!def || def.builtin) {
     link.removeAttribute('href');
@@ -2804,8 +2895,8 @@ function riderOnBike(on) { rider.body.visible = on; const legsOn = on && !rider.
 function enterShop() {
   if (!shopNear || state !== 'play') return;
   shopNow = shopNear; state = 'shop'; shopPhase = 'in'; shopT = 0; P.speed = 0; input.act = false; setShopPrompt(null);
-  if (!vincent) vincent = buildVincentOnFoot();
-  shopFrom = [P.x + Math.cos(P.yaw) * 1.6, P.z - Math.sin(P.yaw) * 1.6]; riderOnBike(false); vincent.g.visible = true; AU.play('jump');
+  shopModel = !!walker; if (!shopModel) { if (!vincent) vincent = buildVincentOnFoot(); loadWalker(); } // the sculpted Vincent walks in once his model has arrived; until then the simple figure does
+  shopFrom = P.walk ? [P.x, P.z] : [P.x + Math.cos(P.yaw) * 1.6, P.z - Math.sin(P.yaw) * 1.6]; riderOnBike(false); (shopModel ? walker : vincent).g.visible = true; AU.play('jump');
 }
 function openShopPanel() {
   { const back = t(W.village ? 'shopBack' : 'shopBackPath'); $('#shopLeave').textContent = back; $('#shopBackTop span').textContent = back; $('#shopBackTop').setAttribute('aria-label', back); } // out in the fields there is no street to go back to
@@ -2870,11 +2961,11 @@ function updateShops(dt) {
     if (best !== shopNear) { shopNear = best; setShopPrompt(best?.def); }
   } else if (state !== 'shop' && shopNear) { shopNear = null; setShopPrompt(null); }
   if (state !== 'shop') return;
-  shopT += dt; const sh = shopNow, v = vincent, dur = 1.5, walk = (a, b, e) => { const x = lerp(a[0], b[0], e), z = lerp(a[1], b[1], e), sw = Math.sin(shopT * 9); v.g.position.set(x, roadY(x, z) + Math.abs(sw) * .06, z); v.g.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); v.legs[0].rotation.x = sw * .55; v.legs[1].rotation.x = -sw * .55; v.arms[0].rotation.x = -sw * .45; v.arms[1].rotation.x = sw * .45; for (const l of v.legs) l.j.rotation.x = Math.max(0, l.rotation.x) * 1.25 + .06; for (const a of v.arms) a.j.rotation.x = -.22 - Math.max(0, -a.rotation.x) * .55; };
+  shopT += dt; const sh = shopNow, v = shopModel ? walker : vincent, dur = 1.5, walk = (a, b, e) => { const x = lerp(a[0], b[0], e), z = lerp(a[1], b[1], e), sw = Math.sin(shopT * 9); v.g.position.set(x, roadY(x, z) + (shopModel ? 0 : Math.abs(sw) * .06), z); v.g.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); if (shopModel) { poseWalker(v, shopT * 7, e > 0 && e < 1 ? 1 : 0); return; } v.legs[0].rotation.x = sw * .55; v.legs[1].rotation.x = -sw * .55; v.arms[0].rotation.x = -sw * .45; v.arms[1].rotation.x = sw * .45; for (const l of v.legs) l.j.rotation.x = Math.max(0, l.rotation.x) * 1.25 + .06; for (const a of v.arms) a.j.rotation.x = -.22 - Math.max(0, -a.rotation.x) * .55; };
   const door = [sh.door.x, sh.door.z];
   if (shopPhase === 'in') { walk(shopFrom, door, smooth(0, dur, shopT)); if (shopT >= dur) { shopPhase = 'open'; openShopPanel(); } }
-  else if (shopPhase === 'open') { v.legs[0].rotation.x = v.legs[1].rotation.x = 0; v.arms[0].rotation.x = v.arms[1].rotation.x = 0; for (const l of v.legs) l.j.rotation.x = .06; for (const a of v.arms) a.j.rotation.x = -.22; }
-  else if (shopPhase === 'out') { walk(door, shopFrom, smooth(0, 1.2, shopT)); if (shopT >= 1.2) { v.g.visible = false; riderOnBike(true); state = 'play'; shopNow = null; shopNear = null; clock.getDelta(); } }
+  else if (shopPhase === 'open') { if (shopModel) { poseWalker(v, 0, 0); return; } v.legs[0].rotation.x = v.legs[1].rotation.x = 0; v.arms[0].rotation.x = v.arms[1].rotation.x = 0; for (const l of v.legs) l.j.rotation.x = .06; for (const a of v.arms) a.j.rotation.x = -.22; }
+  else if (shopPhase === 'out') { walk(door, shopFrom, smooth(0, 1.2, shopT)); if (shopT >= 1.2) { v.g.visible = shopModel && !!P.walk; riderOnBike(!P.walk); if (P.walk) { P.x = shopFrom[0]; P.z = shopFrom[1]; } state = 'play'; shopNow = null; shopNear = null; clock.getDelta(); } }
 }
 $('#shopPrompt').addEventListener('click', enterShop);
 $('#shopLeave').addEventListener('click', leaveShop);
@@ -2947,7 +3038,7 @@ function updateWonders(dt, tm) {
   const won = W.won; if (!won) return; const playing = state === 'play';
   // vortices turn; fly into one and it carries you round and up
   for (const v of won.vortex) { v.grp.rotation.y += dt * .5; v.cool = Math.max(0, v.cool - dt);
-    if (playing && !won.ride && v.cool <= 0 && Math.hypot(P.x - v.x, P.y - v.y, P.z - v.z) < 11) { won.ride = { v, t: 0, a: Math.atan2(P.z - v.z, P.x - v.x) }; v.cool = 8; AU.play('vortex'); toast(t('vortexRide'), 2000); } }
+    if (playing && !won.ride && !P.walk && v.cool <= 0 && Math.hypot(P.x - v.x, P.y - v.y, P.z - v.z) < 11) { won.ride = { v, t: 0, a: Math.atan2(P.z - v.z, P.x - v.x) }; v.cool = 8; AU.play('vortex'); toast(t('vortexRide'), 2000); } }
   if (won.ride && playing) { const r = won.ride, v = r.v; r.t += dt; const e = r.t / 3.2, rad = lerp(10, 4, e); r.a += dt * (2.2 + e * 3);
     P.x = v.x + Math.cos(r.a) * rad; P.z = v.z + Math.sin(r.a) * rad; P.y = v.y - 4 + e * 34; P.yaw = Math.atan2(-Math.sin(r.a), Math.cos(r.a)) + Math.PI; P.vy = 6; P.flying = true; P.onGround = false; P.energy = 1; P.speed = 26; P.roll = -.6;
     if (tm % .05 < dt) burst(P.x, P.y + 1, P.z, '#ffe27a', 2);
@@ -3051,13 +3142,13 @@ function update(dt) {
   const cruise = P.flying ? 20 : 13;
   const airborne = P.flying || !P.onGround;
   P.unstick = Math.max(0, (P.unstick || 0) - dt);
-  const target = airborne ? Math.max(0, thr >= 0 ? cruise + thr * 12 : cruise * (1 + thr * 1.1)) : P.unstick > 0 ? -6.5 : thr > 0 ? 9 + thr * 15 : thr < -.25 ? thr * 7 : 0; // pull back / S: roll backwards
-  P.speed = lerp(P.speed, target, clamp(dt * (P.unstick > 0 ? 6 : thr < 0 ? 3.2 : thr > 0 || airborne ? 1.5 : .8), 0, 1));
+  const target = P.walk ? (thr > 0 ? 2.4 + thr * 4.2 : thr < -.25 ? thr * 2.2 : 0) : airborne ? Math.max(0, thr >= 0 ? cruise + thr * 12 : cruise * (1 + thr * 1.1)) : P.unstick > 0 ? -6.5 : thr > 0 ? 9 + thr * 15 : thr < -.25 ? thr * 7 : 0; // pull back / S: roll backwards (on foot: a stroll)
+  P.speed = lerp(P.speed, target, clamp(dt * (P.walk ? 7 : P.unstick > 0 ? 6 : thr < 0 ? 3.2 : thr > 0 || airborne ? 1.5 : .8), 0, 1));
   if (state === 'shop') P.speed = 0;
   if (waterAt(P.x, P.z) && P.onGround) P.speed = Math.min(P.speed, 7);
-  P.yaw -= steer * dt * (1.6 + (P.flying ? .2 : 0)) * clamp(P.speed / 10, .5, 1.3);
+  P.yaw -= P.walk ? steer * dt * 2.3 : steer * dt * (1.6 + (P.flying ? .2 : 0)) * clamp(P.speed / 10, .5, 1.3);
   const inSquare = W.village && W.village.plaza && Math.abs(P.x) < W.village.plaza.PX + 2 && Math.abs(P.z) < W.village.plaza.PZ + 2; // an open square has no lane to keep to
-  if (playing && W.village && !inSquare && P.onGround && Math.abs(steer) < .15 && P.speed > 2) {
+  if (playing && W.village && !inSquare && !P.walk && P.onGround && Math.abs(steer) < .15 && P.speed > 2) {
     let bd = 64, bt = null;
     for (const L of W.village.lanes) for (let i = 1; i < L.length - 1; i += 2) { const dx = L[i][0] - P.x, dz = L[i][1] - P.z, d2 = dx * dx + dz * dz; if (d2 < bd) { bd = d2; bt = [L[i + 1][0] - L[i - 1][0], L[i + 1][1] - L[i - 1][1], dx, dz]; } }
     if (bt) {
@@ -3269,6 +3360,7 @@ const tmpV = new THREE.Vector3();
 function updateRider(dt) {
   const r = rider; if (!r) return;
   r.lift = lerp(r.lift || 0, W && W.village && P.onGround ? ROAD_LIFT : 0, .2);
+  if (P.walk && P.park) { r.g.position.set(P.park.x, P.park.y + r.lift, P.park.z); r.g.rotation.set(0, P.park.yaw, .1); r.g.visible = true; if (state !== 'shop') updateWalker(dt); return; } // the bicycle waits, leaning a little, where he got off
   r.g.position.set(P.x, P.y + r.lift, P.z);
   r.g.rotation.set(0, 0, 0); r.g.rotation.order = 'YXZ';
   r.g.rotation.y = P.yaw; r.g.rotation.x = P.pitch; r.g.rotation.z = P.roll;
@@ -3347,7 +3439,7 @@ function stepRibbons(r, dt) {
 function updateCamera(dt) {
   const fl = !P.onGround;
   const portrait = window.innerHeight > window.innerWidth;
-  const back = (W && W.won && W.won.ride ? 17 : P.flying ? 9.5 : 6.2 + P.speed * .03) * (portrait ? 1.08 : 1), up = P.flying ? 3.8 : 2.5;
+  const back = (W && W.won && W.won.ride ? 17 : P.walk ? 4.4 : P.flying ? 9.5 : 6.2 + P.speed * .03) * (portrait ? 1.08 : 1), up = P.walk ? 2.3 : P.flying ? 3.8 : 2.5;
   if (window.__camOv) { const o = window.__camOv; camera.position.set(o[0], o[1], o[2]); camera.lookAt(o[3], o[4], o[5]); if (W) { W.sky.position.x = o[0]; W.sky.position.z = o[2]; } return; } // inspection camera for checking the art up close
   if (state === 'shop' && shopNow) {
     const sh = shopNow, k2 = clamp(dt * 2.5, 0, 1);
@@ -3366,7 +3458,7 @@ function updateCamera(dt) {
   ty = Math.max(ty, height(tx, tz) + 1.5);
   const k = clamp(dt * (fl ? 3.5 : 9), 0, 1);
   camPos.x = lerp(camPos.x, tx, k); camPos.z = lerp(camPos.z, tz, k); camPos.y = lerp(camPos.y, ty, clamp(dt * 3, 0, 1));
-  camLook.lerp(tmpV.set(P.x + Math.sin(P.yaw) * 7, P.y + (P.flying ? 2.3 : 3.5), P.z + Math.cos(P.yaw) * 7), clamp(dt * 6, 0, 1));
+  camLook.lerp(tmpV.set(P.x + Math.sin(P.yaw) * 7, P.y + (P.walk ? 2.5 : P.flying ? 2.3 : 3.5), P.z + Math.cos(P.yaw) * 7), clamp(dt * 6, 0, 1));
   camera.position.copy(camPos); camera.lookAt(camLook);
   { const base = window.innerHeight > window.innerWidth ? 74 : 58, f = base + clamp(Math.abs(P.speed) / 24, 0, 1) * (P.flying ? 6 : 4); if (Math.abs(camera.fov - f) > .05) { camera.fov = lerp(camera.fov, f, clamp(dt * 2.2, 0, 1)); camera.updateProjectionMatrix(); }
     camera.rotateZ(-P.roll * .09); }

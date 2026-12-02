@@ -42,7 +42,16 @@ const secretsHere = (pid) => { const all = SECRETS[pid] || [], got = secretsGot(
 // ------------------------------------------------------------------ i18n
 const T = {
   zh: {
-    privacy: '隐私政策', getApp: '下载 App', galleryWalk: '走进画廊', galTitle: '提奥的画廊', galBack: '离开画廊', galHint: '走到一幅画前，就能走进画里', galLoading: '正在开门…', galFail: '画廊的门没打开，再点一次试试', galEnter: (n) => `走进《${n}》`, galLocked: (n) => `还没解锁 · 先点亮《${n}》`, galLockedShort: '未解锁', walkOff: '下车', walkOn: '上车', act2Walk: '步行中', act2WalkKey: '空格', walkFail: '这会儿下不了车，稍后再试', coachWalk: '下车走走：可以慢慢看画里的细节',
+    privacy: '隐私政策', getApp: '下载 App', goBtn: '去处', goPortal: '金色画框', goKindPortal: '去下一幅画', goHouse: '最近的黑窗小屋', goKindHouse: (n) => `还剩 ${n} 间`, goKindPlace: '名胜', goKindAtelier: '画室 · 画廊入口', goAuto: '跟着箭头走', goSet: (n) => `去${n}`, goHere: (n) => `到了：${n}`, goTo: (n) => `去${n}`, goChurch: '小镇教堂', goCypress: '高高的柏树', goCross: '三岔路口', goFarm: '田间农舍', goYellow: '黄房子', goGiant: '最高的向日葵', goBank: '罗纳河岸', goPromenade: '河边步道', goTerrace: '咖啡馆露台', goTower: '钟楼', goStreet: '长街', goBranch: '盛开的杏枝',
+    talkPrompt: (who) => `和这位${who}聊几句`, talkNext: '继续', talkBye: '再见', talkWho: () => ({ man: '先生', woman: '女士', kid: '小朋友' }), talkName: () => ({ man: '镇上的先生', woman: '镇上的女士', kid: '小朋友' }),
+    talkHi: () => ({ man: ['晚上好，文森特。又背着画架出来了？', '文森特先生，今晚的风很舒服。', '哟，画家先生！又去写生啦？'], woman: ['文森特先生，晚上好。星星真亮啊。', '您又出来画画了？小心别着凉。', '今晚适合散步，也适合画画。'], kid: ['画家叔叔！你在画什么？', '叔叔，能让我看看你的画吗？', '哇，你的帽子好大！'] }),
+    talkLore: () => ({ starry: ['听说这片星空，是你天亮前从窗口望见的？', '那棵柏树像一团黑色的火焰，一直烧到天上去。', '画里的小镇，听说是你凭记忆添上去的？', '天亮前那颗最亮的星，是金星吧？', '你总把夜空画得像在打转儿一样。'],
+      wheat: ['麦子快熟了，风一吹就像金色的海浪。', '你五月才来欧韦吧，这儿的麦田可真宽。', '乌鸦一飞起来，麦田上就暗下来了。', '三条土路岔开去，各通各的远方。', '阴沉沉的蓝天压下来，怕是要变天了。'],
+      sunflowers: ['你画了好几幅向日葵，是为了布置房间迎接高更吧？', '你租下的那栋黄房子，里头收拾妥当了吗？', '向日葵开得最好的时候，你说要赶在它们谢之前画完。', '连花瓣快掉光的那几朵，你也一块儿画进去了。'],
+      rhone: ['河边的煤气灯把倒影拉得好长。', '你真在夜里支起画架，就在罗纳河边上画？', '天上那七颗星，就是北斗吧。', '岸边挽着手散步的那一对，是镇上的小两口吧。'],
+      cafe: ['这家咖啡馆在广场上，整夜都开着灯。', '你说过，夜晚的颜色比白天还要丰富。', '黄篷子配蓝夜空，你说这幅夜景一点黑色都不用？', '论坛广场一到晚上最热闹，大伙儿都爱坐这儿歇脚。', '那盏煤气灯把整块篷子照得跟金子一样。'],
+      almond: ['听说你弟弟添了个儿子，也随你叫文森特？', '这一枝杏花，是送给小侄子的吧。', '杏树总是最早开花，冬天还没走它就开了。', '听说你弟弟把这幅杏花挂在了钢琴上方？', '仰着头对着蓝天画花枝，看着心里都亮堂。'] }),
+    talkTipHouse: (n) => `篮子里的星光够了，去点亮还黑着的小屋吧，还剩 ${n} 间。`, talkTipStar: '每攒够 5 颗星光，就能点亮一间小屋。', talkTipSecret: (n) => `这幅画里还藏着 ${n} 个秘密地方，到处走走看。`, talkTipLore: '附近有小画框，里面写着这幅画的故事。', talkTipDone: '小屋都亮了！穿过金色画框，去下一幅画吧。', galleryWalk: '走进画廊', galTitle: '提奥的画廊', galBack: '离开画廊', galHint: '走到一幅画前，就能走进画里', galLoading: '正在推门…', galFail: '画廊的门没打开，再点一次试试', galEnter: (n) => `走进《${n}》`, galLocked: (n) => `还没解锁 · 先点亮《${n}》`, galLockedShort: '未解锁', walkOff: '下车', walkOn: '上车', act2Walk: '步行中', act2WalkKey: '空格', walkFail: '这会儿下不了车，稍后再试', coachWalk: '下车走走：可以慢慢看画里的细节',
     shopContact: '广告合作', shopContactSubject: '星涡信使广告合作',
     tagline: '骑着自行车，走进梵高的画', start: '进入画中', gallery: '画册', how: '玩法', best: '最高分', galleryCount: '已入画',
     ok: '明白了', back: '返回', paused: '暂停', resume: '继续', menu: '主菜单', finish: '结束骑行',
@@ -76,7 +85,16 @@ const T = {
     streak: '连送', night: (n) => `第 ${n} 夜`, needStar: (n) => `每间小屋要 5 颗星光，还差 ${n} 颗`, firstTip: '顺着箭头收星光，攒够 5 颗去点亮小屋'
   },
   en: {
-    privacy: 'Privacy', getApp: 'Get the App', galleryWalk: 'Walk into the gallery', galTitle: "Théo's Gallery", galBack: 'Leave the gallery', galHint: 'Walk up to a painting to step into it', galLoading: 'Opening the door…', galFail: 'The gallery door did not open. Please try again', galEnter: (n) => `Step into ${n}`, galLocked: (n) => `Locked · light up ${n} first`, galLockedShort: 'locked', walkOff: 'Walk', walkOn: 'Ride', act2Walk: 'on foot', act2WalkKey: 'SPACE', walkFail: 'Could not get off just now. Try again in a moment', coachWalk: 'Get off and stroll: take in the painting up close',
+    privacy: 'Privacy', getApp: 'Get the App', goBtn: 'Places', goPortal: 'The golden frame', goKindPortal: 'on to the next painting', goHouse: 'Nearest dark cottage', goKindHouse: (n) => `${n} left`, goKindPlace: 'landmark', goKindAtelier: 'atelier · way to the gallery', goAuto: 'Follow the arrow', goSet: (n) => `Heading to ${n}`, goHere: (n) => `You are at ${n}`, goTo: (n) => `To ${n}`, goChurch: 'The village church', goCypress: 'The tall cypress', goCross: 'The crossroads', goFarm: 'The farm in the fields', goYellow: 'The Yellow House', goGiant: 'The tallest sunflower', goBank: 'The bank of the Rhône', goPromenade: 'The riverside walk', goTerrace: 'The café terrace', goTower: 'The bell tower', goStreet: 'The long street', goBranch: 'The almond branch in bloom',
+    talkPrompt: (who) => `Talk to the ${who}`, talkNext: 'Next', talkBye: 'Goodbye', talkWho: () => ({ man: 'gentleman', woman: 'lady', kid: 'child' }), talkName: () => ({ man: 'A townsman', woman: 'A townswoman', kid: 'A child' }),
+    talkHi: () => ({ man: ['Evening, Vincent. Out with the easel again?', 'Monsieur Vincent, a pleasant breeze tonight.', 'Ah, Monsieur Vincent! Off to paint again?'], woman: ['Good evening, Monsieur Vincent. Such bright stars.', 'Painting again? Mind you do not catch cold.', 'A night for walking, and for painting.'], kid: ['Mister painter! What are you painting?', 'Can I see your picture?', 'Wow, what a big hat!'] }),
+    talkLore: () => ({ starry: ['They say you saw this sky from your window, before dawn.', 'That cypress is like a dark flame, burning all the way up to the sky.', 'The village in the picture: you added it from memory, didn\'t you?', 'That brightest star before dawn: that is Venus, isn\'t it?', 'You always paint the night as if the air itself were swirling.'],
+      wheat: ['The wheat is nearly ripe. In the wind it rolls like a golden sea.', 'You only came to Auvers in May, and look at these fields.', 'When the crows rise, the whole field goes dark.', 'Three dirt paths, each running off somewhere far.', 'That heavy blue sky: a storm is rolling in.'],
+      sunflowers: ['You painted the sunflowers again and again, to dress a room for Gauguin?', 'Is the Yellow House all fixed up inside yet?', 'You said you had to finish before the flowers faded.', 'You even painted the ones dropping their petals.'],
+      rhone: ['The gas lamps on the bank stretch their reflections across the water.', 'You really set up your easel at night, right here by the Rhône?', 'Those seven stars up there: that is the Plough, isn\'t it?', 'That couple strolling arm in arm by the bank: sweet, aren\'t they?'],
+      cafe: ['The café on the square keeps its lights on all night.', 'You said the night is more richly coloured than the day.', 'Yellow awning, blue night: and you say not a touch of black?', 'The Place du Forum is the liveliest spot in town after dark.', 'That gas lamp makes the whole awning glow like gold.'],
+      almond: ['They say your brother has a little boy, named Vincent too?', 'This branch of blossom is for your nephew, isn\'t it?', 'The almond is always first to flower, before winter has even gone.', 'They say your brother hung this one above the piano?', 'Branches against open blue sky: it makes you feel bright inside.'] }),
+    talkTipHouse: (n) => `You have enough starlight. Go and light a dark cottage: ${n} still to go.`, talkTipStar: 'Every 5 starlights you gather will light one cottage.', talkTipSecret: (n) => `${n} secret place${n > 1 ? 's are' : ' is'} still hidden in this painting. Have a look around.`, talkTipLore: 'There are little frames nearby, each with a story about this painting.', talkTipDone: 'Every cottage is lit! Ride through the golden frame to the next painting.', galleryWalk: 'Walk into the gallery', galTitle: "Théo's Gallery", galBack: 'Leave the gallery', galHint: 'Walk up to a painting to step into it', galLoading: 'Opening the door…', galFail: 'The gallery door stuck. Tap again to open', galEnter: (n) => `Step into ${n}`, galLocked: (n) => `Locked · light up ${n} first`, galLockedShort: 'locked', walkOff: 'Walk', walkOn: 'Ride', act2Walk: 'on foot', act2WalkKey: 'SPACE', walkFail: 'Could not get off just now. Try again in a moment', coachWalk: 'Get off and stroll: take in the painting up close',
     shopContact: 'Advertising inquiries', shopContactSubject: 'Swirlstar Courier advertising inquiry',
     tagline: 'Cycle into the paintings of Van Gogh', start: 'Step into the painting', gallery: 'Gallery', how: 'How to play', best: 'Best', galleryCount: 'Paintings',
     ok: 'Got it', back: 'Back', paused: 'Paused', resume: 'Resume', menu: 'Menu', finish: 'End ride',
@@ -1002,6 +1020,28 @@ function addCarriage(w, G, V) {
     const s = Math.sin(c.yaw), co = Math.cos(c.yaw); c.hit[0].x = x + s * 2.2; c.hit[0].z = z + co * 2.2; c.hit[1].x = x - s * 2.2; c.hit[1].z = z - co * 2.2;
   });
 }
+// ---- a word with the townsfolk: on foot, step up to someone and they stop, turn to him and say three things — hello, something about the painting, and a tip
+const TALK = { n: null, lines: [], i: 0, near: null };
+function talkLines(n) {
+  const pid = W.p.id, kind = n.mode === 'kid' || n.g.scale.y < NPC_S * .8 ? 'kid' : n.kind, T2 = T[lang], left = W.houses.filter((h) => !h.lit).length, [sg, st2] = secretsHere(pid), [lg, lt] = loreCount(pid);
+  const tip = !left ? T2.talkTipDone : P.carry >= HOUSE_STARS ? T2.talkTipHouse(left) : st2 - sg > 0 && Math.random() < .5 ? T2.talkTipSecret(st2 - sg) : lt - lg > 0 && Math.random() < .4 ? T2.talkTipLore : T2.talkTipStar;
+  return { kind, lines: [pick(T2.talkHi()[kind]), pick(T2.talkLore()[pid] || T2.talkLore().starry), tip] };
+}
+function startTalk(n) {
+  if (!n || state !== 'play') return; const { kind, lines } = talkLines(n); TALK.n = n; TALK.lines = lines; TALK.i = 0; n.talking = true; P.speed = 0; input.act = false;
+  $('#talkName').textContent = T[lang].talkName()[kind]; showTalkLine(); show($('#talk')); hide($('#talkPrompt')); AU.play('open');
+}
+function showTalkLine() { $('#talkText').textContent = TALK.lines[TALK.i]; $('#talkGo').textContent = TALK.i < TALK.lines.length - 1 ? t('talkNext') : t('talkBye'); if (TALK.n) { TALK.n.face = FACE.talk; TALK.n.expr = 2.4; } }
+function nextTalk() { if (!TALK.n) return; TALK.i++; if (TALK.i >= TALK.lines.length) endTalk(); else { showTalkLine(); AU.play('orb'); } }
+function endTalk() { if (TALK.n) { TALK.n.talking = false; TALK.n.face = FACE.grin; TALK.n.expr = 1.5; TALK.n.cool = 8; } TALK.n = null; hide($('#talk')); }
+function updateTalkPrompt() { // who is close enough to talk to (on foot only)
+  let best = null; if (state === 'play' && P.walk && !TALK.n && W && W.folk) { let bd = 3.4 * 3.4; for (const n of W.folk) { if (n.mode === 'dance' || n.mode === 'music' || n.mode === 'kid') continue; const d2 = (n.g.position.x - P.x) ** 2 + (n.g.position.z - P.z) ** 2; if (d2 < bd) { bd = d2; best = n; } } }
+  if (!$('#talkPrompt') || !$('#talk')) return; // an older page without the conversation pieces: no conversations
+  if (best !== TALK.near) { TALK.near = best; const b = $('#talkPrompt'); if (best) { b.textContent = t('talkPrompt')(T[lang].talkWho()[best.g.scale.y < NPC_S * .8 ? 'kid' : best.kind]); show(b); } else hide(b); }
+  if (TALK.n && (state !== 'play' || !P.walk)) endTalk();
+}
+$('#talkPrompt')?.addEventListener('click', () => startTalk(TALK.near));
+$('#talk')?.addEventListener('click', nextTalk);
 function buildTownsfolk(w, G, V) {
   const mat = paintable(Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true }), { userData: { rim: true } }));
   const folk = [], blobGeo = new THREE.CircleGeometry(.42, 14), blobMat = new THREE.MeshBasicMaterial({ color: '#000010', transparent: true, opacity: .32, depthWrite: false }); blobMat.userData.noLit = true;
@@ -1073,6 +1113,8 @@ function buildTownsfolk(w, G, V) {
         const base = n.mode === 'dance' || n.mode === 'kid' ? FACE.laugh : n.mode === 'music' ? FACE.content : n.mood;
         n.setFace(n.expr > 0 ? n.face : n.blink < 0 && base !== FACE.laugh && base !== FACE.content ? FACE.blink : base);
       }
+      if (n.talking) { let a2 = Math.atan2(dx, dz) - n.g.rotation.y; a2 = Math.atan2(Math.sin(a2), Math.cos(a2)); n.g.rotation.y += a2 * clamp(dt * 6, 0, 1); if (n.legs) { n.legs[0].rotation.x = lerp(n.legs[0].rotation.x, 0, k3); n.legs[1].rotation.x = lerp(n.legs[1].rotation.x, 0, k3); }
+        n.arms[0].rotation.x = lerp(n.arms[0].rotation.x, -.15, k3); n.arms[1].rotation.x = -.45 + Math.sin(tm * 3.2 + n.ph) * .22; joints(n, tm); continue; } // a word with the painter: stand still, face him, talk with one hand
       // --- with the painter
       if (playing && near && n.cool <= 0 && n.mode !== 'kid' && n.mode !== 'dance' && n.mode !== 'music' && (n.temper !== 'busy' || n.want || (d2 < 12 && P.speed > 15))) { n.cool = 14 + rr(0, 10);
         if (d2 < 12 && P.speed > 15) { n.hop = 1; n.face = FACE.gasp; n.expr = 1.6; bubble(n, pick(t('npcOops')()), 1.4); AU.play('jump'); }           // a near miss: they jump clear
@@ -1188,6 +1230,9 @@ function buildCountryLife(w, G, st, C, farms) {
   // the fête's haystack, which the children chase each other round
   if (SPR.hay) { spriteField(G, 'hay', 5, [[C.fountain[0], height(C.fountain[0], C.fountain[1]) - .2, C.fountain[1], 1.1]]); w.colliders.push({ x: C.fountain[0], z: C.fountain[1], r: 2.4 }); }
   buildTownsfolk(w, G, { lanes: C.lanes, lamps, seats, houses: farms, square: C.square, fountain: C.fountain, kidR: 4.8, side: 1, mainShare: st.feature === 'river' ? .55 : .2, wishAll: true, workSpots: work, toolGeo, nWalk: isMobile ? 10 : 22, nPair: isMobile ? 3 : 6 });
+  if (st.feature === 'wheat' || st.feature === 'sunflower') { // a cab on the longest field path, out to a farm and back (the café and the village have theirs on the main street)
+    const lane = [...C.lanes].sort((a, b) => b.length - a.length)[0], V2 = { lanes: [lane] };
+    if (carKit) addCarriage(w, G, V2); else loadCarriage().then(() => { if (W === w && !w.carriage) addCarriage(w, G, V2); }); }
 }
 // The crows of "Wheatfield with Crows": flocks feeding on the field that burst up as the bike comes near and settle
 // again behind it, a few circling low over the paths, and every so often a great flock sweeping overhead.
@@ -1290,6 +1335,7 @@ function townMats() { // the painted materials every house in every painting is 
 }
 // where each piece of knowledge waits: a small gilded easel with a glowing page, or (with a height) a frame floating in the sky. spots: { name: [x, z, air height or 0] }
 function placeLore(w, G, spots) {
+  w.spots = spots; // named places: the list of where to go reads them
   const frameMat = new THREE.MeshLambertMaterial({ map: TX.gold, emissive: '#6a4a10' }), legMat = new THREE.MeshLambertMaterial({ color: '#5a3a22' });
   const page = (() => { const cv = mkCanvas(128, 128), c = cv.getContext('2d'); c.fillStyle = '#fff4d0'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#c9a23a'; c.font = '82px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('📖', 64, 70); return texFrom(cv); })();
   (w.p.lore || []).forEach((lo) => {
@@ -1998,6 +2044,35 @@ function buildWorld(idx, night) {
       const boats = []; for (let k = 0; k < 7; k++) { const x = rr(-260, 260), z = riverZ(x) + rr(-6, 6); boats.push([x, -1.75, z, rr(.9, 1.2), Math.atan2(Math.cos(x / 110) * 45 / 110, 1) + (rnd() < .5 ? 0 : Math.PI)]); } spriteField(G, 'boat', 2.2, boats, '#ffffff', true); }
     if (st.feature !== 'river' && st.feature !== 'cafe') spriteField(G, 'lavender', 2.1, scat(120 * mob, 20, 300, 6));
   }
+  // ---- the middle distance: olive groves in rows and lines of cypresses, as in the painted Provençal fields
+  if (painted2 && !village) {
+    const mob = isMobile ? .5 : 1, groves = { sunflower: 7, river: 6, almond: 5, wheat: 3 }[st.feature] || 0, oli = [];
+    for (let gk = 0, tries = 0; gk < groves * mob && tries < 200; tries++) { // a grove: three to five rows of trees, planted in lines
+      const r = rr(70, 280), a = rr(0, TAU), cx = Math.cos(a) * r, cz = Math.sin(a) * r, ang = rr(0, Math.PI), ux = Math.cos(ang), uz = Math.sin(ang); if (nearSpecial(cx, cz, 30) || waterAt(cx, cz) || !offPath(cx, cz, 12)) continue;
+      const rows = 3 + ((rnd() * 3) | 0), cols = 4 + ((rnd() * 4) | 0); for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const x = cx + ux * (j - cols / 2) * 7 - uz * (i - rows / 2) * 7 + rr(-1, 1), z = cz + uz * (j - cols / 2) * 7 + ux * (i - rows / 2) * 7 + rr(-1, 1); if (waterAt(x, z) || !offPath(x, z, 3) || nearSpecial(x, z, 9)) continue; oli.push([x, height(x, z) - .3, z, rr(.75, 1.05)]); w.colliders.push({ x, z, r: 1.1 }); }
+      gk++; }
+    if (oli.length && TX.sprites) spriteField(G, 'olive', 8.5, oli);
+    if (st.feature === 'river' || st.feature === 'almond') addCypresses(isMobile ? 4 : 7, 110, 300);
+  }
+  // ---- a town on the horizon: rooftops, a spire or two and dark cypresses all round the rim; at night their windows are lit
+  {
+    const night = st.night, W2 = 4096, H2 = 256, cv = mkCanvas(W2, H2), lv = mkCanvas(W2, H2), c = cv.getContext('2d'), l = lv.getContext('2d'), keep = rs; rs = 7311 + idx * 17;
+    const wall = night ? ['#26306a', '#2d3778', '#343a80', '#222a5e'] : ['#8a93b8', '#9aa0c0', '#a99eb4', '#8f9ab6'], roof = night ? ['#2a2050', '#31265c', '#1f1a44'] : ['#b88c7a', '#a87e76', '#c09a84'], dark = night ? '#101634' : '#5e6a8e';
+    for (let x0 = 0; x0 < W2;) { // clusters of houses with gaps of open country between
+      const run = rr(260, 700), gap = rr(120, 420);
+      for (let x = x0; x < x0 + run && x < W2 - 40;) { const w0 = rr(26, 64), h0 = rr(30, 70) * (rnd() < .12 ? 1.6 : 1), base = H2 - 18, top = base - h0;
+        c.fillStyle = pick(wall); c.fillRect(x, top, w0, h0 + 18); c.fillStyle = pick(roof); c.beginPath(); c.moveTo(x - 3, top + 1); c.lineTo(x + w0 / 2, top - rr(10, 22)); c.lineTo(x + w0 + 3, top + 1); c.closePath(); c.fill();
+        if (rnd() < .05) { c.fillStyle = dark; c.beginPath(); c.moveTo(x + w0 / 2 - 7, top); c.lineTo(x + w0 / 2, top - rr(60, 90)); c.lineTo(x + w0 / 2 + 7, top); c.fill(); } // a church spire
+        for (let wy = top + 8; wy < base - 8; wy += 15) for (let wx = x + 5; wx < x + w0 - 8; wx += 12) if (rnd() < (night ? .5 : .3)) { if (night) { l.fillStyle = pick(['#ffd77a', '#ffe7a0', '#ffc860']); l.fillRect(wx, wy, 6, 8); } else { c.fillStyle = 'rgba(40,50,90,.45)'; c.fillRect(wx, wy, 5, 7); } }
+        x += w0 + rr(-6, 10); }
+      for (let k = 0; k < 4; k++) { const cx2 = x0 + run + rr(10, gap - 10), ch = rr(50, 110); c.fillStyle = dark; c.beginPath(); c.ellipse(cx2, H2 - 18 - ch / 2, rr(6, 10), ch / 2, 0, 0, TAU); c.fill(); } // cypresses in the gaps
+      x0 += run + gap; }
+    c.fillStyle = dark; c.fillRect(0, H2 - 20, W2, 20); rs = keep;
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4;
+    const R = WORLD_R + 30, Hh = 64, geo = new THREE.CylinderGeometry(R, R, Hh, 96, 1, true);
+    const sky = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .4, side: THREE.BackSide, fog: false, depthWrite: true, color: night ? '#c8d0ff' : '#eef0ff', opacity: night ? .92 : .78 })); sky.position.y = 22 + Hh / 2 - 8; sky.userData.noPaint = true; sky.renderOrder = -1; G.add(sky); // above the rim of hills; the fog is painted into its colours rather than laid over
+    if (night) { const lt = new THREE.CanvasTexture(lv); lt.colorSpace = THREE.SRGBColorSpace; lt.wrapS = THREE.RepeatWrapping; const lights = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: lt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide, fog: false, opacity: .85 })); lights.position.copy(sky.position); lights.scale.setScalar(.998); lights.userData.noPaint = true; G.add(lights); }
+  }
   // ---- big sky stars (halo sprites) for night paintings
   if (st.night) {
     const n = p.id === 'rhone' ? 7 : 9;
@@ -2349,7 +2424,8 @@ async function loadBikeModel(r) {
 }
 async function loadFigure(r) { await loadRiderModel(r); if (r.model) await loadBikeModel(r); } // the bicycle is only swapped under the sculpted rider: the hand-built pair stays a matched pair
 // ---- on foot: the same Vincent, standing (modelled from the same design in an A-pose and given arms and legs), for getting off the bicycle and for walking into shops
-const WALK_MODEL = { url: 'assets/models/vincent-walk.glb?v=3', k: 1.92, sole: .09 }; // sole: his boots stand on the paint, not in it
+const WALK_MODEL = { url: 'assets/models/vincent-walk.glb?v=3', k: 2.9, sole: .13 }; // k: standing as tall as the townsfolk (about 3.3 with his hat); sole: his boots stand on the paint, not in it
+const WALK_S = WALK_MODEL.k / 1.92; // the walk was tuned at k 1.92: strides, speeds and the camera grow with him // sole: his boots stand on the paint, not in it
 let walker = null, walkerLoading = null, walkerTries = 0;
 const WALK_TWIST = [new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(.078, -.155, .02).normalize(), .45), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(-.068, -.155, .02).normalize(), -.45)];
 function loadWalker() {
@@ -2396,8 +2472,8 @@ function refreshWalkBtn() { const b = $('#btnWalk'); if (b) b.textContent = t(P.
   const a2 = $('#btnAct .a2'); if (a2) a2.textContent = P.walk ? t(hasKeys ? 'act2WalkKey' : 'act2Walk') : t(hasKeys ? 'act2Key' : 'act2'); } // on foot the big button is a plain jump
 function updateWalker(dt) {
   if (!walker || !P.walk) return; const w = walker, sp = Math.abs(P.speed);
-  w.amp = lerp(w.amp, clamp(sp / 1.6, 0, 1), clamp(dt * 9, 0, 1)); const run = clamp((sp - 3.4) / 2, 0, 1); w.run = lerp(w.run || 0, run, clamp(dt * 5, 0, 1));
-  const stride = lerp(1.7, 3.3, clamp(sp / 5.4, 0, 1)); w.ph += dt * sp / stride * TAU * Math.sign(P.speed || 1); // one full cycle (two steps) for every stride of ground: the feet do not slide
+  w.amp = lerp(w.amp, clamp(sp / (1.6 * WALK_S), 0, 1), clamp(dt * 9, 0, 1)); const run = clamp((sp / WALK_S - 3.4) / 2, 0, 1); w.run = lerp(w.run || 0, run, clamp(dt * 5, 0, 1));
+  const stride = lerp(1.7, 3.3, clamp(sp / (5.4 * WALK_S), 0, 1)) * WALK_S; w.ph += dt * sp / stride * TAU * Math.sign(P.speed || 1); // one full cycle (two steps) for every stride of ground: the feet do not slide
   w.air = lerp(w.air || 0, P.onGround ? 0 : 1, clamp(dt * 12, 0, 1));
   poseWalker(w, w.ph, w.amp, w.run, w.air);
   w.lift = lerp(w.lift || 0, !P.onGround ? 0 : W.village ? ROAD_LIFT : W.country && W.country.near(P.x, P.z, 1.2) ? ROAD_LIFT + .08 : 0, clamp(dt * 8, 0, 1)); // streets and field paths lie a little above the ground
@@ -2522,6 +2598,8 @@ const actEnd = () => { actUp(); btnAct.classList.remove('on'); };
 btnAct.addEventListener('pointerup', actEnd); btnAct.addEventListener('pointercancel', actEnd);
 window.addEventListener('keydown', (e) => {
   if (e.repeat) return; input.keys[e.code] = true;
+  if (state === 'play' && TALK.n && (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter')) { e.preventDefault(); nextTalk(); return; } // a conversation takes the keys first: one press, one line
+  if (state === 'play' && TALK.near && !TALK.n && (e.code === 'KeyE' || e.code === 'KeyR')) { e.preventDefault(); startTalk(TALK.near); return; }
   if (e.code === 'Space') { const tag = document.activeElement?.tagName; if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT') return; e.preventDefault(); if (state === 'menu') { if (!document.querySelector('.modal:not(.hidden)')) startGame(); } else actDown(); }
   if ((e.code === 'KeyE' || e.code === 'Enter') && state === 'play' && shopNear) { e.preventDefault(); enterShop(); }
   if (state === 'gallery') { const tag = document.activeElement?.tagName, onCtl = tag === 'BUTTON' || tag === 'A'; if (e.code === 'KeyE' || ((e.code === 'Enter' || e.code === 'Space') && !onCtl)) { e.preventDefault(); galleryAct(); } else if (e.code === 'Escape') leaveGallery(); return; } // a focused button keeps its own Enter
@@ -2535,7 +2613,7 @@ document.addEventListener('gesturestart', (e) => e.preventDefault());
 window.addEventListener('blur', () => { input.keys = {}; input.steer = 0; input.throttle = 0; input.act = false; joyId = null; joyRest(); btnAct.classList.remove('on'); });
 renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
 
-function actDown() { if (state !== 'play') return; input.act = true; input.actT = 0; if (P.onGround) { P.vy = P.walk ? 9.5 : 12; P.onGround = false; AU.play('jump'); } } // on foot he jumps too (no flying without the bicycle)
+function actDown() { if (state !== 'play') return; if (TALK.n) { nextTalk(); return; } input.act = true; input.actT = 0; if (P.onGround) { P.vy = P.walk ? 9.5 : 12; P.onGround = false; AU.play('jump'); } } // on foot he jumps too (no flying without the bicycle)
 function actUp() { input.act = false; }
 
 // ------------------------------------------------------------------ game state
@@ -2561,7 +2639,7 @@ function placePlayerStart() {
 
 function loadWorld(idx) {
   if (W) { scene.remove(W.group); disposeGroup(W.group); }
-  liveSigns.clear(); resetWalk();
+  liveSigns.clear(); resetWalk(); hide($('#goList')); if (TALK.n) endTalk(); TALK.near = null; hide($('#talkPrompt'));
   shopNear = null; setShopPrompt(null); $('#banner').classList.remove('show'); closeLore(); coach.hide(); hc.goal = null;
   buildWorld(idx); resetPaint(state !== 'play'); if (state === 'play') paintAt(0, 0, 13);
   if (!rider) { rider = buildRider(); scene.add(rider.g); loadFigure(rider); }
@@ -3021,6 +3099,7 @@ function openShopPanel() {
   } else if (d.builtin === 'gallery') { // Vincent's atelier: every painting, in colour, with its story, whatever has been ridden
     const wrap = document.createElement('div'); wrap.className = 'atelier';
     const p = document.createElement('p'); p.className = 'atelier-note'; p.textContent = t('shopGallery'); wrap.appendChild(p);
+    { const go = document.createElement('button'); go.type = 'button'; go.className = 'btn primary at-walk'; go.textContent = t('galleryWalk'); go.addEventListener('click', () => enterGallery('ride')); wrap.appendChild(go); } // the atelier's back room is Théo's gallery: walk in
     const grid = document.createElement('div'); grid.className = 'atelier-grid';
     PAINTINGS.forEach((pt, i) => {
       const it = document.createElement('button'); it.type = 'button'; it.className = 'at-item';
@@ -3045,6 +3124,7 @@ function openShopPanel() {
 $('#shopBackTop').addEventListener('click', () => leaveShop());
 function leaveShop() { if (state !== 'shop' || shopPhase !== 'open') return; hide($('#shop')); $('#shopBody').innerHTML = ''; shopPhase = 'out'; shopT = 0; }
 function updateShops(dt) {
+  updateTalkPrompt();
   if (state === 'play') {
     let best = null, bd = 90; for (const sh of W.shops) { const d2 = (sh.stand.x - P.x) ** 2 + (sh.stand.z - P.z) ** 2; if (d2 < bd) { bd = d2; best = sh; } }
     if (!P.onGround || Math.abs(P.speed) > 12) best = null;
@@ -3228,13 +3308,13 @@ function update(dt) {
   const k = input.keys;
   if (k.KeyA || k.ArrowLeft) steer = -1; if (k.KeyD || k.ArrowRight) steer = 1;
   if (k.KeyW || k.ArrowUp) thr = 1; if (k.KeyS || k.ArrowDown) thr = -1;
-  if (!playing) { steer = 0; thr = 0; }
+  if (!playing || TALK.n) { steer = 0; thr = 0; }
 
   // speed
   const cruise = P.flying ? 20 : 13;
   const airborne = P.flying || !P.onGround;
   P.unstick = Math.max(0, (P.unstick || 0) - dt);
-  const target = P.walk ? (thr > 0 ? 1.8 + thr * 3.6 : thr < -.25 ? thr * 1.8 : 0) : airborne ? Math.max(0, thr >= 0 ? cruise + thr * 12 : cruise * (1 + thr * 1.1)) : P.unstick > 0 ? -6.5 : thr > 0 ? 9 + thr * 15 : thr < -.25 ? thr * 7 : 0; // pull back / S: roll backwards (on foot: a stroll)
+  const target = P.walk ? (thr > 0 ? (1.8 + thr * 3.6) * WALK_S : thr < -.25 ? thr * 1.8 * WALK_S : 0) : airborne ? Math.max(0, thr >= 0 ? cruise + thr * 12 : cruise * (1 + thr * 1.1)) : P.unstick > 0 ? -6.5 : thr > 0 ? 9 + thr * 15 : thr < -.25 ? thr * 7 : 0; // pull back / S: roll backwards (on foot: a stroll)
   P.speed = lerp(P.speed, target, clamp(dt * (P.walk ? 7 : P.unstick > 0 ? 6 : thr < 0 ? 3.2 : thr > 0 || airborne ? 1.5 : .8), 0, 1));
   if (state === 'shop') P.speed = 0;
   if (waterAt(P.x, P.z) && P.onGround) P.speed = Math.min(P.speed, 7);
@@ -3392,16 +3472,42 @@ function openPortal() {
   const rid = rideId, wi = W;
   setTimeout(() => { if (state === 'play' && rid === rideId && W === wi && !transitioning) toast(t('allLit'), 3200); }, 5000);
 }
+// ---- where to go: each painting's named places, the nearest dark cottage and (once open) the golden frame. Pick one and the arrow points there until he arrives.
+const GO_PLACES = { starry: [['church', 'goChurch', '✝'], ['cypress', 'goCypress', '❦']], wheat: [['crossroads', 'goCross', '✣'], ['farm', 'goFarm', '⌂']], sunflowers: [['yellowhouse', 'goYellow', '⌂'], ['giant', 'goGiant', '✿']],
+  rhone: [['bank', 'goBank', '≈'], ['promenade', 'goPromenade', '☾']], cafe: [['terrace', 'goTerrace', '☕'], ['tower', 'goTower', '♜'], ['street', 'goStreet', '↟']], almond: [['branch', 'goBranch', '❀'], ['farm', 'goFarm', '⌂']] };
+function goList() {
+  if (!W) return []; const list = [], sp = W.spots || {};
+  if (W.portal.open) list.push({ id: 'portal', name: t('goPortal'), kind: t('goKindPortal'), ic: '▣', x: W.portal.x, z: W.portal.z });
+  { let bd = 1e9, h0 = null; for (const h of W.houses) if (!h.lit) { const d = Math.hypot(h.x - P.x, h.z - P.z); if (d < bd) { bd = d; h0 = h; } } if (h0) list.push({ id: 'house', name: t('goHouse'), kind: t('goKindHouse')(W.houses.filter((h) => !h.lit).length), ic: '⌂', x: h0.x, z: h0.z, live: true }); }
+  for (const [key, label, ic] of GO_PLACES[W.p.id] || []) if (sp[key]) list.push({ id: key, name: t(label), kind: t('goKindPlace'), ic, x: sp[key][0], z: sp[key][1] });
+  const at = W.shops.find((q) => q.def.builtin === 'gallery'); if (at) list.push({ id: 'atelier', name: at.def.name[lang] || at.def.name.zh, kind: t('goKindAtelier'), ic: '▦', x: at.stand.x, z: at.stand.z });
+  return list;
+}
+function setGo(item) { W.go = item ? { id: item.id, x: item.x, z: item.z, name: item.name, live: item.live } : null; hc.goal = null; hide($('#goList')); if (item) { AU.play('orb'); toast(t('goSet')(item.name), 1500); } }
+function drawGoList() {
+  const box = $('#goItems'); if (!box) return; box.innerHTML = '';
+  for (const it of goList()) { const d = Math.round(Math.hypot(it.x - P.x, it.z - P.z)), ang = Math.atan2(it.x - P.x, it.z - P.z) - P.yaw, b = document.createElement('button'); b.type = 'button'; b.className = 'go-item' + (W.go && W.go.id === it.id ? ' on' : '');
+    b.innerHTML = `<span class="go-ic"></span><span class="go-t"><b></b><small></small></span><span class="go-d"><i style="transform:rotate(${(-ang * 180 / Math.PI).toFixed(0)}deg)">↑</i>${d} m</span>`;
+    b.querySelector('.go-ic').textContent = it.ic; b.querySelector('b').textContent = it.name; b.querySelector('small').textContent = it.kind; b.addEventListener('click', (e) => { e.stopPropagation(); setGo(it); }); box.appendChild(b); }
+  if (W.go) { const c = document.createElement('button'); c.type = 'button'; c.className = 'go-clear'; c.textContent = t('goAuto'); c.addEventListener('click', (e) => { e.stopPropagation(); setGo(null); }); box.appendChild(c); }
+}
+$('#btnGo')?.addEventListener('click', (e) => { e.stopPropagation(); const l = $('#goList'); if (l.classList.contains('hidden')) { drawGoList(); show(l); } else hide(l); });
+$('#goList')?.addEventListener('click', () => hide($('#goList')));
 function updateCompass() {
   let tx, tz, portal = false;
-  if (W.portal.open) { tx = W.portal.x; tz = W.portal.z; portal = true; }
+  if (W.go) { // a place he chose: the arrow goes there until he arrives (a dark cottage he chose follows the nearest one still dark)
+    if (W.go.live) { const h0 = W.houses.filter((h) => !h.lit).sort((a, b2) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b2.x - P.x, b2.z - P.z))[0]; if (h0) { W.go.x = h0.x; W.go.z = h0.z; } else W.go = null; }
+    if (W.go && Math.hypot(W.go.x - P.x, W.go.z - P.z) < (W.go.live ? 12 : 11)) { toast(t('goHere')(W.go.name), 1800); AU.play('secret'); W.go = null; hc.goal = null; }
+  }
+  if (W.go) { tx = W.go.x; tz = W.go.z; }
+  else if (W.portal.open) { tx = W.portal.x; tz = W.portal.z; portal = true; }
   else if (W.houses.some((h) => !h.lit)) {
     const groundStar = (st) => st.alive && st.by - height(st.x, st.z) < 5;
     if (P.carry >= HOUSE_STARS || !W.starData.some(groundStar)) { let bd = 1e9; for (const h of W.houses) if (!h.lit) { const d = Math.hypot(h.x - P.x, h.z - P.z); if (d < bd) { bd = d; tx = h.x; tz = h.z; } } }
     else { let bd = 1e9; for (const st of W.starData) if (groundStar(st)) { const d = Math.hypot(st.x - P.x, st.z - P.z); if (d < bd) { bd = d; tx = st.x; tz = st.z; } } }
   }
   W.tgt = tx === undefined ? null : [tx, tz];
-  { const left = W.houses.filter((h) => !h.lit).length, g = portal ? t('goalPortal') : !left ? '' : P.carry >= P.cap ? t('goalFull') : P.carry >= HOUSE_STARS ? t('goalHouse')(left) : P.carry > 0 ? t('goalMore')(HOUSE_STARS - P.carry) : t('goalStar');
+  { const left = W.houses.filter((h) => !h.lit).length, g = W.go ? t('goTo')(W.go.name) : portal ? t('goalPortal') : !left ? '' : P.carry >= P.cap ? t('goalFull') : P.carry >= HOUSE_STARS ? t('goalHouse')(left) : P.carry > 0 ? t('goalMore')(HOUSE_STARS - P.carry) : t('goalStar');
     if (hc.goal !== g) { hc.goal = g; const e = $('#goalLine'); e.textContent = g; e.classList.toggle('portal', portal); e.classList.remove('pulse'); void e.offsetWidth; if (g) e.classList.add('pulse'); } }
   if (tx === undefined) { el.compass.style.visibility = 'hidden'; return; }
   el.compass.style.visibility = 'visible';
@@ -3531,7 +3637,7 @@ function stepRibbons(r, dt) {
 function updateCamera(dt) {
   const fl = !P.onGround;
   const portrait = window.innerHeight > window.innerWidth;
-  const back = (W && W.won && W.won.ride ? 17 : P.walk ? 4.4 : P.flying ? 9.5 : 6.2 + P.speed * .03) * (portrait ? 1.08 : 1), up = P.walk ? 2.3 : P.flying ? 3.8 : 2.5;
+  const back = (W && W.won && W.won.ride ? 17 : P.walk ? 5.4 : P.flying ? 9.5 : 6.2 + P.speed * .03) * (portrait ? 1.08 : 1), up = P.walk ? 3.1 : P.flying ? 3.8 : 2.5;
   if (window.__camOv) { const o = window.__camOv; camera.position.set(o[0], o[1], o[2]); camera.lookAt(o[3], o[4], o[5]); if (W) { W.sky.position.x = o[0]; W.sky.position.z = o[2]; } return; } // inspection camera for checking the art up close
   if (state === 'shop' && shopNow) {
     const sh = shopNow, k2 = clamp(dt * 2.5, 0, 1);
@@ -3550,7 +3656,7 @@ function updateCamera(dt) {
   ty = Math.max(ty, height(tx, tz) + 1.5);
   const k = clamp(dt * (fl ? 3.5 : 9), 0, 1);
   camPos.x = lerp(camPos.x, tx, k); camPos.z = lerp(camPos.z, tz, k); camPos.y = lerp(camPos.y, ty, clamp(dt * 3, 0, 1));
-  camLook.lerp(tmpV.set(P.x + Math.sin(P.yaw) * 7, P.y + (P.walk ? 2.5 : P.flying ? 2.3 : 3.5), P.z + Math.cos(P.yaw) * 7), clamp(dt * 6, 0, 1));
+  camLook.lerp(tmpV.set(P.x + Math.sin(P.yaw) * 7, P.y + (P.walk ? 3.2 : P.flying ? 2.3 : 3.5), P.z + Math.cos(P.yaw) * 7), clamp(dt * 6, 0, 1));
   camera.position.copy(camPos); camera.lookAt(camLook);
   { const base = window.innerHeight > window.innerWidth ? 74 : 58, f = base + clamp(Math.abs(P.speed) / 24, 0, 1) * (P.flying ? 6 : 4); if (Math.abs(camera.fov - f) > .05) { camera.fov = lerp(camera.fov, f, clamp(dt * 2.2, 0, 1)); camera.updateProjectionMatrix(); }
     camera.rotateZ(-P.roll * .09); }
@@ -3647,14 +3753,15 @@ function galleryArtTex(i) { // the painting itself, or the game's own painterly 
   const rec = paintImgs[i], tx = rec.ok ? new THREE.Texture(rec.img) : texFrom(proceduralSkyCanvas(PAINTINGS[i], 3 + i)); tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true; return tx; }
 function refreshGalleryCards() { if (!GAL.g) return; const un = store.get('unlocked', []); for (const sp of GAL.spots) {
     if (!sp.art.userData.real && paintImgs[sp.i].ok) { sp.art.material.map?.dispose(); sp.art.material.map = galleryArtTex(sp.i); sp.art.material.needsUpdate = true; sp.art.userData.real = true; } /* a painting that arrived late takes its place in the frame */ const locked = sp.i !== 0 && !un.includes(PAINTINGS[sp.i].id); sp.locked = locked; sp.art.material.color.set(locked ? '#56566a' : '#ffffff'); sp.card.material.map.dispose(); sp.card.material.map = texFrom(galleryCard(sp.i, locked)); sp.card.material.needsUpdate = true; } }
-async function enterGallery() {
-  if (state !== 'menu' || GAL.busy) return; GAL.busy = true; AU.init(); const btn = $('#btnGalleryWalk'); if (btn) { btn.textContent = t('galLoading'); btn.classList.add('busy'); }
+async function enterGallery(from) {
+  from = from === 'ride' ? 'ride' : 'menu'; if (state !== (from === 'ride' ? 'shop' : 'menu') || GAL.busy) return; GAL.busy = true; AU.init(); const btn = $('#btnGalleryWalk'); if (btn) { btn.textContent = t('galLoading'); btn.classList.add('busy'); }
   const w = await loadWalker(); if (w) await Promise.race([Promise.all(paintImgs.map((r) => r.p)), new Promise((r) => setTimeout(r, 6000))]);
   GAL.busy = false; if (btn) { btn.textContent = t('galleryWalk'); btn.classList.remove('busy'); }
   if (!w) { toast(t('galFail'), 2400); return; } // the loader gave up (it has its own time limit): the next press starts a fresh download
-  if (state !== 'menu' || document.querySelector('.modal:not(.hidden)')) return; // he opened something else while waiting: do not walk off behind it
+  if (from === 'menu' ? (state !== 'menu' || document.querySelector('.modal:not(.hidden)')) : (state !== 'shop' || shopPhase !== 'open')) return; // he did something else while waiting: do not walk off behind it
+  hide($('#goList')); GAL.from = from; if (from === 'ride') { hide($('#shop')); $('#shopBody').innerHTML = ''; shopPhase = ''; if (walker) walker.g.visible = false; if (vincent) vincent.g.visible = false; playUI.forEach(hide); }
   if (!GAL.g) buildGallery3D(); refreshGalleryCards();
-  state = 'gallery'; GAL.on = true; hide(el.menu); GAL.x = 0; GAL.z = -GAL.L / 2 + 4; GAL.yaw = 0; GAL.speed = 0; GAL.near = null;
+  state = 'gallery'; GAL.on = true; if (GAL.from === 'menu') hide(el.menu); GAL.x = 0; GAL.z = -GAL.L / 2 + 4; GAL.yaw = 0; GAL.speed = 0; GAL.near = null;
   if (W) W.group.visible = false; if (rider) { rider.g.visible = false; if (rider.sh) rider.sh.visible = false; }
   GAL.fog = scene.fog; scene.fog = null; renderer.setClearColor('#120e18'); GAL.g.visible = true; w.g.visible = true; w.amp = 0;
   [joyZone, joyBase, $('#galBack'), $('#galTitle')].forEach(show); joyRest(); camPos.set(0, 3, GAL.z - 5); camLook.set(0, 2.4, GAL.z);
@@ -3663,22 +3770,32 @@ async function enterGallery() {
 function leaveGallery(to) { // to: undefined = back to the menu, a number = into that painting
   if (state !== 'gallery') return; GAL.on = false; GAL.g.visible = false; if (walker) walker.g.visible = false; scene.fog = GAL.fog; if (W) W.group.visible = true; if (rider) { rider.g.visible = true; if (rider.sh) rider.sh.visible = true; }
   [joyZone, joyBase, $('#galBack'), $('#galTitle'), $('#galPrompt')].forEach(hide); GAL.near = null; coach.hide(); input.steer = 0; input.throttle = 0;
+  if (GAL.from === 'ride') { // back out through the atelier into the same ride: to where he left the bicycle, or on into another painting
+    state = 'play'; shopNow = null; shopNear = null; playUI.forEach(show); joyRest(); if (walker) walker.g.visible = !!P.walk; riderOnBike(!P.walk); clock.getDelta();
+    if (to !== undefined && to !== W.i) { flashEl(); saveRideWorld(); worldIdx = worldIdx - (worldIdx % NZ) + to; worldsCrossed++; loadWorld(worldIdx); restoreRideWorld(); playIntro(W.i); }
+    return; }
   state = 'menu'; if (to === undefined) { toMenu(); return; }
   flashEl(); startGame(to);
 }
+// a painting left through the atelier keeps its evening: the cottages he lit stay lit and the starlight he took stays taken, for the rest of this ride
+const RIDE_WORLDS = { rid: -1, by: {} };
+function saveRideWorld() { if (RIDE_WORLDS.rid !== rideId) { RIDE_WORLDS.rid = rideId; RIDE_WORLDS.by = {}; } RIDE_WORLDS.by[worldIdx] = { lit: W.houses.map((h) => h.lit), stars: W.starData.map((st) => st.alive) }; }
+function restoreRideWorld() { const sv = RIDE_WORLDS.rid === rideId && RIDE_WORLDS.by[worldIdx]; if (!sv) return; const pa = W.stars.geometry.attributes.position;
+  W.houses.forEach((h, k) => { if (sv.lit[k]) setHouseLit(h, true); }); W.starData.forEach((st, k) => { if (sv.stars[k] === false && !st.gone) { st.alive = false; pa.setXYZ(k, 0, -999, 0); } }); pa.needsUpdate = true;
+  if (W.houses.length && W.houses.every((h) => h.lit)) { PAINT.complete = true; openPortal(); } updateHUD(true); }
 function flashEl() { const f = el.flash; if (!f) return; f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 520); } // the same warm flash as riding through a golden frame
 function galleryAct() { const sp = GAL.near; if (!sp || state !== 'gallery') return; if (sp.locked) { toast(t('galLocked')(PAINTINGS[sp.i - 1].title[lang]), 2200); return; } AU.play('portal'); leaveGallery(sp.i); }
 function updateGallery3D(dt) {
   const w = walker; if (!w) return; let steer = input.steer, thr = input.throttle; const k = input.keys;
   if (k.KeyA || k.ArrowLeft) steer = -1; if (k.KeyD || k.ArrowRight) steer = 1; if (k.KeyW || k.ArrowUp) thr = 1; if (k.KeyS || k.ArrowDown) thr = -1;
-  const target = thr > 0 ? 1.8 + thr * 3.2 : thr < -.25 ? thr * 1.8 : 0; GAL.speed = lerp(GAL.speed, target, clamp(dt * 7, 0, 1)); GAL.yaw -= steer * dt * 2.3;
+  const target = thr > 0 ? (1.8 + thr * 3.2) * WALK_S : thr < -.25 ? thr * 1.8 * WALK_S : 0; GAL.speed = lerp(GAL.speed, target, clamp(dt * 7, 0, 1)); GAL.yaw -= steer * dt * 2.3;
   const hx = GAL.Wd / 2 - 1.1, hz = GAL.L / 2 - 1.1; GAL.x = clamp(GAL.x + Math.sin(GAL.yaw) * GAL.speed * dt, -hx, hx); GAL.z = clamp(GAL.z + Math.cos(GAL.yaw) * GAL.speed * dt, -hz, hz);
   for (const bz of [-GAL.L / 2 + 19, -GAL.L / 2 + 31]) if (Math.abs(GAL.x) < 1.35 && Math.abs(GAL.z - bz) < 2.8) GAL.x = Math.sign(GAL.x || 1) * 1.35; // round the benches
-  const sp = Math.abs(GAL.speed); w.amp = lerp(w.amp, clamp(sp / 1.6, 0, 1), clamp(dt * 9, 0, 1)); w.run = lerp(w.run || 0, clamp((sp - 3.4) / 2, 0, 1), clamp(dt * 5, 0, 1)); w.ph += dt * sp / lerp(1.7, 3.3, clamp(sp / 5.4, 0, 1)) * TAU * Math.sign(GAL.speed || 1);
+  const sp = Math.abs(GAL.speed); w.amp = lerp(w.amp, clamp(sp / (1.6 * WALK_S), 0, 1), clamp(dt * 9, 0, 1)); w.run = lerp(w.run || 0, clamp((sp / WALK_S - 3.4) / 2, 0, 1), clamp(dt * 5, 0, 1)); w.ph += dt * sp / (lerp(1.7, 3.3, clamp(sp / (5.4 * WALK_S), 0, 1)) * WALK_S) * TAU * Math.sign(GAL.speed || 1);
   poseWalker(w, w.ph, w.amp, w.run, 0); w.g.position.set(GAL.x, WALK_MODEL.sole, GAL.z); w.g.rotation.y = GAL.yaw;
   // camera: behind him, kept inside the room
-  const portrait = window.innerHeight > window.innerWidth, back = portrait ? 5.6 : 5, cx = clamp(GAL.x - Math.sin(GAL.yaw) * back, -GAL.Wd / 2 + .6, GAL.Wd / 2 - .6), cz = clamp(GAL.z - Math.cos(GAL.yaw) * back, -GAL.L / 2 + .6, GAL.L / 2 - .6), kk = clamp(dt * 6, 0, 1);
-  camPos.x = lerp(camPos.x, cx, kk); camPos.z = lerp(camPos.z, cz, kk); camPos.y = lerp(camPos.y, 3.1, kk); camLook.lerp(tmpV.set(GAL.x + Math.sin(GAL.yaw) * 5, 2.9, GAL.z + Math.cos(GAL.yaw) * 5), clamp(dt * 6, 0, 1)); camera.position.copy(camPos); camera.lookAt(camLook);
+  const portrait = window.innerHeight > window.innerWidth, back = portrait ? 6.4 : 5.8, cx = clamp(GAL.x - Math.sin(GAL.yaw) * back, -GAL.Wd / 2 + .6, GAL.Wd / 2 - .6), cz = clamp(GAL.z - Math.cos(GAL.yaw) * back, -GAL.L / 2 + .6, GAL.L / 2 - .6), kk = clamp(dt * 6, 0, 1);
+  camPos.x = lerp(camPos.x, cx, kk); camPos.z = lerp(camPos.z, cz, kk); camPos.y = lerp(camPos.y, 3.9, kk); camLook.lerp(tmpV.set(GAL.x + Math.sin(GAL.yaw) * 5, 3.4, GAL.z + Math.cos(GAL.yaw) * 5), clamp(dt * 6, 0, 1)); camera.position.copy(camPos); camera.lookAt(camLook);
   { const f = portrait ? 74 : 58; if (Math.abs(camera.fov - f) > .05) { camera.fov = f; camera.updateProjectionMatrix(); } }
   // which painting is he standing before? the door at the near end leads out
   let near = null, bd = 3.4 * 3.4; for (const s of GAL.spots) { const d2 = (s.x - GAL.x) ** 2 + (s.z - GAL.z) ** 2; if (d2 < bd) { bd = d2; near = s; } }
@@ -3686,7 +3803,7 @@ function updateGallery3D(dt) {
   GAL.t = (GAL.t || 0) + dt; if (GAL.t > 1) { GAL.t = 0; if (GAL.spots.some((q) => !q.art.userData.real && paintImgs[q.i].ok)) refreshGalleryCards(); }
   if (GAL.z < -GAL.L / 2 + 1.6 && Math.abs(GAL.x) < 1.6 && thr < -.2) leaveGallery();
 }
-$('#btnGalleryWalk')?.addEventListener('click', enterGallery);
+$('#btnGalleryWalk')?.addEventListener('click', () => enterGallery('menu'));
 $('#galBack')?.addEventListener('click', () => leaveGallery());
 $('#galPrompt')?.addEventListener('click', galleryAct);
 

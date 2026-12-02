@@ -433,7 +433,7 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
 {
   const g = read(gameFile) ?? '', html = read(htmlFile) ?? '';
   for (const id of ['btnGalleryWalk', 'galPrompt', 'galBack', 'galTitle']) if (!html.includes(`id="${id}"`)) report(`index.html 缺少画廊用的 #${id}。`);
-  if (!g.includes('async function enterGallery()') || !g.includes("if (state === 'gallery') { updateGallery3D(dt); return; }") || !g.includes('if (sp.locked) { toast(t(\'galLocked\')')) report(`${gameFile}：画廊要保留 enterGallery / updateGallery3D，未解锁的画只提示、不放行。`);
+  if (!g.includes('async function enterGallery(') || !g.includes("if (state === 'gallery') { updateGallery3D(dt); return; }") || !g.includes('if (sp.locked) { toast(t(\'galLocked\')')) report(`${gameFile}：画廊要保留 enterGallery / updateGallery3D，未解锁的画只提示、不放行。`);
   if (!g.includes("rej(new Error('walking model: timed out'))") || !g.includes('walkerLoading = null; return null;')) report(`${gameFile}：步行模型的下载要有时限，超时或失败后清掉 walkerLoading，下次点击重新下载，否则慢网下画廊会一直进不去。`);
   if (!g.includes('P.vy = P.walk ? 9.5 : 12')) report(`${gameFile}：步行时按跳跃键也要能跳（actDown 里 P.walk 也起跳）。`);
   if (!g.includes('w.ph += dt * sp / stride * TAU')) report(`${gameFile}：走路的步频要按走过的距离算（sp / stride），否则脚会在地上打滑。`);
@@ -458,7 +458,23 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   const g = read(gameFile) ?? '', f = 'assets/models/carriage.glb';
   if (!existsSync(f)) report(`缺少 ${f}（小镇主街上的马车）。`);
   else { try { const b = readFileSync(f), J = JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))), names = J.nodes.map((n) => n.name); for (const n of ['body', 'wheelR', 'wheelF']) if (!names.includes(n)) report(`${f} 缺少部件 ${n}：用 scripts/rider-model/carprep.mjs 重新生成。`); if (b.length > 2600000) report(`${f} 有 ${(b.length / 1048576).toFixed(1)}MB，控制在 2.5MB 以内。`); } catch (e) { report(`读不了 ${f}：${e.message}`); } }
+  if (!/st\.feature === 'wheat' \|\| st\.feature === 'sunflower'\) \{[^\n]*\n[^\n]*\n\s*if \(carKit\) addCarriage\(w, G, V2\)/.test(g)) report(`${gameFile}：麦田和向日葵两关也要有马车（最长的田间小路上）。`);
   if (!g.includes("console.warn('carriage model not loaded: the street stays without it'") || !g.includes('if (!carKit || !V.lanes')) report(`${gameFile}：马车模型读不到时要跳过（loadCarriage 的 try/catch、addCarriage 开头的判断），不能让关卡建不出来。`);
+}
+
+// 下车的梵高要和镇上的人一样高（约 3.3，含帽子）：WALK_MODEL.k × 模型高 1.12 ≈ NPC_S × 1.75 × 人物模型高。
+{
+  const g = read(gameFile) ?? '', k = Number((g.match(/const WALK_MODEL = \{[^}]*k: ([\d.]+)/) || [])[1]), ns = Number((g.match(/const NPC_S = ([\d.]+)/) || [])[1]);
+  const vin = k * 1.12, npc = ns * 1.75 * 1.13;
+  if (!(vin > npc * .9 && vin < npc * 1.1)) report(`${gameFile}：下车的梵高高 ${vin.toFixed(2)}，镇上的人约 ${npc.toFixed(2)}，要差不多高（相差 10% 以内）：调 WALK_MODEL.k。`);
+}
+
+// 步行对话、去处列表、地平线小镇、画室进画廊：入口和关键函数要在。
+{
+  const g = read(gameFile) ?? '', html = read(htmlFile) ?? '';
+  for (const id of ['talkPrompt', 'talk', 'talkName', 'talkText', 'talkGo', 'btnGo', 'goList', 'goItems']) if (!html.includes(`id="${id}"`)) report(`index.html 缺少 #${id}。`);
+  for (const [frag, why] of [['function startTalk(n)', '步行时和镇上的人对话'], ['if (!playing || TALK.n) { steer = 0; thr = 0; }', '对话时人要停下'], ['function goList()', '去处列表'], ['if (W.go) { tx = W.go.x; tz = W.go.z; }', '选了去处后指南针改指那里'], ['// ---- a town on the horizon', '地平线上的远方小镇'], ["go.addEventListener('click', () => enterGallery('ride'))", '画室里走进画廊']]) if (!g.includes(frag)) report(`${gameFile}：缺少「${why}」（${frag}）。`);
+  for (const pid of ['starry', 'wheat', 'sunflowers', 'rhone', 'cafe', 'almond']) if (!new RegExp(`talkLore: \\(\\) => \\(\\{[\\s\\S]*?${pid}: \\[`).test(g)) report(`${gameFile}：talkLore 缺少 ${pid} 的知识台词。`);
 }
 
 for (const problem of problems) console.error(problem);

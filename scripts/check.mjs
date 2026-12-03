@@ -450,6 +450,26 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!g.includes('w.ph += dt * sp / stride * TAU')) report(`${gameFile}：走路的步频要按走过的距离算（sp / stride），否则脚会在地上打滑。`);
 }
 
+// 完整版（内购）：前两幅免费，其余要买。每个进画的入口都要先问 paid()，loadWorld 最后再拦一次；购买只认 App 的回话。
+{
+  const g = read(gameFile) ?? '', html = read(htmlFile) ?? '';
+  if (!g.includes('!(inApp() && !storeBridge())')) report(`${gameFile}：没有购买通道的旧版 App 要全部开放（paid() 里的 !(inApp() && !storeBridge())），否则网页先上线时旧 App 用户会被锁住又买不了。`);
+  if (!/const FREE_N = 2;/.test(g)) report(`${gameFile}：免费的画是前两幅（FREE_N = 2），改动要先和用户确认。`);
+  const need = [
+    [/function loadWorld\(idx\) \{\n\s*if \(paid\(idx\)\)/, 'loadWorld 第一行要拦住付费画（if (paid(idx))），这是最后一道保险'],
+    [/!paid\(from\) && \(from === 0/, 'startGame 的起点要过 paid()'],
+    [/if \(paid\(next\)\) \{ \/\/ the next painting belongs to the full version/, '金色画框（enterPortal）进下一幅前要过 paid(next)'],
+    [/if \(sp\.paid\) \{ openPay\(/, '画廊里进画（galleryAct）要先看 sp.paid'],
+    [/if \(paid\(i\)\) openPay\(\{ from: 'menu'/, '菜单画卡（buildLevels）点付费画要打开解锁卡片'],
+    [/if \(!inApp\(\) \|\| !s \|\| typeof s !== 'object'\) return;/, 'swirlstarStoreUpdate 只在 App 里生效，网页上不能被当成已购买'],
+    [/typeof s\.full === 'boolean' && \(s\.full \|\| !FULL\.on \|\| st === 'revoked'\)/, 'swirlstarStoreUpdate 里只有 revoked（退款、撤销）能把已买的人重新锁上；迟到的 ready、nothing、failed 等回话不能'],
+    [/if \(!b \|\| FULL\.busy\) return; FULL\.busy = action;/, '购买和恢复一次只能进行一个（storeAsk 里 FULL.busy 挡住第二个）'],
+  ];
+  for (const [re, msg] of need) if (!re.test(g)) report(`${gameFile}：${msg}。`);
+  for (const id of ['pay', 'payTitle', 'payArt', 'payText', 'payBuy', 'payApp', 'payNote', 'payRestore', 'paySkip']) if (!html.includes(`id="${id}"`)) report(`index.html 缺少 #${id}（解锁卡片）。`);
+  const ways = (g.match(/\bloadWorld\(/g) || []).length; if (ways !== 6) report(`${gameFile}：loadWorld 的调用处变了（现在 ${ways} 处）。新的进画入口要先过 paid()，确认后把这里的数字改掉。`);
+}
+
 // 画面饱和度：用户要求调高过（1.04 → 1.2），不能再调回灰淡。
 {
   const g = read(gameFile) ?? '', sat = Number((g.match(/uSat: \{ value: ([\d.]+) \}/) || [])[1]);
@@ -497,7 +517,7 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
 // 同一趟骑行里换画（金色画框或画室画廊）再回来，这幅画的进度要还在：小屋、星光、光环、星座。
 {
   const g = read(gameFile) ?? '';
-  if (!/saveRideWorld\(\); \/\/ the painting left behind[^\n]*\n\s*worldIdx\+\+;[\s\S]{0,80}loadWorld\(worldIdx\); restoreRideWorld\(\);/.test(g)) report(`${gameFile}：穿过金色画框前要 saveRideWorld()，进新画后 restoreRideWorld()。`);
+  if (!/saveRideWorld\(\); \/\/ the painting left behind[^\n]*\n\s*const cross = \(to\) => \{[^\n]*loadWorld\(worldIdx\); restoreRideWorld\(\);/.test(g)) report(`${gameFile}：穿过金色画框前要 saveRideWorld()，进新画后 restoreRideWorld()。`);
   if (!g.includes('flashEl(); saveRideWorld(); worldIdx = worldIdx - (worldIdx % NZ) + to; worldsCrossed++; loadWorld(worldIdx); restoreRideWorld();')) report(`${gameFile}：经画室画廊换画也要保存和恢复进度。`);
   if (!/rings: W\.rings\.map\(\(r\) => r\.done\), constNext:/.test(g)) report(`${gameFile}：保存的进度要包括飞过的光环和星座，否则回来能重复领奖励。`);
 }

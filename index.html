@@ -20,8 +20,8 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts/fonts.css?v=115">
-<link rel="stylesheet" href="style.css?v=115">
+<link rel="stylesheet" href="fonts/fonts.css?v=116">
+<link rel="stylesheet" href="style.css?v=116">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
@@ -84,7 +84,7 @@
 
 <!-- Loading -->
 <div id="loading" class="screen"><div class="loader"><div class="spin"></div><div data-i="loading">正在调色…</div><p class="fatal hidden" id="fatal">这台设备的浏览器打不开 3D 画面，换个浏览器试试。<br>This browser cannot show the 3D scene. Please try another browser.</p></div></div>
-<script src="loader.js?v=115"></script>
+<script src="loader.js?v=116"></script>
 
 <!-- Menu -->
 <div id="menu" class="screen hidden">
@@ -205,6 +205,23 @@
   </div>
 </div>
 
+<!-- The full version: the rest of the paintings open with one purchase in the App -->
+<div id="pay" class="screen modal hidden">
+  <div class="card pause-card pay-card" role="dialog" aria-labelledby="payTitle">
+    <div class="pc-k" data-i="payK">完整画卷</div>
+    <h2 id="payTitle"></h2>
+    <div class="pc-orn" aria-hidden="true"><i></i><b>✦</b><i></i></div>
+    <div class="pay-art" id="payArt"></div>
+    <p class="pay-text" id="payText"></p>
+    <button class="btn primary" id="payBuy" data-i="payBuy">解锁全部</button>
+    <a class="btn primary hidden" id="payApp" href="https://apps.apple.com/app/id6840831511" target="_blank" rel="noopener" data-i="payGetApp">在 iPhone App 里解锁</a>
+    <p class="pay-note hidden" id="payNote"></p>
+    <p class="pay-msg hidden" id="payMsg" role="status"></p>
+    <button class="pay-link" id="payRestore" data-i="payRestore">恢复购买</button>
+    <button class="pay-skip" id="paySkip"></button>
+  </div>
+</div>
+
 <!-- Game over -->
 <div id="over" class="screen modal hidden">
   <div class="card">
@@ -230,8 +247,8 @@
   </div>
 </div>
 
-<script src="paintings.js?v=115"></script>
-<script src="shops.js?v=115"></script>
-<script type="module" src="game3d.js?v=115"></script>
+<script src="paintings.js?v=116"></script>
+<script src="shops.js?v=116"></script>
+<script type="module" src="game3d.js?v=116"></script>
 </body>
 </html>

@@ -51,6 +51,7 @@ const T = {
       rhone: ['河边的煤气灯把倒影拉得好长。', '你真在夜里支起画架，就在罗纳河边上画？', '天上那七颗星，就是北斗吧。', '岸边挽着手散步的那一对，是镇上的小两口吧。'],
       cafe: ['这家咖啡馆在广场上，整夜都开着灯。', '你说过，夜晚的颜色比白天还要丰富。', '黄篷子配蓝夜空，你说这幅夜景一点黑色都不用？', '论坛广场一到晚上最热闹，大伙儿都爱坐这儿歇脚。', '那盏煤气灯把整块篷子照得跟金子一样。'],
       almond: ['听说你弟弟添了个儿子，也随你叫文森特？', '这一枝杏花，是送给小侄子的吧。', '杏树总是最早开花，冬天还没走它就开了。', '听说你弟弟把这幅杏花挂在了钢琴上方？', '仰着头对着蓝天画花枝，看着心里都亮堂。'] }),
+    payK: '完整画卷', payTitle: (n) => `还有 ${n} 幅画，等你骑进去`, payText: '一次买断，解锁全部，以后新增的画也包含在内。', payBuy: '解锁全部', payBusy: '正在连接 App Store…', payGetApp: '在 iPhone App 里解锁', payWebSoon: '网页版可以免费骑前两幅。下载 iPhone App，就能解锁全部。', payRestore: '恢复购买', payLater: '先不用', paySkipRide: '回到星月夜，接着骑', payBackFree: (n) => `第 ${n} 夜 · 回到星月夜接着骑`, payDone: '全部画作已解锁，出发吧', payFail: '这次没能完成购买，稍后再试', payPending: '等待确认中，通过后会自动解锁', payNone: '没有找到可以恢复的购买记录', lvFull: '完整版', galPaid: (n) => `完整版 · ${n}`,
     talkTipHouse: (n) => `篮子里的星光够了，去点亮还黑着的小屋吧，还剩 ${n} 间。`, talkTipStar: '每攒够 5 颗星光，就能点亮一间小屋。', talkTipSecret: (n) => `这幅画里还藏着 ${n} 个秘密地方，到处走走看。`, talkTipLore: '附近有小画框，里面写着这幅画的故事。', talkTipDone: '小屋都亮了！穿过金色画框，去下一幅画吧。', galleryWalk: '走进画廊', galTitle: '提奥的画廊', galBack: '离开画廊', galHint: '走到一幅画前，就能走进画里', galLoading: '正在推门…', galFail: '画廊的门没打开，再点一次试试', galEnter: (n) => `走进《${n}》`, galLocked: (n) => `还没解锁 · 先点亮《${n}》`, galLockedShort: '未解锁', walkOff: '下车', walkOn: '上车', act2Walk: '步行中', act2WalkKey: '空格', walkFail: '这会儿下不了车，稍后再试', coachWalk: '下车走走：可以慢慢看画里的细节',
     shopContact: '广告合作', shopContactSubject: '星涡信使广告合作',
     tagline: '骑着自行车，走进梵高的画', start: '进入画中', gallery: '画册', how: '玩法', best: '最高分', galleryCount: '已入画',
@@ -94,6 +95,7 @@ const T = {
       rhone: ['The gas lamps on the bank stretch their reflections across the water.', 'You really set up your easel at night, right here by the Rhône?', 'Those seven stars up there: that is the Plough, isn\'t it?', 'That couple strolling arm in arm by the bank: sweet, aren\'t they?'],
       cafe: ['The café on the square keeps its lights on all night.', 'You said the night is more richly coloured than the day.', 'Yellow awning, blue night: and you say not a touch of black?', 'The Place du Forum is the liveliest spot in town after dark.', 'That gas lamp makes the whole awning glow like gold.'],
       almond: ['They say your brother has a little boy, named Vincent too?', 'This branch of blossom is for your nephew, isn\'t it?', 'The almond is always first to flower, before winter has even gone.', 'They say your brother hung this one above the piano?', 'Branches against open blue sky: it makes you feel bright inside.'] }),
+    payK: 'The full collection', payTitle: (n) => `${n} more paintings to ride into`, payText: 'One purchase unlocks them all, plus every painting added later.', payBuy: 'Unlock all', payBusy: 'Connecting to the App Store…', payGetApp: 'Unlock in the iPhone App', payWebSoon: 'The first two paintings are free to ride on the web. Get the iPhone App to unlock them all.', payRestore: 'Restore purchase', payLater: 'Not now', paySkipRide: 'Back to The Starry Night, keep riding', payBackFree: (n) => `Night ${n} · back to The Starry Night`, payDone: 'All paintings unlocked. Off you ride!', payFail: 'Couldn’t finish the purchase. Please try again later.', payPending: 'Waiting for approval. It will unlock automatically.', payNone: 'No previous purchase found to restore', lvFull: 'Full version', galPaid: (n) => `Full version · ${n}`,
     talkTipHouse: (n) => `You have enough starlight. Go and light a dark cottage: ${n} still to go.`, talkTipStar: 'Every 5 starlights you gather will light one cottage.', talkTipSecret: (n) => `${n} secret place${n > 1 ? 's are' : ' is'} still hidden in this painting. Have a look around.`, talkTipLore: 'There are little frames nearby, each with a story about this painting.', talkTipDone: 'Every cottage is lit! Ride through the golden frame to the next painting.', galleryWalk: 'Walk into the gallery', galTitle: "Théo's Gallery", galBack: 'Leave the gallery', galHint: 'Walk up to a painting to step into it', galLoading: 'Opening the door…', galFail: 'The gallery door stuck. Tap again to open', galEnter: (n) => `Step into ${n}`, galLocked: (n) => `Locked · light up ${n} first`, galLockedShort: 'locked', walkOff: 'Walk', walkOn: 'Ride', act2Walk: 'on foot', act2WalkKey: 'SPACE', walkFail: 'Could not get off just now. Try again in a moment', coachWalk: 'Get off and stroll: take in the painting up close',
     shopContact: 'Advertising inquiries', shopContactSubject: 'Swirlstar Courier advertising inquiry',
     tagline: 'Cycle into the paintings of Van Gogh', start: 'Step into the painting', gallery: 'Gallery', how: 'How to play', best: 'Best', galleryCount: 'Paintings',
@@ -2602,7 +2604,8 @@ btnAct.addEventListener('pointerdown', (e) => { e.preventDefault(); AU.init(); a
 const actEnd = () => { actUp(); btnAct.classList.remove('on'); };
 btnAct.addEventListener('pointerup', actEnd); btnAct.addEventListener('pointercancel', actEnd);
 window.addEventListener('keydown', (e) => {
-  if (e.repeat) return; input.keys[e.code] = true;
+  if (FULL.ctx) { if (e.code === 'Escape' && !e.repeat) skipPay(); return; }
+  if (e.repeat) return; input.keys[e.code] = true; // the full-version card takes the keys while it is open (Enter and Space still press its focused button)
   if (state === 'play' && TALK.n && (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter')) { e.preventDefault(); nextTalk(); return; } // a conversation takes the keys first: one press, one line
   if (state === 'play' && TALK.near && !TALK.n && (e.code === 'KeyE' || e.code === 'KeyR')) { e.preventDefault(); startTalk(TALK.near); return; }
   if (e.code === 'Space') { const tag = document.activeElement?.tagName; if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT') return; e.preventDefault(); if (state === 'menu') { if (!document.querySelector('.modal:not(.hidden)')) startGame(); } else actDown(); }
@@ -2643,6 +2646,7 @@ function placePlayerStart() {
 }
 
 function loadWorld(idx) {
+  if (paid(idx)) { idx -= ((idx % NZ) + NZ) % NZ; worldIdx = idx; } // last guard: a painting of the full version never loads without it; the ride goes on from the free start
   if (W) { scene.remove(W.group); disposeGroup(W.group); }
   liveSigns.clear(); resetWalk(); hide($('#goList')); if (TALK.n) endTalk(); TALK.near = null; hide($('#talkPrompt'));
   shopNear = null; setShopPrompt(null); $('#banner').classList.remove('show'); closeLore(); coach.hide(); hc.goal = null;
@@ -2806,11 +2810,67 @@ function applyLang() {
 function toggleLang() { lang = lang === 'zh' ? 'en' : 'zh'; store.set('lang', lang); applyLang(); refreshSound(); }
 function refreshSound() { const s = t(AU.on ? 'soundOn' : 'soundOff'); $('#btnSound').textContent = s; $('#btnPauseSound').textContent = s; }
 function toggleSound() { AU.init(); AU.setOn(!AU.on); refreshSound(); }
+// ---- the full version. 星月夜 and 麦田群鸦 are free; every other painting, and every one added later, opens with one purchase in the
+// iPhone App (Apple's in-app purchase, made by the App itself). The website keeps the same two free paintings and sends iPhone visitors to the
+// App to unlock the rest. Every way into a painting asks paid() first, and loadWorld turns a locked one back to the free start as a last guard.
+// The App and the page talk through two names (see scripts/APP-IAP.md): the page asks with
+//   webkit.messageHandlers.swirlstarStore.postMessage({ action: 'query' | 'buy' | 'restore' })
+// and the App answers with window.swirlstarStoreUpdate({ full, price, status }) (it may also set window.swirlstarStoreState before the page loads).
+const FREE_N = 2;
+const FULL = { on: false, price: '', busy: false, ctx: null, timer: 0, msg: '', back: null };
+const inApp = () => !!window.swirlstarNativeApp;
+const storeBridge = () => (inApp() && window.webkit?.messageHandlers?.swirlstarStore) || null;
+function paid(i) { return ((i % NZ) + NZ) % NZ >= FREE_N && !FULL.on && !(inApp() && !storeBridge()); } // an App build from before the purchase existed has no way to buy: it keeps every painting open
+{ const s0 = window.swirlstarStoreState; if (inApp()) { FULL.on = typeof s0?.full === 'boolean' ? s0.full : !!store.get('fullApp', false); if (typeof s0?.price === 'string') FULL.price = s0.price.slice(0, 24); } } // inside the App the last answer is kept, so an offline start stays unlocked
+window.swirlstarStoreUpdate = (s) => {
+  if (!inApp() || !s || typeof s !== 'object') return; // only the App answers for purchases
+  const was = FULL.on, st = s.status;
+  // once granted, only an explicit 'revoked' (a refund or a revoked purchase) locks again: a late reply to an earlier query or restore
+  // ('ready', 'nothing', 'failed'...) can arrive after a purchase has gone through and must not take it back
+  if (typeof s.full === 'boolean' && (s.full || !FULL.on || st === 'revoked')) { FULL.on = s.full; store.set('fullApp', s.full); }
+  if (typeof s.price === 'string' && s.price) FULL.price = s.price.slice(0, 24);
+  if (st && st !== 'ready' && st !== 'revoked') { clearTimeout(FULL.timer); FULL.busy = st === 'purchasing' ? 'buy' : false; if (FULL.busy) FULL.timer = setTimeout(() => { FULL.busy = false; fillPay(); try { storeBridge()?.postMessage({ action: 'query' }); } catch (e) {} }, 120000); } // the purchase sheet is up; if no final answer comes, give the buttons back and ask again
+  FULL.msg = st === 'failed' ? t('payFail') : st === 'pending' ? t('payPending') : st === 'nothing' && !FULL.on ? t('payNone') : '';
+  if (FULL.msg && !FULL.ctx) toast(FULL.msg, 3000); // the card shows its own message; without it, a toast
+  if (FULL.on !== was) { if (state === 'menu') buildLevels(); refreshGalleryCards(); }
+  if (FULL.on && !was && FULL.ctx) { const c = FULL.ctx; closePay(); toast(t('payDone'), 2400); AU.play('portal'); c.onUnlock?.(); } else fillPay();
+};
+try { storeBridge()?.postMessage({ action: 'query' }); } catch (e) {} // a bridge that cannot be asked leaves the free paintings playable
+function storeAsk(action) { // one request at a time: a purchase and a restore never overlap
+  const b = storeBridge(); if (!b || FULL.busy) return; FULL.busy = action; FULL.msg = ''; fillPay();
+  try { b.postMessage({ action }); } catch (e) { FULL.busy = false; FULL.msg = t('payFail'); fillPay(); return; }
+  clearTimeout(FULL.timer); FULL.timer = setTimeout(() => { if (FULL.busy) { FULL.busy = false; fillPay(); } }, action === 'buy' ? 90000 : 30000); } // a store sheet left open too long gives the buttons back
+function openPay(ctx) { // ctx: { from: 'portal' | 'menu' | 'gallery', next: painting index, onUnlock, onSkip }
+  if (!$('#pay')) { ctx.onSkip?.(); return; } // an older cached page without the card: carry on as if declined
+  FULL.ctx = ctx; FULL.msg = ''; FULL.back = document.activeElement; fillPay(); show($('#pay')); AU.play('open');
+  for (const n of document.body.children) if (n.id !== 'pay' && n.tagName !== 'SCRIPT') { if (!n.inert) { n.inert = true; n.dataset.payInert = '1'; } } // nothing behind the card can be reached with Tab
+  const first = [$('#payBuy'), $('#payApp'), $('#paySkip')].find((b) => b && !b.classList.contains('hidden')); first?.focus({ preventScroll: true }); // keyboard focus moves into the card, so Tab and Enter stay on it
+}
+function closePay() { FULL.ctx = null; hide($('#pay')); for (const n of document.querySelectorAll('[data-pay-inert]')) { n.inert = false; delete n.dataset.payInert; } const b = FULL.back; FULL.back = null; if (b && document.contains(b) && b.focus) b.focus({ preventScroll: true }); }
+function skipPay() { const c = FULL.ctx; if (!c) return; closePay(); c.onSkip?.(); }
+function fillPay() {
+  const c = FULL.ctx, box = $('#pay'); if (!c || !box) return;
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), mainland = /^zh(-hans)?(-cn)?$/i.test(navigator.language || '');
+  const app = !!storeBridge(), toApp = !inApp() && ios && !mainland, n = NZ - FREE_N;
+  $('#payTitle').textContent = t('payTitle')(n);
+  $('#payText').textContent = t('payText');
+  const art = $('#payArt'); art.innerHTML = '';
+  for (let i = FREE_N; i < NZ; i++) { const f = document.createElement('figure'); f.className = 'pay-fr' + (i === c.next ? ' on' : ''); const im = document.createElement('img'); im.src = paintSrc(i); im.alt = ''; f.appendChild(im); const cap = document.createElement('figcaption'); cap.textContent = PAINTINGS[i].title[lang]; f.appendChild(cap); art.appendChild(f); }
+  const buy = $('#payBuy'), get = $('#payApp'), note = $('#payNote'), rs = $('#payRestore');
+  buy.classList.toggle('hidden', !app); rs.classList.toggle('hidden', !app); get.classList.toggle('hidden', !toApp); note.classList.toggle('hidden', app || toApp);
+  buy.disabled = rs.disabled = !!FULL.busy; buy.textContent = FULL.busy === 'buy' ? t('payBusy') : FULL.price ? t('payBuy') + ' · ' + FULL.price : t('payBuy');
+  const msg = $('#payMsg'); if (msg) { msg.textContent = FULL.msg || ''; msg.classList.toggle('hidden', !FULL.msg); }
+  get.textContent = t('payGetApp'); note.textContent = t('payWebSoon');
+  $('#paySkip').textContent = c.from === 'portal' ? t('paySkipRide') : t('payLater');
+}
+$('#payBuy')?.addEventListener('click', () => storeAsk('buy'));
+$('#payRestore')?.addEventListener('click', () => storeAsk('restore'));
+$('#paySkip')?.addEventListener('click', skipPay);
 function refreshMenu() { $('#mBest').textContent = store.get('best', 0); $('#mUnlocked').textContent = store.get('unlocked', []).length; showChallenge(); buildLevels(); }
 function buildLevels() { // the six paintings as a row of framed cards: ridden ones can be started straight away
   const box = $('#levels'); if (!box) return; box.innerHTML = ''; const un = store.get('unlocked', []);
   PAINTINGS.forEach((p, i) => {
-    const open = i === 0 || un.includes(p.id), b = document.createElement('button'); b.className = 'lv' + (open ? '' : ' locked'); b.type = 'button';
+    const open = i === 0 || FULL.on || un.includes(p.id), b = document.createElement('button'); b.className = 'lv' + (open ? '' : ' locked'); b.type = 'button';
     const th = document.createElement('div'); th.className = 'lv-art'; const im = document.createElement('img'); im.src = paintSrc(i); im.alt = ''; im.loading = 'lazy'; th.appendChild(im); b.appendChild(th);
     const no = document.createElement('div'); no.className = 'lv-no'; no.textContent = String(i + 1).padStart(2, '0'); b.appendChild(no);
     const nm = document.createElement('div'); nm.className = 'lv-name'; nm.textContent = p.title[lang]; b.appendChild(nm);
@@ -2818,7 +2878,8 @@ function buildLevels() { // the six paintings as a row of framed cards: ridden o
     meta.textContent = open ? (tt ? `${p.year} · ${t('lvLore')} ${n}/${tt}` : p.year) : t('lvLocked'); b.appendChild(meta);
     if (!open) { const lk = document.createElement('div'); lk.className = 'lv-lock'; lk.innerHTML = LOCK_SVG; b.appendChild(lk); }
     b.setAttribute('aria-label', `${i + 1}. ${p.title[lang]}${open ? '' : ' · ' + t('lvLocked')}`);
-    const go = () => { if (open) startGame(i); else toast(t('lvHow'), 2200); }; b.addEventListener('pick', go); b.addEventListener('click', go);
+    if (paid(i)) { b.classList.add('paid'); meta.textContent = ''; const tag = document.createElement('div'); tag.className = 'lv-full'; tag.textContent = t('lvFull'); b.appendChild(tag); }
+    const go = () => { if (paid(i)) openPay({ from: 'menu', next: i, onUnlock: () => startGame(i) }); else if (open) startGame(i); else toast(t('lvHow'), 2200); }; b.addEventListener('pick', go); b.addEventListener('click', go);
     box.appendChild(b);
   });
   // the next painting, not made yet: a last card that opens where to tell the maker what to build (like noon)
@@ -2943,7 +3004,7 @@ const coach = {
 };
 let rideFrom = 0; // the painting this ride started from, so 再骑一次 starts there again
 async function startGame(from = 0) {
-  from = Number.isInteger(from) && PAINTINGS[from] && (from === 0 || store.get('unlocked', []).includes(PAINTINGS[from].id)) ? from : 0; rideFrom = from;
+  from = Number.isInteger(from) && PAINTINGS[from] && !paid(from) && (from === 0 || FULL.on || store.get('unlocked', []).includes(PAINTINGS[from].id)) ? from : 0; rideFrom = from;
   AU.init();
   hide(el.menu); hide(el.over); hide(el.pause); hide(el.how); hide(el.gallery);
   if (W && W.won) W.won.ride = null;
@@ -3286,13 +3347,16 @@ function enterPortal() {
     if (state === 'paused') { setTimeout(go, 200); return; } // the switch waits for the ride to resume
     if (RIDE_WORLDS.rid !== rideId) { RIDE_WORLDS.rid = rideId; RIDE_WORLDS.by = {}; RIDE_WORLDS.paid = new Set(); } if (!RIDE_WORLDS.paid.has(worldIdx)) { RIDE_WORLDS.paid.add(worldIdx); score += 200 + Math.max(0, 240 - worldT) * 2; } // the frame pays once per painting per ride
     saveRideWorld(); // the painting left behind keeps its evening, should he come back to it through the atelier
-    worldIdx++; worldsCrossed++;
-    if (worldIdx % NZ === 0) night++;
-    loadWorld(worldIdx); restoreRideWorld();
-    P.energy = Math.max(P.energy, .5);
-    playIntro(W.i);
-    el.flash.classList.remove('on');
-    transitioning = false;
+    const cross = (to) => { worldIdx = to; worldsCrossed++; if (worldIdx % NZ === 0) night++; loadWorld(worldIdx); restoreRideWorld(); P.energy = Math.max(P.energy, .5); playIntro(W.i); };
+    const next = worldIdx + 1;
+    el.flash.classList.remove('on'); transitioning = false;
+    if (paid(next)) { // the next painting belongs to the full version: offer it here, at the open frame; declined, the ride carries on into the next night's 星月夜
+      state = 'pay'; P.speed = 0;
+      const back = (to) => { if (rid !== rideId || state !== 'pay') return; state = 'play'; clock.getDelta(); flashEl(); cross(to); };
+      openPay({ from: 'portal', next: next % NZ, onUnlock: () => back(next), onSkip: () => { back(next + NZ - (next % NZ)); toast(t('payBackFree')(night), 2600); } });
+      return;
+    }
+    cross(next);
   };
   setTimeout(go, 450);
 }
@@ -3758,8 +3822,8 @@ function buildGallery3D() {
 }
 function galleryArtTex(i) { // the painting itself, or the game's own painterly stand-in while the real one has not arrived
   const rec = paintImgs[i], tx = rec.ok ? new THREE.Texture(rec.img) : texFrom(proceduralSkyCanvas(PAINTINGS[i], 3 + i)); tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true; return tx; }
-function refreshGalleryCards() { if (!GAL.g) return; const un = store.get('unlocked', []); for (const sp of GAL.spots) {
-    if (!sp.art.userData.real && paintImgs[sp.i].ok) { sp.art.material.map?.dispose(); sp.art.material.map = galleryArtTex(sp.i); sp.art.material.needsUpdate = true; sp.art.userData.real = true; } /* a painting that arrived late takes its place in the frame */ const locked = sp.i !== 0 && !un.includes(PAINTINGS[sp.i].id); sp.locked = locked; sp.art.material.color.set(locked ? '#56566a' : '#ffffff'); sp.card.material.map.dispose(); sp.card.material.map = texFrom(galleryCard(sp.i, locked)); sp.card.material.needsUpdate = true; } }
+function refreshGalleryCards() { if (!GAL.g) return; GAL.near = null; /* the prompt before him is worked out again with the new locks */ const un = store.get('unlocked', []); for (const sp of GAL.spots) {
+    if (!sp.art.userData.real && paintImgs[sp.i].ok) { sp.art.material.map?.dispose(); sp.art.material.map = galleryArtTex(sp.i); sp.art.material.needsUpdate = true; sp.art.userData.real = true; } /* a painting that arrived late takes its place in the frame */ const locked = sp.i !== 0 && !FULL.on && !un.includes(PAINTINGS[sp.i].id); sp.locked = locked; sp.paid = paid(sp.i); sp.art.material.color.set(locked ? '#56566a' : '#ffffff'); sp.card.material.map.dispose(); sp.card.material.map = texFrom(galleryCard(sp.i, locked)); sp.card.material.needsUpdate = true; } }
 async function enterGallery(from) {
   from = from === 'ride' ? 'ride' : 'menu'; if (state !== (from === 'ride' ? 'shop' : 'menu') || GAL.busy) return; GAL.busy = true; AU.init(); const btn = $('#btnGalleryWalk'); if (btn) { btn.textContent = t('galLoading'); btn.classList.add('busy'); }
   const w = await loadWalker(); if (w) await Promise.race([Promise.all(paintImgs.map((r) => r.p)), new Promise((r) => setTimeout(r, 6000))]);
@@ -3793,7 +3857,7 @@ function restoreRideWorld() { const sv = RIDE_WORLDS.rid === rideId && RIDE_WORL
   if (W.won && sv.constNext) { const won = W.won; won.starNext = Math.min(sv.constNext, won.stars.length); won.stars.forEach((st, k) => { st.lit = k < won.starNext; }); if (won.lines) { const la = won.lines.geometry.attributes.position; won.stars.forEach((st, k) => la.setXYZ(k, st.s.position.x, st.s.position.y, st.s.position.z)); la.needsUpdate = true; won.lines.geometry.setDrawRange(0, won.starNext); } }
   if (W.houses.length && W.houses.every((h) => h.lit)) { PAINT.complete = true; openPortal(); W.portalArmed = false; } updateHUD(true); }
 function flashEl() { const f = el.flash; if (!f) return; f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 520); } // the same warm flash as riding through a golden frame
-function galleryAct() { const sp = GAL.near; if (!sp || state !== 'gallery') return; if (sp.locked) { toast(t('galLocked')(PAINTINGS[sp.i - 1].title[lang]), 2200); return; } AU.play('portal'); leaveGallery(sp.i); }
+function galleryAct() { const sp = GAL.near; if (!sp || state !== 'gallery' || FULL.ctx) return; if (sp.paid) { openPay({ from: 'gallery', next: sp.i, onUnlock: () => { refreshGalleryCards(); if (state === 'gallery') { AU.play('portal'); leaveGallery(sp.i); } } }); return; } if (sp.locked) { toast(t('galLocked')(PAINTINGS[sp.i - 1].title[lang]), 2200); return; } AU.play('portal'); leaveGallery(sp.i); }
 function updateGallery3D(dt) {
   const w = walker; if (!w) return; let steer = input.steer, thr = input.throttle; const k = input.keys;
   if (k.KeyA || k.ArrowLeft) steer = -1; if (k.KeyD || k.ArrowRight) steer = 1; if (k.KeyW || k.ArrowUp) thr = 1; if (k.KeyS || k.ArrowDown) thr = -1;
@@ -3808,7 +3872,7 @@ function updateGallery3D(dt) {
   { const f = portrait ? 74 : 58; if (Math.abs(camera.fov - f) > .05) { camera.fov = f; camera.updateProjectionMatrix(); } }
   // which painting is he standing before? the door at the near end leads out
   let near = null, bd = 3.4 * 3.4; for (const s of GAL.spots) { const d2 = (s.x - GAL.x) ** 2 + (s.z - GAL.z) ** 2; if (d2 < bd) { bd = d2; near = s; } }
-  if (near !== GAL.near) { GAL.near = near; const b = $('#galPrompt'); if (near) { b.textContent = near.locked ? t('galLocked')(PAINTINGS[near.i - 1].title[lang]) : t('galEnter')(PAINTINGS[near.i].title[lang]); b.classList.toggle('locked', !!near.locked); show(b); } else hide(b); }
+  if (near !== GAL.near) { GAL.near = near; const b = $('#galPrompt'); if (near) { b.textContent = near.paid ? t('galPaid')(PAINTINGS[near.i].title[lang]) : near.locked ? t('galLocked')(PAINTINGS[near.i - 1].title[lang]) : t('galEnter')(PAINTINGS[near.i].title[lang]); b.classList.toggle('locked', !!(near.locked || near.paid)); show(b); } else hide(b); }
   GAL.t = (GAL.t || 0) + dt; if (GAL.t > 1) { GAL.t = 0; if (GAL.spots.some((q) => !q.art.userData.real && paintImgs[q.i].ok)) refreshGalleryCards(); }
   if (GAL.z < -GAL.L / 2 + 1.6 && Math.abs(GAL.x) < 1.6 && thr < -.2) leaveGallery();
 }

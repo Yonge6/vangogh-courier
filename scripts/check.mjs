@@ -234,20 +234,21 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   for (const [, , rest] of shops) { const m = rest.match(/img: '([^']+)'/); if (m && !existsSync(m[1])) report(`shops.js 的店招图标 ${m[1]} 不存在。`); }
   // 推荐语：每间带网址的店都要有门口一句 hook（中文 20 字内）、进店三条理由 why、按钮 cta，中英都要。
   // 理由要站在玩家这边写（什么时候用得上、得到什么），这一点机器判断不了，写在 shops.js 顶部。
-  try {
-    const box = { window: {} }; runInNewContext(src, box);
+  {
+    const box = { window: {} }; evaluate(src, 'shops.js', 'window.SHOPS', box);
+    const txt = (x) => typeof x === 'string' && x.trim() !== '';
     for (const d of box.window.SHOPS || []) {
       if (!d.url) continue;
       for (const L of ['zh', 'en']) {
         const hook = d.hook?.[L], why = d.why?.[L], cta = d.cta?.[L];
-        if (!hook) report(`shops.js 的店铺 ${d.id} 缺 hook.${L}：门口那句推荐语，要说清玩家为什么值得进来。`);
+        if (!txt(hook)) report(`shops.js 的店铺 ${d.id} 缺 hook.${L}：门口那句推荐语，要说清玩家为什么值得进来。`);
         else if (L === 'zh' && [...hook].length > 20) report(`shops.js 的店铺 ${d.id} 的 hook.zh 有 ${[...hook].length} 个字，门口一眼读不完，请压到 20 字内。`);
-        if (!Array.isArray(why) || why.length !== 3 || why.some((x) => !x)) report(`shops.js 的店铺 ${d.id} 的 why.${L} 要正好三条理由。`);
+        if (!Array.isArray(why) || why.length !== 3 || ![0, 1, 2].every((i) => txt(why[i]))) report(`shops.js 的店铺 ${d.id} 的 why.${L} 要正好三条有内容的理由。`);
         else if (L === 'zh' && why.some((x) => [...x].length > 22)) report(`shops.js 的店铺 ${d.id} 有一条 why.zh 超过 22 个字，手机上一行放不下，请写短。`);
-        if (!cta) report(`shops.js 的店铺 ${d.id} 缺 cta.${L}：店里那个按钮上写什么。`);
+        if (!txt(cta)) report(`shops.js 的店铺 ${d.id} 缺 cta.${L}：店里那个按钮上写什么。`);
       }
     }
-  } catch (e) { report(`shops.js 运行出错：${e.message}`); }
+  }
 }
 
 // 界面只用一套字体：中文用系统字（苹方/宋体/Noto CJK），拉丁字 Playfair Display / Manrope 由本站 fonts/ 自带（星夜电影方向），旧字体不许回来。

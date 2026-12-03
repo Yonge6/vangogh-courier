@@ -481,7 +481,7 @@ html:lang(en) .at-name { font: 500 18px/1.2 var(--display); letter-spacing: 0; }
 .at-meta { margin-top: 4px; font: italic 500 12px var(--display); color: var(--gold); }
 .at-fact { margin: 8px 0 0; font: 300 12.5px/1.7 var(--sans); color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 html:lang(en) .at-fact { font: 400 12.5px/1.55 var(--label); }
-@media (max-width: 640px) { .shop-card .row { flex-wrap: wrap; } #shopOpen:not(.hidden) { order: -1; flex: 1 1 100%; } #shopGet, #shopLeave { letter-spacing: .08em; white-space: nowrap; } .sp-hook { font-size: 15px; margin-bottom: 6px; } html:lang(en) .sp-hook { font-size: 18px; } .sp-why { flex-direction: column; gap: 2px; } .sp-why li { font-size: 12.5px; } .shop-body, .shop-body iframe { min-height: 38vh; } }
+@media (max-width: 640px) { .shop-card { overflow-y: auto; } .shop-card .row { flex-wrap: wrap; } #shopOpen:not(.hidden) { flex: 1 1 100%; } #shopGet, #shopLeave { letter-spacing: .08em; white-space: nowrap; } .sp-hook { font-size: 15px; margin-bottom: 6px; } html:lang(en) .sp-hook { font-size: 18px; } .sp-why { flex-direction: column; gap: 2px; } .sp-why li { font-size: 12.5px; } .shop-body, .shop-body iframe { min-height: 26vh; } html:lang(en) .sp-why li { font-size: 12px; line-height: 1.45; } }
 @media (max-width: 640px) { .atelier-grid { grid-template-columns: 1fr; } .atelier { padding: 14px 12px 18px; } }
 
 /* a way back at the top of every panel, not only at the end of a long scroll */

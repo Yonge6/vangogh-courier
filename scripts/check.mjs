@@ -387,6 +387,17 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
     const b = readFileSync('assets/models/bicycle.glb'), len = b.readUInt32LE(12), J = JSON.parse(b.toString('utf8', 20, 20 + len));
     const m = J.meshes.find((x) => x.name === 'wheelB'), n = m && J.accessors[m.primitives[0].indices].count;
     if (!n || n > 29000) report('assets/models/bicycle.glb 的后轮（wheelB）三角面太多：链条又被算进后轮了，会跟着车轮转像掉链子。用 scripts/rider-model/chainfix.mjs 处理。');
+    const c = J.meshes.find((x) => x.name === 'crank'), nc = c && J.accessors[c.primitives[0].indices].count / 3;
+    { // nothing of the frame may sit out at the pedals: anything there stays still while the cranks turn
+      const bin = b.subarray(28 + len), fi = J.nodes.findIndex((x) => x.name === 'frameMesh'), fn = J.nodes[fi], par = J.nodes.find((x) => (x.children || []).includes(fi)) || {}, bbN = J.nodes.find((x) => x.name === 'crank');
+      const pr = J.meshes[fn.mesh].primitives[0], pa = J.accessors[pr.attributes.POSITION], pv = J.bufferViews[pa.bufferView], ia = J.accessors[pr.indices], iv = J.bufferViews[ia.bufferView];
+      const S = fn.scale || [1, 1, 1], Tn = fn.translation || [0, 0, 0], Tp = par.translation || [0, 0, 0], BB = bbN.translation, st = pv.byteStride || 8, norm = pa.normalized ? 32767 : 1;
+      const at = (i, k) => { const o = (pv.byteOffset || 0) + (pa.byteOffset || 0) + i * st + k * 2; return bin.readInt16LE(o) / norm * S[k] + Tn[k] + Tp[k]; };
+      const idx = (k) => ia.componentType === 5125 ? bin.readUInt32LE((iv.byteOffset || 0) + (ia.byteOffset || 0) + k * 4) : bin.readUInt16LE((iv.byteOffset || 0) + (ia.byteOffset || 0) + k * 2);
+      let stuck = 0; if (pa.componentType === 5122 && !pv.extensions) for (let k = 0; k < ia.count; k += 3) { if ([0, 1, 2].every((d) => { const i = idx(k + d); return Math.abs(at(i, 0) - BB[0]) > .15 && Math.hypot(at(i, 1) - BB[1], at(i, 2) - BB[2]) < .4; })) stuck++; }
+      if (stuck) report(`assets/models/bicycle.glb 的车架（frame）在踏板位置还有 ${stuck} 个三角面：踩踏时它们停在原地。用 scripts/rider-model/crankmerge.mjs 处理。`);
+    }
+    if (!nc || nc < 2500) report(`assets/models/bicycle.glb 的曲柄（crank）只有 ${nc | 0} 个三角面：牙盘、曲柄和踏板有一半留在车架里不转，骑车时踏板看起来不动。用 scripts/rider-model/crankmerge.mjs 处理。`);
   } catch (e) { report(`读不了 assets/models/bicycle.glb：${e.message}`); }
 }
 
@@ -437,6 +448,12 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!g.includes("rej(new Error('walking model: timed out'))") || !g.includes('walkerLoading = null; return null;')) report(`${gameFile}：步行模型的下载要有时限，超时或失败后清掉 walkerLoading，下次点击重新下载，否则慢网下画廊会一直进不去。`);
   if (!g.includes('P.vy = P.walk ? 9.5 : 12')) report(`${gameFile}：步行时按跳跃键也要能跳（actDown 里 P.walk 也起跳）。`);
   if (!g.includes('w.ph += dt * sp / stride * TAU')) report(`${gameFile}：走路的步频要按走过的距离算（sp / stride），否则脚会在地上打滑。`);
+}
+
+// 画面饱和度：用户要求调高过（1.04 → 1.2），不能再调回灰淡。
+{
+  const g = read(gameFile) ?? '', sat = Number((g.match(/uSat: \{ value: ([\d.]+) \}/) || [])[1]);
+  if (!(sat >= 1.15)) report(`${gameFile}：后期调色的饱和度 uSat 是 ${sat}，要保持在 1.15 以上（用户要求画面更鲜艳）。`);
 }
 
 // 人物模型（NPC）：NPC_MODELS 里登记的每个模型文件要在、骨骼要齐；读不到时退回手搭小人，不能卡住。

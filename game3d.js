@@ -263,7 +263,7 @@ function initPost() {
       c += (texture2D(tSrc, vUv + uTexel * vec2(1.5, 0.0)).rgb + texture2D(tSrc, vUv - uTexel * vec2(1.5, 0.0)).rgb + texture2D(tSrc, vUv + uTexel * vec2(0.0, 1.5)).rgb + texture2D(tSrc, vUv - uTexel * vec2(0.0, 1.5)).rgb) * 0.1875;
       gl_FragColor = vec4(c * 0.72 + texture2D(tAdd, vUv).rgb, 1.0);
     }`);
-  post.mat = mk({ tScene: { value: post.rt.texture }, tDepth: { value: post.rt.depthTexture }, tBloom: { value: post.up[0].texture }, tBrush: { value: bt }, uRes: { value: new THREE.Vector2(1, 1) }, uNear: { value: camera.near }, uFar: { value: camera.far }, uProj: { value: 1 }, uExposure: { value: .98 }, uBloom: { value: .27 }, uOutline: { value: .62 }, uAO: { value: .75 }, uSat: { value: 1.04 }, uVig: { value: .5 }, uDab: { value: 1 } }, `
+  post.mat = mk({ tScene: { value: post.rt.texture }, tDepth: { value: post.rt.depthTexture }, tBloom: { value: post.up[0].texture }, tBrush: { value: bt }, uRes: { value: new THREE.Vector2(1, 1) }, uNear: { value: camera.near }, uFar: { value: camera.far }, uProj: { value: 1 }, uExposure: { value: .98 }, uBloom: { value: .27 }, uOutline: { value: .62 }, uAO: { value: .75 }, uSat: { value: 1.2 }, uVig: { value: .5 }, uDab: { value: 1 } }, `
     #define AO_N ${isMobile ? 6 : 10}
     uniform sampler2D tScene; uniform sampler2D tDepth; uniform sampler2D tBloom; uniform sampler2D tBrush;
     uniform vec2 uRes; uniform float uNear; uniform float uFar; uniform float uProj; uniform float uExposure; uniform float uBloom; uniform float uOutline; uniform float uAO; uniform float uSat; uniform float uVig; uniform float uDab;
@@ -953,7 +953,9 @@ const roadY = (x, z) => height(x, z) + ROAD_LIFT;
 // (a shoulder or hip pivot with an elbow or knee pivot .j under it), so each bone is given the same handles: the behaviour code does not change.
 // dyes: the same figure in other cloth. Only pixels in the model's own cloth hues (dyeFrom, degrees) are re-dyed [to hue, saturation ×, lightness ×]; faces, hands and trims stay as painted
 const NPC_MODELS = { man: { url: 'assets/models/npc-man.glb?v=1', k: 1.75, legs: true, dyeFrom: [200, 290], dyes: [[24, .8, .8], [150, .7, .75], [345, .85, .8], [212, .55, 1.25]] },
-  woman: { url: 'assets/models/npc-woman.glb?v=1', k: 1.75, legs: false, dyeFrom: [318, 14, .6], dyes: [[214, .85, .95], [168, .7, .85], [42, .95, 1.15], [272, .7, .9]] } };
+  woman: { url: 'assets/models/npc-woman.glb?v=1', k: 1.75, legs: false, dyeFrom: [318, 14, .6], dyes: [[214, .85, .95], [168, .7, .85], [42, .95, 1.15], [272, .7, .9]] },
+  farmer: { url: 'assets/models/npc-farmer.glb?v=1', k: 1.78, legs: true, dyeFrom: [200, 265], dyes: [[100, .55, .9], [8, .6, .85], [40, .35, 1.25], [180, .6, .8]] },
+  kid: { url: 'assets/models/npc-kid.glb?v=1', k: 1.8, legs: false, dyeFrom: [34, 62, .62], dyes: [[212, .8, .9], [350, .8, .85], [140, .6, .8], [275, .55, .95]] } }; // the children: one girl in a pinafore and sabots, braids tied in red; her dress is re-dyed, apron and shawl stay. The farmer (straw hat, smock, sabots) works the fields and comes into town too; his smock is re-dyed, his hat and trousers stay
 function dyeTexture(map, from, [toHue, sMul, lMul]) {
   const im = map.image, cv = mkCanvas(im.width, im.height), c = cv.getContext('2d'); c.drawImage(im, 0, 0); const id = c.getImageData(0, 0, cv.width, cv.height), d = id.data;
   for (let o = 0; o < d.length; o += 4) { const r = d[o] / 255, g = d[o + 1] / 255, b = d[o + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dl = mx - mn; if (dl < .04) continue;
@@ -971,7 +973,7 @@ function loadNpcModels() {
     await Promise.all(Object.entries(NPC_MODELS).map(async ([kind, M]) => { try {
       const gltf = await new GLTFLoader().loadAsync(M.url); let mesh = null; const names = new Set(); gltf.scene.traverse((o) => { if (o.isBone) names.add(o.name); if (o.isSkinnedMesh) mesh = o; });
       if (!mesh || !mesh.material.map || ['body', 'armL', 'foreL', 'armR', 'foreR'].some((n) => !names.has(n)) || (M.legs && ['thighL', 'shinL', 'thighR', 'shinR'].some((n) => !names.has(n)))) throw new Error('townsfolk model: mesh, texture or bones missing');
-      const map = mesh.material.map, maps = [map].concat((isMobile ? M.dyes.slice(0, 2) : M.dyes).map((d) => dyeTexture(map, M.dyeFrom, d))), mats = maps.map((mp) => paintable(Object.assign(new THREE.MeshLambertMaterial({ map: mp, emissive: '#ffffff', emissiveMap: mp, emissiveIntensity: .09 }), { userData: { rim: true } })));
+      const map = mesh.material.map, maps = [map].concat((isMobile ? M.dyes.slice(0, kind === 'man' || kind === 'woman' ? 2 : 1) : M.dyes).map((d) => dyeTexture(map, M.dyeFrom, d))), mats = maps.map((mp) => paintable(Object.assign(new THREE.MeshLambertMaterial({ map: mp, emissive: '#ffffff', emissiveMap: mp, emissiveIntensity: .09 }), { userData: { rim: true } })));
       npcKit[kind] = { scene: gltf.scene, clone: SU.clone, mats, M };
     } catch (err) { console.warn('townsfolk model not loaded, keeping the hand-built figure:', kind, err); } }));
   } catch (err) { console.warn('townsfolk models not loaded', err); } })();
@@ -1047,9 +1049,11 @@ function buildTownsfolk(w, G, V) {
   const folk = [], blobGeo = new THREE.CircleGeometry(.42, 14), blobMat = new THREE.MeshBasicMaterial({ color: '#000010', transparent: true, opacity: .32, depthWrite: false }); blobMat.userData.noLit = true;
   const make = (kind, child) => { const keep = rs; rs = (keep ^ 0x5bd1e995) >>> 0; const n = make0(kind, child); rs = keep; rnd(); return n; }; // each person is made on a side stream: the painting's own random sequence moves on by one step whether he is sculpted or hand-built
   const make0 = (kind, child) => {
-    const model = !child && !!npcKit[kind]; // children stay hand-built for now: there is no child model yet
+    // which sculpted figure: out in the fields most men are farmers, in town one in four; chosen outside the painting's random stream like the cloth
+    const mk = child ? 'kid' : kind === 'man' && npcKit.farmer && Math.random() < (V.workSpots ? .75 : .25) ? 'farmer' : kind;
+    const model = !!npcKit[mk]; // the children are one sculpted girl in a pinafore, drawn at a child's size; without her model they stay hand-built
     let g, arms, legs;
-    if (model) { ({ g, arms, legs } = npcFromModel(kind)); g.scale.setScalar(NPC_S * rr(.95, 1.05)); }
+    if (model) { ({ g, arms, legs } = npcFromModel(mk)); g.scale.setScalar(NPC_S * (child ? .62 : rr(.95, 1.05))); }
     else { g = new THREE.Group(); const p = npcParts(kind); g.add(new THREE.Mesh(p.body, mat)); g.scale.setScalar(NPC_S * (child ? .62 : rr(.95, 1.05))); ({ arms, legs } = rigFigure(g, p, mat, kind)); }
     const shd = new THREE.Mesh(blobGeo, blobMat); shd.rotation.x = -Math.PI / 2; shd.position.y = .03; g.add(shd);
     const mood = pick([FACE.smile, FACE.smile, FACE.calm, FACE.content, FACE.smile]), setFace = model ? Object.assign(() => {}, { cur: mood }) : addFace(g, mood); /* a sculpted face is painted on: it keeps its own smile */
@@ -2393,7 +2397,7 @@ const ikV = { hm: new THREE.Matrix4(), a: new THREE.Vector3(), b: new THREE.Vect
 const BIKE_CODE = { bb: [0, .55, 0], crank: .25, pedalX: .18 }; // the hand-built bicycle's bottom bracket and cranks
 // ---- the sculpted bicycle (made with the rider, from the same design): frame with basket and sunflowers, two wheels and the crankset cut out
 // as separate pieces that turn about their axles. Measurements are those printed by scripts/rider-model/bikeprep.mjs.
-const BIKE_MODEL = { url: 'assets/models/bicycle.glb?v=3', bb: [0, .514, 0], crank: .247, pedalX: .224, rightPedalAngle: -1.158, saddle: [0, 1.494, -.295], grips: [0, 1.581, .467], basket: [0, 1.652, .868], flowersTop: 1.93 };
+const BIKE_MODEL = { url: 'assets/models/bicycle.glb?v=4', bb: [0, .514, 0], crank: .247, pedalX: .224, rightPedalAngle: -1.158, saddle: [0, 1.494, -.295], grips: [0, 1.581, .467], basket: [0, 1.652, .868], flowersTop: 1.93 };
 async function loadBikeModel(r) {
   try {
     const { GLTFLoader } = await import('./vendor/GLTFLoader.js');

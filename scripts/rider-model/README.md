@@ -17,6 +17,7 @@
 2. `bikeprep.mjs <减面后.glb> <输出.glb> 2.36`：转到面朝前、按骑手腿长放大 2.36 倍，把两个车轮和曲柄（含踏板、牙盘）切成能各自转动的部件。它打印的尺寸（中轴、曲柄长、踏板位置、车座、车把、车篮）就是 `game3d.js` 里 `BIKE_MODEL` 的数值，换模型要一起改。
 
 - `chainfix.mjs` — after `bikeprep.mjs`: moves the chain strands that fell inside the back wheel's circle out of `wheelB` into `frame`, so they stay still instead of turning with the wheel. `node chainfix.mjs in.glb out.glb` (same packages as above).
+- `crankmerge.mjs` — after `chainfix.mjs`: the cut left half the crankset (lower chainring, one crank arm and its pedal) in `frame`, so those pedals never turned. It moves every gold-painted frame triangle around the bottom bracket into `crank` (frame-red tubes and the chain strands to the back wheel stay). `node crankmerge.mjs in.glb out.glb` (also needs `sharp`).
 
 ## 下车步行的站姿梵高 `assets/models/vincent-walk.glb`
 
@@ -30,17 +31,19 @@
 
 每个人物先请 ChatGPT 按梵高的画风画一张手脚分开的站姿设计图（在 `art-directions/npc/`），再用腾讯混元 3D：
 
-1. 「模型生成 → 图生低模」，三角面，面数 6000：得到干净的低面数网格（没有贴图）。
+1. 「模型生成 → 图生低模」，三角面，面数 6000：得到干净的低面数网格（没有贴图）。设计图先转成 JPEG（`sips -s format jpeg 图.png --out 图.jpg`）再传：1.8MB 的 PNG 会一直卡在「上传中」。
 2. 「纹理绘制 → 图生纹理」，同一张设计图，2K：给这个网格配上贴图，下载 glb（约 5600 面、4900 顶点）。
-3. `skinnpc.mjs <下载.glb> npc-xxx.glb '<关节配置 JSON>'`：装骨骼、算蒙皮，贴图缩到 1024，只留颜色贴图。关节坐标要在模型上量（`measure` 切片看肩、肘、腕、髋、膝、踝的位置）。长裙人物传 `"legs": false`，只装手臂。
+3. `skinnpc.mjs <下载.glb> npc-xxx.glb '<关节配置 JSON>'`：装骨骼、算蒙皮，贴图缩到 1024，只留颜色贴图。关节坐标要在模型上量（`measure` 切片看肩、肘、腕、髋、膝、踝的位置）。长裙人物（女士、小女孩）传 `"legs": false`，只装手臂。
 
 游戏里在 `NPC_MODELS` 登记：`k` 是放大倍数，`dyeFrom`/`dyes` 用来把衣服染成别的颜色（只改衣服的色相，不动脸和手）。没登记或读不到的人物仍用代码搭的小人。
 
-当前两个人物的生成命令（关节是在各自模型上量的）：
+当前人物的生成命令（关节是在各自模型上量的）：
 
 ```
 node skinnpc.mjs man.glb npc-man.glb '{"J":{"body":[0,0.56,-0.03],"thighL":[0.075,0.56,-0.03],"shinL":[0.08,0.30,-0.04],"footL":[0.085,0.07,-0.05],"thighR":[-0.075,0.56,-0.03],"shinR":[-0.08,0.30,-0.04],"footR":[-0.085,0.07,-0.05],"armL":[0.15,0.80,-0.02],"foreL":[0.225,0.66,-0.01],"handL":[0.31,0.52,0.01],"armR":[-0.15,0.80,-0.02],"foreR":[-0.225,0.66,-0.01],"handR":[-0.31,0.52,0.01]},"leg":[0.36,0.52],"knee":[0.25,0.33],"ank":[0.05,0.10],"tex":1024}'
+node skinnpc.mjs farmer.glb npc-farmer.glb '{"J":{"body":[0,0.50,-0.02],"thighL":[0.075,0.50,-0.02],"shinL":[0.085,0.26,-0.03],"footL":[0.09,0.08,-0.03],"thighR":[-0.075,0.50,-0.02],"shinR":[-0.085,0.26,-0.03],"footR":[-0.09,0.08,-0.03],"armL":[0.15,0.79,-0.02],"foreL":[0.26,0.645,-0.01],"handL":[0.335,0.52,0.0],"armR":[-0.15,0.79,-0.02],"foreR":[-0.26,0.645,-0.01],"handR":[-0.335,0.52,0.0]},"leg":[0.32,0.47],"knee":[0.21,0.31],"ank":[0.05,0.11],"tex":1024}'
 node skinnpc.mjs woman.glb npc-woman.glb '{"J":{"body":[0,0.6,0],"armL":[0.115,0.80,0],"foreL":[0.20,0.66,0.01],"handL":[0.295,0.50,0.03],"armR":[-0.115,0.80,0],"foreR":[-0.20,0.66,0.01],"handR":[-0.295,0.50,0.03]},"legs":false,"armOut":0.105,"tex":1024}'
+node skinnpc.mjs kid.glb npc-kid.glb '{"J":{"body":[0,0.45,0],"armL":[0.12,0.675,-0.01],"foreL":[0.215,0.595,0],"handL":[0.31,0.52,0.01],"armR":[-0.12,0.675,-0.01],"foreR":[-0.215,0.595,0],"handR":[-0.31,0.52,0.01]},"legs":false,"armOut":0.13,"tex":1024}'
 ```
 
 ## 马车 `assets/models/carriage.glb`

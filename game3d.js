@@ -3107,6 +3107,8 @@ function setShopPrompt(def) {
   const prompt = $('#shopPrompt');
   if (def) {
     prompt.textContent = `${t('shopEnter')} · ${def.name[lang] || def.name.zh}`;
+    const hook = def.hook && (def.hook[lang] || def.hook.zh); // the one line that makes a passer-by want to step in
+    if (hook) { const sp = document.createElement('span'); sp.className = 'sp-door'; sp.textContent = hook; prompt.appendChild(sp); }
     show(prompt);
   } else {
     hide(prompt);
@@ -3139,12 +3141,15 @@ function openShopPanel() {
   ic.style.setProperty('--shop', d.color || '#2f6fd0');
   $('#shopName').textContent = d.name[lang] || d.name.zh; $('#shopTag').textContent = (d.tag && (d.tag[lang] || d.tag.zh)) || '';
   setShopContact($('#shopAdContact'), d);
-  body.innerHTML = ''; hide(open); hide(get);
+  body.innerHTML = ''; hide(open); hide(get); open.classList.remove('primary'); $('#shopLeave').classList.add('primary');
+  { const loc = (o) => o && (o[lang] || o.zh), hook = loc(d.hook), why = loc(d.why) || [], pitch = $('#shopPitch'), ul = $('#shopWhy'); // why this one is worth a tap, in a line and three reasons
+    $('#shopHook').textContent = hook || ''; ul.innerHTML = ''; for (const x of why) { const li = document.createElement('li'); li.textContent = x; ul.appendChild(li); }
+    pitch.classList.toggle('hidden', !hook && !why.length); open.textContent = loc(d.cta) || t('shopOpen'); }
   const safeUrl = (u) => { try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) ? x : null; } catch (e) { return null; } };
   const u = d.url ? safeUrl(d.url) : null;
   if (u) {
     u.searchParams.set('utm_source', 'swirlstar'); u.searchParams.set('utm_medium', 'in_game_shop');
-    open.href = u.href; show(open);
+    open.href = u.href; show(open); open.classList.add('primary'); $('#shopLeave').classList.remove('primary'); // the shop's own button leads; going back is the quiet one
     if (d.appStore) { get.href = `https://apps.apple.com/app/id${d.appStore}`; show(get); }
     if (window.swirlstarNativeApp) {
       const preview = document.createElement('div'); preview.className = 'shop-empty shop-preview';

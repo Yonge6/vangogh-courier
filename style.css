@@ -654,6 +654,7 @@ html:lang(en) .pc-end { font: 500 11px/1 var(--label); letter-spacing: .2em; tex
 
 /* a word with the townsfolk: the prompt, then a framed line of speech at the foot of the screen */
 .talk-prompt { bottom: calc(168px + var(--safe-b)); }
+.talk-prompt:not(.hidden) ~ .shop-prompt .sp-door { display: none; } /* someone to talk to as well: the shop keeps one line so the two buttons never overlap */
 .talk { position: fixed; left: 50%; bottom: calc(150px + var(--safe-b)); transform: translateX(-50%); z-index: 7; width: min(92vw, 560px); padding: 18px 22px 14px; text-align: left; cursor: pointer; background: linear-gradient(180deg, rgba(12, 17, 42, .94), rgba(5, 8, 22, .96)); box-shadow: 0 0 0 1px rgba(40, 26, 4, .9), 0 20px 50px rgba(0, 0, 0, .5); }
 .talk::before { content: ""; position: absolute; inset: 0; padding: 1.5px; background: var(--gilt); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
 .talk-name { font: 500 12px/1 var(--sans); letter-spacing: .16em; color: var(--gold); }

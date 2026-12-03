@@ -232,11 +232,16 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!shops.length) report('shops.js 里没有店铺。');
   for (const [, id, rest] of shops) if (!/url: 'https:\/\/[^']+'|builtin: 'gallery'|rent: true/.test(rest)) report(`shops.js 的店铺 ${id} 是空的：请填 https 网址，或标成 rent: true 显示招租卡。`);
   for (const [, , rest] of shops) { const m = rest.match(/img: '([^']+)'/); if (m && !existsSync(m[1])) report(`shops.js 的店招图标 ${m[1]} 不存在。`); }
+  // 店门口只放进店按钮和推荐语，合作邮箱只在店里出现。
+  if (/shopPromptAdContact/.test((read('index.html') ?? '') + (read(gameFile) ?? ''))) report('店门口又出现了合作邮箱（shopPromptAdContact）：门口只放进店按钮，联系方式放店里的 #shopAdContact。');
   // 推荐语：每间带网址的店都要有门口一句 hook（中文 20 字内）、进店三条理由 why、按钮 cta，中英都要。
   // 理由要站在玩家这边写（什么时候用得上、得到什么），这一点机器判断不了，写在 shops.js 顶部。
   {
     const box = { window: {} }; evaluate(src, 'shops.js', 'window.SHOPS', box);
     const txt = (x) => typeof x === 'string' && x.trim() !== '';
+    for (const d of box.window.SHOPS || []) if (d.room && !existsSync(d.room)) report(`shops.js 的店铺 ${d.id} 的店内图 ${d.room} 不存在。`);
+    if ((box.window.SHOPS || []).some((d) => d.rent) && !existsSync('assets/shops/room-rent.jpg')) report('缺少招租店的店内图 assets/shops/room-rent.jpg。');
+    for (const d of box.window.SHOPS || []) if (d.url && !d.room) report(`shops.js 的店铺 ${d.id} 没有 room（店内图）：进店后要像一间专卖店，不是一张空卡片。`);
     for (const d of box.window.SHOPS || []) {
       if (!d.url) continue;
       for (const L of ['zh', 'en']) {
@@ -400,6 +405,13 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!/sole: \{ L: \[[^\]]+\], R: \[[^\]]+\] \}/.test(g) || !/RIDER_MODEL\.sole\[s\]/.test(g)) report(`${gameFile}：RIDER_MODEL.sole 要保留并在 riderIK 里用上，否则鞋底会离开踏板（左脚踩到曲柄里侧、鞋底沉到踏板下）。`);
   const lean = g.split('\n').find((l) => l.includes('holder.rotation.x = pitch'));
   if (!lean || lean.indexOf('holder.rotation.x = pitch') > (lean.indexOf('//') < 0 ? Infinity : lean.indexOf('//'))) report(`${gameFile}：holder.rotation.x = pitch 要写在注释前面，被 // 吞掉后梵高不会前倾，手够不到车把。`);
+  { // the carriage horse trots: its four legs are their own pieces and the street swings them every frame
+    try {
+      const b = readFileSync('assets/models/carriage.glb'), len = b.readUInt32LE(12), J = JSON.parse(b.toString('utf8', 20, 20 + len));
+      for (const k of ['body', 'wheelR', 'wheelF', 'legHL', 'legHR', 'legFL', 'legFR']) if (!J.nodes.some((x) => x.name === k)) report(`assets/models/carriage.glb 缺部件 ${k}：马腿要单独切出来才能走动，用 scripts/rider-model/horselegs.mjs 处理。`);
+    } catch (e) { report(`assets/models/carriage.glb 读不出来（${e.message}）。`); }
+    if (!/N\.legHL\.rotation\.x = N\.legFR\.rotation\.x = sw; N\.legHR\.rotation\.x = N\.legFL\.rotation\.x = -sw/.test(g)) report(`${gameFile}：马车的动画里要每帧摆动四条马腿（对角两条一起），否则马是滑着走的。`);
+  }
   try {
     const b = readFileSync('assets/models/bicycle.glb'), len = b.readUInt32LE(12), J = JSON.parse(b.toString('utf8', 20, 20 + len));
     const m = J.meshes.find((x) => x.name === 'wheelB'), n = m && J.accessors[m.primitives[0].indices].count;
@@ -464,7 +476,9 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!g.includes('async function enterGallery(') || !g.includes("if (state === 'gallery') { updateGallery3D(dt); return; }") || !g.includes('if (sp.locked) { toast(t(\'galLocked\')')) report(`${gameFile}：画廊要保留 enterGallery / updateGallery3D，未解锁的画只提示、不放行。`);
   if (!g.includes("rej(new Error('walking model: timed out'))") || !g.includes('walkerLoading = null; return null;')) report(`${gameFile}：步行模型的下载要有时限，超时或失败后清掉 walkerLoading，下次点击重新下载，否则慢网下画廊会一直进不去。`);
   if (!g.includes('P.vy = P.walk ? 9.5 : 12')) report(`${gameFile}：步行时按跳跃键也要能跳（actDown 里 P.walk 也起跳）。`);
-  if (!g.includes('w.ph += dt * sp / stride * TAU')) report(`${gameFile}：走路的步频要按走过的距离算（sp / stride），否则脚会在地上打滑。`);
+  if (!g.includes('w.ph += dt * TAU * (w.S > 1e-3 ? sp / w.S : 1 / Tc) * dir')) report(`${gameFile}：走路的步频要按走过的距离算（walkStep 里 sp / w.S），否则脚会在地上打滑。`);
+  if (!/if \(t < duty\) \{ const e = t \/ duty; return \{ z: S \* duty \* \(\.5 - e\)/.test(g)) report(`${gameFile}：poseWalker 里着地的脚要以每圈 S 的速度向后移（z: S * duty * (.5 - e)），和身体前进一样快，脚才不会滑。`);
+  for (const k of ['updateWalker', 'updateGallery3D']) { const body = g.slice(g.indexOf(`function ${k}(`), g.indexOf(`function ${k}(`) + 3000); if (!body.includes('walkStep(w, sp, dt')) report(`${gameFile}：${k} 要用 walkStep 推进步伐，不要自己算步长，否则脚步和移动速度对不上。`); }
 }
 
 // 完整版（内购）：前两幅免费，其余要买。每个进画的入口都要先问 paid()，loadWorld 最后再拦一次；购买只认 App 的回话。

@@ -994,7 +994,7 @@ function npcFromModel(kind) {
 }
 // ---- the carriage: a horse-drawn cab that keeps to the middle of the main street (designed in the same style, modelled with Hunyuan 3D, wheels cut out by
 // scripts/rider-model/carprep.mjs so they turn). It drives the length of the street and back, waits for anyone in its way, and cannot be ridden through.
-const CAR_MODEL = { url: 'assets/models/carriage.glb?v=1', wheelR: 1.176, wheelF: .864 };
+const CAR_MODEL = { url: 'assets/models/carriage.glb?v=2', wheelR: 1.176, wheelF: .864 };
 let carKit = null, carReady = null;
 function loadCarriage() {
   if (carReady) return carReady;
@@ -1021,6 +1021,8 @@ function addCarriage(w, G, V) {
     let da = want - c.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); c.yaw += da * clamp(dt * (c.turn > 0 ? 1.8 : 3.5), 0, 1);
     const trot = c.sp / 4.4; g.position.set(x, roadY(x, z) + Math.abs(Math.sin(tm * 8.5)) * .05 * trot, z); g.rotation.set(Math.sin(tm * 8.5) * .008 * trot, c.yaw, Math.sin(tm * 4.25) * .006 * trot);
     N.wheelR.rotation.x += c.sp * dt / CAR_MODEL.wheelR; N.wheelF.rotation.x += c.sp * dt / CAR_MODEL.wheelF;
+    c.gait = (c.gait || 0) + c.sp * dt * 2.9; const sw = Math.sin(c.gait) * .5 * Math.min(1, trot * 1.5); // a trot: the diagonal pairs swing together (hind left with fore right), and settle when it stops
+    if (N.legHL) { N.legHL.rotation.x = N.legFR.rotation.x = sw; N.legHR.rotation.x = N.legFL.rotation.x = -sw; }
     const s = Math.sin(c.yaw), co = Math.cos(c.yaw); c.hit[0].x = x + s * 2.2; c.hit[0].z = z + co * 2.2; c.hit[1].x = x - s * 2.2; c.hit[1].z = z - co * 2.2;
   });
 }
@@ -2450,20 +2452,42 @@ function loadWalker() {
   } catch (err) { console.warn('walking model not loaded', err); walkerLoading = null; return null; } })();
   return walkerLoading;
 }
-function poseWalker(w, ph, amp, run = 0, air = 0) { // a walk cycle built the way a person walks: the stride matches the ground covered, the hips drop as the legs part,
-  // the leg that swings forward folds at the knee, heel first and toe last, and each arm swings against its own leg. run 0..1 leans him into a jog; air 0..1 tucks him for a jump
-  const B = w.B, s = Math.sin(ph), c = Math.cos(ph), A = (.4 + .3 * run) * amp, K = (.85 + .6 * run) * amp;
-  B.thighL.rotation.x = -s * A - .05 * amp; B.thighR.rotation.x = s * A - .05 * amp;
-  B.shinL.rotation.x = Math.max(0, c) * K + Math.max(0, -s) * .22 * amp + .04; B.shinR.rotation.x = Math.max(0, -c) * K + Math.max(0, s) * .22 * amp + .04; // folds as it comes through; the trailing heel lifts
-  B.footL.rotation.x = (-Math.max(0, s) * .32 + Math.max(0, -s) * .28) * amp; B.footR.rotation.x = (-Math.max(0, -s) * .32 + Math.max(0, s) * .28) * amp; // toes up to land, down to push off
-  const sw = (.42 + .45 * run) * amp, el = .22 + .55 * run * amp; // arms hang at his sides (the model stands with them held out), swing against the legs, and bend more the faster he goes
-  B.armL.rotation.set(s * sw + .1, 0, -.6); B.armR.rotation.set(-s * sw + .1, 0, .6);
-  B.foreL.rotation.set(-el - Math.max(0, -s) * .3 * amp, 0, -.05); B.foreR.rotation.set(-el - Math.max(0, s) * .3 * amp, 0, .05);
+function walkGeo(w) { // his leg measured once, standing straight: hip, knee and ankle in his own frame (the stride and the IK work in these units)
+  if (w.geo) return w.geo; const B = w.B, V = (o) => w.g.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
+  for (const n of ['thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR']) B[n].rotation.x = 0; B.body.position.y = w.bodyY; B.body.rotation.set(0, 0, 0); w.g.updateMatrixWorld(true);
+  const leg = (s) => { const h = V(B['thigh' + s]), k = V(B['shin' + s]), f = V(B['foot' + s]); return { h, l1: Math.hypot(k.y - h.y, k.z - h.z), l2: Math.hypot(f.y - k.y, f.z - k.z), a1: Math.atan2(k.z - h.z, h.y - k.y), a2: Math.atan2(f.z - k.z, k.y - f.y), ank: f.y }; };
+  const L = leg('L'), R = leg('R'); w.geo = { L, R, len: (L.l1 + L.l2 + R.l1 + R.l2) / 2, unit: w.g.worldToLocal(new THREE.Vector3(0, 1, 0).add(w.g.getWorldPosition(new THREE.Vector3()))).length() };
+  return w.geo;
+}
+function walkStep(w, sp, dt, run = 0, dir = 1) { // how far one full cycle (two steps) carries him: longer strides as he speeds up, until his legs can reach no further, then quicker steps
+  const g = walkGeo(w); w.run = run = lerp(w.run || 0, clamp((sp / g.len - 2.6) / 1.6, 0, 1), clamp(dt * 5, 0, 1)); // past a brisk walk he breaks into a jog, the way a person would, instead of stepping ever faster
+  const reach = g.len * lerp(1.5, 3.1, run) / g.unit, Tc = lerp(1.12, .7, clamp(sp / (5 * WALK_S), 0, 1));
+  w.S = Math.min(sp * Tc, reach); w.ph += dt * TAU * (w.S > 1e-3 ? sp / w.S : 1 / Tc) * dir; // the planted foot moves back exactly as fast as the ground goes by: it never slides
+}
+function poseWalker(w, ph, amp, run = 0, air = 0) { // a walk built the way a person walks: the planted foot stays put on the ground while the body passes over it, the knee
+  // gives as it takes the weight, the hips ride lowest as the legs part, the swinging foot lifts, reaches and lands heel first, and each arm swings against its own leg
+  const B = w.B, G = walkGeo(w), u = G.unit, S = (w.S ?? 2.2 / u) * u * amp, duty = lerp(.6, .4, run), lift = (.2 + .25 * run) * amp, len = G.len * .985;
+  const foot = (t) => { t = ((t % 1) + 1) % 1; // where this foot is, measured from under its hip, at cycle fraction t (0 = it lands)
+    if (t < duty) { const e = t / duty; return { z: S * duty * (.5 - e), y: Math.max(0, e - .78) * .5 * S * .25, pitch: Math.max(0, e - .7) * 1.6, stance: 1 }; } // flat, then the heel peels up and he pushes off the toe
+    const e = (t - duty) / (1 - duty), m = e * e * (3 - 2 * e); return { z: S * duty * (m - .5), y: Math.sin(Math.PI * e) * lift + (1 - e) * .06 * amp, pitch: lerp(.5, -.25, Math.min(1, e * 1.6)) * amp, stance: 0 }; };
+  const t0 = ph / TAU, F = { L: foot(t0), R: foot(t0 + .5) };
+  let drop = 0; for (const k of ['L', 'R']) { const f = F[k]; if (f.stance) drop = Math.max(drop, len - Math.sqrt(Math.max(0, len * len - f.z * f.z))); } // low enough that the planted leg reaches the ground
+  drop += (.04 + .18 * run) * amp * len * .25; // a soft knee, softer at a run
+  B.body.position.y = w.bodyY - drop / WALK_MODEL.k; // his bones are in model units, the figure is scaled up by k
+  B.body.rotation.set((.03 + .12 * run) * amp, -(F.L.z - F.R.z) / (S || 1) * .14 * amp, 0);
+  for (const k of ['L', 'R']) {
+    const g = G[k], f = F[k], dz = f.z, dy = (g.ank + f.y) - (g.h.y - drop), d = Math.min(Math.hypot(dz, dy), (g.l1 + g.l2) * .999);
+    const a = Math.atan2(dz, -dy), b1 = Math.acos(clamp((g.l1 * g.l1 + d * d - g.l2 * g.l2) / (2 * g.l1 * d), -1, 1)), kn = Math.PI - Math.acos(clamp((g.l1 * g.l1 + g.l2 * g.l2 - d * d) / (2 * g.l1 * g.l2), -1, 1));
+    const a1 = a + b1, a2 = a1 - kn, th = g.a1 - a1, sh = (g.a2 - a2) - th; // the knee always bends forward
+    B['thigh' + k].rotation.x = th; B['shin' + k].rotation.x = sh; B['foot' + k].rotation.x = f.pitch - th - sh;
+  }
+  const sw = (.38 + .5 * run) * amp, el = .22 + .6 * run * amp, aL = F.L.z / (S * duty * .5 || 1), aR = F.R.z / (S * duty * .5 || 1); // an arm goes back as its own leg goes forward
+  B.armL.rotation.set(clamp(aL, -1, 1) * sw + .1, 0, -.6); B.armR.rotation.set(clamp(aR, -1, 1) * sw + .1, 0, .6);
+  B.foreL.rotation.set(-el - Math.max(0, -aL) * .25 * amp, 0, -.05); B.foreR.rotation.set(-el - Math.max(0, -aR) * .25 * amp, 0, .05);
   B.foreL.quaternion.multiply(WALK_TWIST[0]); B.foreR.quaternion.multiply(WALK_TWIST[1]); // palms turned in to his trouser legs, not splayed backwards
-  B.body.position.y = w.bodyY - s * s * .52 * (1 - Math.cos(A)) + Math.abs(c) * .006 * amp; // hips sink as the legs part, rise as they pass
-  B.body.rotation.set((.03 + .1 * run) * amp, s * .08 * amp, c * .025 * amp);
   if (air > 0) { const a = air; // off the ground: knees up, arms out a little
     B.thighL.rotation.x = lerp(B.thighL.rotation.x, -.75, a); B.thighR.rotation.x = lerp(B.thighR.rotation.x, -.35, a); B.shinL.rotation.x = lerp(B.shinL.rotation.x, 1.15, a); B.shinR.rotation.x = lerp(B.shinR.rotation.x, .8, a);
+    B.footL.rotation.x = lerp(B.footL.rotation.x, 0, a); B.footR.rotation.x = lerp(B.footR.rotation.x, 0, a);
     B.armL.rotation.set(lerp(B.armL.rotation.x, -.5, a), 0, lerp(-.6, -.25, a)); B.armR.rotation.set(lerp(B.armR.rotation.x, -.5, a), 0, lerp(.6, .25, a)); B.body.position.y = lerp(B.body.position.y, w.bodyY, a); }
 }
 function setWalk(on) { // off the bicycle and back on. The bicycle waits where he left it; getting back on brings it to him (it is his painting, after all)
@@ -2480,7 +2504,7 @@ function refreshWalkBtn() { const b = $('#btnWalk'); if (b) b.textContent = t(P.
 function updateWalker(dt) {
   if (!walker || !P.walk) return; const w = walker, sp = Math.abs(P.speed);
   w.amp = lerp(w.amp, clamp(sp / (1.6 * WALK_S), 0, 1), clamp(dt * 9, 0, 1)); const run = clamp((sp / WALK_S - 3.4) / 2, 0, 1); w.run = lerp(w.run || 0, run, clamp(dt * 5, 0, 1));
-  const stride = lerp(1.7, 3.3, clamp(sp / (5.4 * WALK_S), 0, 1)) * WALK_S; w.ph += dt * sp / stride * TAU * Math.sign(P.speed || 1); // one full cycle (two steps) for every stride of ground: the feet do not slide
+  walkStep(w, sp, dt, w.run || 0, Math.sign(P.speed || 1)); // one full cycle (two steps) for every stride of ground: the feet do not slide
   w.air = lerp(w.air || 0, P.onGround ? 0 : 1, clamp(dt * 12, 0, 1));
   poseWalker(w, w.ph, w.amp, w.run, w.air);
   w.lift = lerp(w.lift || 0, !P.onGround ? 0 : W.village ? ROAD_LIFT : W.country && W.country.near(P.x, P.z, 1.2) ? ROAD_LIFT + .08 : 0, clamp(dt * 8, 0, 1)); // streets and field paths lie a little above the ground
@@ -3092,6 +3116,7 @@ function makeCard(s) {
 // ------------------------------------------------------------------ shops: get off the bicycle and step inside
 const SHOP_CONTACT_EMAIL = 'hustyy986@gmail.com';
 let shopNear = null, shopNow = null, shopPhase = '', shopT = 0, vincent = null, shopFrom = null, shopModel = false;
+const SHOP_ROOM_RENT = 'assets/shops/room-rent.jpg'; // every unit to let shows the same empty room, waiting to be filled
 function setShopContact(link, def) {
   if (!def || def.builtin) {
     link.removeAttribute('href');
@@ -3113,7 +3138,6 @@ function setShopPrompt(def) {
   } else {
     hide(prompt);
   }
-  setShopContact($('#shopPromptAdContact'), def);
 }
 function buildVincentOnFoot() {
   const mat = paintable(Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true }), { userData: { rim: true } })), p = npcParts('man', true), g = new THREE.Group();
@@ -3140,6 +3164,7 @@ function openShopPanel() {
   ic.textContent = ''; if (d.img) { const im = document.createElement('img'); im.src = d.img; im.alt = ''; ic.appendChild(im); } else ic.textContent = d.icon || '★';
   ic.style.setProperty('--shop', d.color || '#2f6fd0');
   $('#shopName').textContent = d.name[lang] || d.name.zh; $('#shopTag').textContent = (d.tag && (d.tag[lang] || d.tag.zh)) || '';
+  { const card = $('#shop .shop-card'), room = d.room || (d.rent && SHOP_ROOM_RENT); card.classList.toggle('room', !!room); card.classList.toggle('let', !!d.rent); if (room) card.style.setProperty('--room', `url("${room}")`); else card.style.removeProperty('--room'); } // the inside of the shop, painted
   setShopContact($('#shopAdContact'), d);
   body.innerHTML = ''; hide(open); hide(get); open.classList.remove('primary'); $('#shopLeave').classList.add('primary');
   { const loc = (o) => o && (o[lang] || o.zh), hook = loc(d.hook), why = loc(d.why) || [], pitch = $('#shopPitch'), ul = $('#shopWhy'), hk = $('#shopHook'); // why this one is worth a tap, in a line and three reasons
@@ -3202,7 +3227,7 @@ function updateShops(dt) {
     if (best !== shopNear) { shopNear = best; setShopPrompt(best?.def); }
   } else if (state !== 'shop' && shopNear) { shopNear = null; setShopPrompt(null); }
   if (state !== 'shop') return;
-  shopT += dt; const sh = shopNow, v = shopModel ? walker : vincent, dur = 1.5, walk = (a, b, e) => { const x = lerp(a[0], b[0], e), z = lerp(a[1], b[1], e), sw = Math.sin(shopT * 9); v.g.position.set(x, roadY(x, z) + (shopModel ? 0 : Math.abs(sw) * .06), z); v.g.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); if (shopModel) { poseWalker(v, shopT * 7, e > 0 && e < 1 ? 1 : 0); return; } v.legs[0].rotation.x = sw * .55; v.legs[1].rotation.x = -sw * .55; v.arms[0].rotation.x = -sw * .45; v.arms[1].rotation.x = sw * .45; for (const l of v.legs) l.j.rotation.x = Math.max(0, l.rotation.x) * 1.25 + .06; for (const a of v.arms) a.j.rotation.x = -.22 - Math.max(0, -a.rotation.x) * .55; };
+  shopT += dt; const sh = shopNow, v = shopModel ? walker : vincent, dur = 1.5, walk = (a, b, e) => { const x = lerp(a[0], b[0], e), z = lerp(a[1], b[1], e), sw = Math.sin(shopT * 9); v.g.position.set(x, roadY(x, z) + (shopModel ? 0 : Math.abs(sw) * .06), z); v.g.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); if (shopModel) { const D = Math.hypot(b[0] - a[0], b[1] - a[1]); v.S = D / dur * TAU / 7; poseWalker(v, shopT * 7, e > 0 && e < 1 ? 1 : 0); return; } v.legs[0].rotation.x = sw * .55; v.legs[1].rotation.x = -sw * .55; v.arms[0].rotation.x = -sw * .45; v.arms[1].rotation.x = sw * .45; for (const l of v.legs) l.j.rotation.x = Math.max(0, l.rotation.x) * 1.25 + .06; for (const a of v.arms) a.j.rotation.x = -.22 - Math.max(0, -a.rotation.x) * .55; };
   const door = [sh.door.x, sh.door.z];
   if (shopPhase === 'in') { walk(shopFrom, door, smooth(0, dur, shopT)); if (shopT >= dur) { shopPhase = 'open'; openShopPanel(); } }
   else if (shopPhase === 'open') { if (shopModel) { poseWalker(v, 0, 0); return; } v.legs[0].rotation.x = v.legs[1].rotation.x = 0; v.arms[0].rotation.x = v.arms[1].rotation.x = 0; for (const l of v.legs) l.j.rotation.x = .06; for (const a of v.arms) a.j.rotation.x = -.22; }
@@ -3825,6 +3850,46 @@ function buildGallery3D() {
   g.add(new THREE.HemisphereLight('#fff2d6', '#8a6a58', 1.5)); // for Vincent himself: the room is painted, he is lit
   g.traverse((o) => { o.userData.noPaint = true; }); g.visible = false; scene.add(g); GAL.g = g; rs = keep;
 }
+// visitors in Théo's gallery: a few townsfolk who stroll along their own wall, stop before a painting a while, sometimes point,
+// glance at Vincent when he comes close, and wait for him rather than walk through him
+function buildGalleryFolk() {
+  const rr = (a, b) => a + Math.random() * (b - a); // off the painting's own random stream, like the townsfolk's cloth
+  const kinds = ['woman', 'man', 'farmer', 'kid', 'woman'].filter((k) => npcKit[k]).slice(0, isMobile ? 3 : 5); if (!kinds.length) return false;
+  const plain = new Map(), blobGeo = new THREE.CircleGeometry(.42, 14), blobMat = new THREE.MeshBasicMaterial({ color: '#000010', transparent: true, opacity: .32, depthWrite: false });
+  GAL.folk = kinds.map((k, j) => {
+    const { g, arms, legs } = npcFromModel(k), child = k === 'kid'; g.scale.setScalar(NPC_S * (child ? .62 : .95 + j * .025));
+    g.traverse((o) => { if (o.isSkinnedMesh) { const mp = o.material.map; if (!plain.has(mp)) plain.set(mp, new THREE.MeshLambertMaterial({ map: mp, emissive: '#ffffff', emissiveMap: mp, emissiveIntensity: .22 })); o.material = plain.get(mp); } o.userData.noPaint = true; }); // the room is not painted in: they wear their colours from the start
+    const shd = new THREE.Mesh(blobGeo, blobMat); shd.rotation.x = -Math.PI / 2; shd.position.y = .03 / g.scale.y; g.add(shd);
+    const side = j % 2 ? 1 : -1, spots = GAL.spots.filter((q) => Math.sign(q.x) === side), at = spots[j % spots.length], off = (j < 2 ? 1 : -1) * rr(1, 1.5);
+    const n = { g, arms, legs, side, spots, at, off, x: side * (GAL.Wd / 2 - 3.4), z: at.z + off, mode: 'look', t: rr(3, 12), ph: rr(0, TAU), point: 0, pace: 0, glance: 0 };
+    g.position.set(n.x, 0, n.z); g.rotation.y = side * Math.PI / 2; GAL.g.add(g); return n; });
+  return true;
+}
+function updateGalleryFolk(dt, tm) {
+  const rr = (a, b) => a + Math.random() * (b - a), rnd = Math.random, pick = (a) => a[(Math.random() * a.length) | 0];
+  if (!GAL.folk) return;
+  for (const n of GAL.folk) {
+    const dx = GAL.x - n.x, dz = GAL.z - n.z, dv = Math.hypot(dx, dz); n.t -= dt;
+    let want = n.side * Math.PI / 2; // facing their wall
+    if (n.mode === 'look') {
+      n.pace = lerp(n.pace, 0, clamp(dt * 5, 0, 1));
+      if (n.t <= 0) { const others = n.spots.filter((q) => q !== n.at); n.at = pick(others.length ? others : n.spots); n.off = (rnd() < .5 ? 1 : -1) * rr(1, 1.5); n.mode = 'walk'; }
+      else if (n.point <= 0 && rnd() < dt / 9) n.point = 2.2; // something in the picture catches their eye: they point it out
+      if (dv < 2.6) n.glance = Math.min(1, n.glance + dt * 2); else n.glance = Math.max(0, n.glance - dt);
+      if (n.glance > .3) want = Math.atan2(dx, dz) * .55 + want * .45;
+    } else { // walking along the wall to the next painting; Vincent in the way: wait for him
+      const tz = n.at.z + n.off, gz = tz - n.z, dir = Math.sign(gz), blocked = dv < 2 && Math.sign(dz) === dir && Math.abs(dx) < 1.4;
+      n.pace = lerp(n.pace, blocked ? 0 : 1, clamp(dt * 4, 0, 1)); n.z += dir * Math.min(Math.abs(gz), 1.9 * n.pace * dt); want = dir > 0 ? 0 : Math.PI;
+      if (Math.abs(gz) < .05) { n.mode = 'look'; n.t = rr(7, 16); }
+    }
+    let da = want - n.g.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); n.g.rotation.y += da * clamp(dt * 4, 0, 1);
+    n.ph += dt * 4.6 * n.pace; const sw = Math.sin(n.ph) * n.pace, idle = Math.sin(tm * 1.3 + n.ph) * (1 - n.pace);
+    n.g.position.set(n.x, Math.abs(sw) * .035 * NPC_S, n.z); n.g.rotation.z = n.legs ? sw * .022 + idle * .012 : sw * .035 + idle * .015;
+    if (n.legs) { n.legs[0].rotation.x = sw * .55; n.legs[1].rotation.x = -sw * .55; }
+    n.arms[0].rotation.x = -sw * .42 + (1 - n.pace) * .12; // at rest the hands come together in front, the way people stand before a picture
+    if (n.point > 0) { n.point -= dt; const e = Math.min(1, n.point * 2, (2.2 - n.point) * 3); n.arms[1].rotation.x = -1.25 * e; } else n.arms[1].rotation.x = sw * .42 + (1 - n.pace) * .12;
+  }
+}
 function galleryArtTex(i) { // the painting itself, or the game's own painterly stand-in while the real one has not arrived
   const rec = paintImgs[i], tx = rec.ok ? new THREE.Texture(rec.img) : texFrom(proceduralSkyCanvas(PAINTINGS[i], 3 + i)); tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true; return tx; }
 function refreshGalleryCards() { if (!GAL.g) return; GAL.near = null; /* the prompt before him is worked out again with the new locks */ const un = store.get('unlocked', []); for (const sp of GAL.spots) {
@@ -3836,7 +3901,7 @@ async function enterGallery(from) {
   if (!w) { toast(t('galFail'), 2400); return; } // the loader gave up (it has its own time limit): the next press starts a fresh download
   if (from === 'menu' ? (state !== 'menu' || document.querySelector('.modal:not(.hidden)')) : (state !== 'shop' || shopPhase !== 'open')) return; // he did something else while waiting: do not walk off behind it
   hide($('#goList')); GAL.from = from; if (from === 'ride') { hide($('#shop')); $('#shopBody').innerHTML = ''; shopPhase = ''; if (walker) walker.g.visible = false; if (vincent) vincent.g.visible = false; playUI.forEach(hide); }
-  if (!GAL.g) buildGallery3D(); refreshGalleryCards();
+  if (!GAL.g) buildGallery3D(); if (!GAL.folk) buildGalleryFolk(); refreshGalleryCards();
   state = 'gallery'; GAL.on = true; if (GAL.from === 'menu') hide(el.menu); GAL.x = 0; GAL.z = -GAL.L / 2 + 4; GAL.yaw = 0; GAL.speed = 0; GAL.near = null;
   if (W) W.group.visible = false; if (rider) { rider.g.visible = false; if (rider.sh) rider.sh.visible = false; }
   GAL.fog = scene.fog; scene.fog = null; renderer.setClearColor('#120e18'); GAL.g.visible = true; w.g.visible = true; w.amp = 0;
@@ -3869,7 +3934,9 @@ function updateGallery3D(dt) {
   const target = thr > 0 ? (1.8 + thr * 3.2) * WALK_S : thr < -.25 ? thr * 1.8 * WALK_S : 0; GAL.speed = lerp(GAL.speed, target, clamp(dt * 7, 0, 1)); GAL.yaw -= steer * dt * 2.3;
   const hx = GAL.Wd / 2 - 1.1, hz = GAL.L / 2 - 1.1; GAL.x = clamp(GAL.x + Math.sin(GAL.yaw) * GAL.speed * dt, -hx, hx); GAL.z = clamp(GAL.z + Math.cos(GAL.yaw) * GAL.speed * dt, -hz, hz);
   for (const bz of [-GAL.L / 2 + 19, -GAL.L / 2 + 31]) if (Math.abs(GAL.x) < 1.35 && Math.abs(GAL.z - bz) < 2.8) GAL.x = Math.sign(GAL.x || 1) * 1.35; // round the benches
-  const sp = Math.abs(GAL.speed); w.amp = lerp(w.amp, clamp(sp / (1.6 * WALK_S), 0, 1), clamp(dt * 9, 0, 1)); w.run = lerp(w.run || 0, clamp((sp / WALK_S - 3.4) / 2, 0, 1), clamp(dt * 5, 0, 1)); w.ph += dt * sp / (lerp(1.7, 3.3, clamp(sp / (5.4 * WALK_S), 0, 1)) * WALK_S) * TAU * Math.sign(GAL.speed || 1);
+  for (const n of GAL.folk || []) { const ex = GAL.x - n.x, ez = GAL.z - n.z, d = Math.hypot(ex, ez), r = .85; if (d < r && d > 1e-4) { GAL.x = n.x + ex / d * r; GAL.z = n.z + ez / d * r; } } // round the visitors, never through them
+  updateGalleryFolk(dt, clock.elapsedTime);
+  const sp = Math.abs(GAL.speed); w.amp = lerp(w.amp, clamp(sp / (1.6 * WALK_S), 0, 1), clamp(dt * 9, 0, 1)); w.run = lerp(w.run || 0, clamp((sp / WALK_S - 3.4) / 2, 0, 1), clamp(dt * 5, 0, 1)); walkStep(w, sp, dt, w.run || 0, Math.sign(GAL.speed || 1));
   poseWalker(w, w.ph, w.amp, w.run, 0); w.g.position.set(GAL.x, WALK_MODEL.sole, GAL.z); w.g.rotation.y = GAL.yaw;
   // camera: behind him, kept inside the room
   const portrait = window.innerHeight > window.innerWidth, back = portrait ? 6.4 : 5.8, cx = clamp(GAL.x - Math.sin(GAL.yaw) * back, -GAL.Wd / 2 + .6, GAL.Wd / 2 - .6), cz = clamp(GAL.z - Math.cos(GAL.yaw) * back, -GAL.L / 2 + .6, GAL.L / 2 - .6), kk = clamp(dt * 6, 0, 1);
@@ -3917,4 +3984,4 @@ async function boot() {
   Promise.all(paintImgs.map((r) => r.p)).then(() => buildGallery());
 }
 boot().catch((err) => { console.error(err); try { fatal(err); } catch (e) { /* the 2D link is now showing */ } });
-window.__swc = { THREE, paintable, renderer, scene, P, post, PAINT, input, pct: () => paintPct(), get time() { return worldT; }, camera, completeWorld, finishRide, get state() { return state; }, get W() { return W; }, get rider() { return rider; }, get gal() { return GAL; }, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; }, get audio() { return { ctx: AU.ac && AU.ac.state, on: AU.on, silentTrack: unmute.el ? !unmute.el.paused : null }; } };
+window.__swc = { THREE, paintable, renderer, scene, P, post, PAINT, input, pct: () => paintPct(), get time() { return worldT; }, camera, completeWorld, finishRide, get state() { return state; }, get W() { return W; }, get rider() { return rider; }, get gal() { return GAL; }, get walker() { return walker; }, poseWalker, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; }, get audio() { return { ctx: AU.ac && AU.ac.state, on: AU.on, silentTrack: unmute.el ? !unmute.el.paused : null }; } };

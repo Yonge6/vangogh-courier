@@ -316,19 +316,6 @@ html:lang(en) .stats span { font: 500 9px/1.3 var(--label); letter-spacing: .16e
   padding: 8px 0;
   text-align: left;
 }
-#shopPromptAdContact {
-  position: fixed;
-  z-index: 6;
-  left: 50%;
-  bottom: calc(70px + var(--safe-b));
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 82vw;
-  padding: 8px 12px;
-  border-radius: 6px;
-  background: rgba(4, 6, 18, .86);
-  text-align: center;
-}
 .shop-card { width: min(94vw, 820px); max-height: 92vh; display: flex; flex-direction: column; gap: 14px; padding: 24px 24px 20px; }
 .shop-head { align-self: stretch; display: flex; align-items: center; gap: 16px; text-align: left; }
 .shop-head h2 { margin: 0; font: 300 20px/1.3 var(--sans); letter-spacing: .2em; margin-right: 0; }
@@ -706,3 +693,23 @@ html:lang(en) .pay-skip, html:lang(en) .pay-link { font: 500 11px/1 var(--label)
 html:lang(en) .lv-full { font: 600 8.5px/1 var(--label); text-transform: uppercase; }
 @media (max-width: 380px) { .pay-fr figcaption { font-size: 9.5px; } .pay-card h2 { font-size: 19px; } }
 .pay-msg { margin: 10px 0 0; font: 400 13px/1.5 var(--sans); color: #f3c98a; text-align: center; }
+
+/* a shop with its own room: the whole screen becomes the shop, painted, and its wares stand on the clear wall in the middle */
+#shop:has(.shop-card.room) { padding: 0; }
+.shop-card.room { width: 100vw; max-width: none; height: 100dvh; max-height: none; border: 0; box-shadow: none; gap: 12px;
+  padding: calc(58px + var(--safe-t)) max(18px, calc(50vw - 330px)) calc(20px + var(--safe-b));
+  background: radial-gradient(ellipse 60% 70% at 50% 46%, rgba(6, 8, 22, .38), rgba(6, 8, 22, .05) 62%, rgba(6, 8, 22, .45)), var(--room) center / cover no-repeat, #0b0d1c; }
+.shop-card.room::before { display: none; }
+.shop-card.room .card-back { top: calc(12px + var(--safe-t)); left: calc(12px + var(--safe-l)); background: rgba(6, 8, 22, .7); border: 1px solid var(--gold-line); }
+.shop-card.room .shop-head { justify-content: center; padding: 12px 22px; background: linear-gradient(180deg, #3a2616, #2a1a0e); border: 2px solid #b98634; box-shadow: 0 10px 28px rgba(0, 0, 0, .5), inset 0 0 0 4px rgba(0, 0, 0, .25); align-self: center; max-width: 100%; } /* a painted shop sign */
+.shop-card.room .shop-pitch { padding: 14px 18px; background: rgba(8, 10, 26, .78); border: 1px solid var(--gold-line); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.shop-card.room .shop-body { outline: 0; border: 6px solid #b98634; box-shadow: 0 16px 40px rgba(0, 0, 0, .55), inset 0 0 0 2px #6a4a1a; background: rgba(8, 10, 26, .82); } /* the shop's own page hangs like a framed picture */
+.shop-card.room .shop-body:has(.shop-preview) { align-self: center; padding: 6px 30px; }
+.shop-card.room > .row { flex: none; }
+.shop-card.room > .row .btn:not(.primary) { background: rgba(8, 10, 26, .72); }
+.shop-card.room #shopAdContact { order: 9; align-self: center; border: 0; padding: 4px 10px; background: rgba(8, 10, 26, .6); font-size: 11px; color: var(--ink-3); }
+@media (max-width: 640px) {
+  .shop-card.room { padding: calc(48vw + var(--safe-t)) 14px calc(16px + var(--safe-b)); background: linear-gradient(180deg, rgba(11, 13, 28, 0) 44vw, rgba(11, 13, 28, .7) 58vw, #0b0d1c 72vw), var(--room) top center / auto 76vw no-repeat, #0b0d1c; } /* a phone shows the whole room as a picture across the top and the shop below it */
+  .shop-card.room .shop-head { padding: 10px 14px; }
+}
+.shop-card.room.let #shopAdContact { order: 0; font-size: 14px; color: var(--gold); padding: 10px 16px; border: 1px solid var(--gold-line); background: rgba(8, 10, 26, .82); } /* a unit to let: getting in touch is the whole point */

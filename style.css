@@ -703,13 +703,13 @@ html:lang(en) .lv-full { font: 600 8.5px/1 var(--label); text-transform: upperca
 .shop-card.room .card-back { top: calc(12px + var(--safe-t)); left: calc(12px + var(--safe-l)); background: rgba(6, 8, 22, .7); border: 1px solid var(--gold-line); }
 .shop-card.room .shop-head { justify-content: center; padding: 12px 22px; background: linear-gradient(180deg, #3a2616, #2a1a0e); border: 2px solid #b98634; box-shadow: 0 10px 28px rgba(0, 0, 0, .5), inset 0 0 0 4px rgba(0, 0, 0, .25); align-self: center; max-width: 100%; } /* a painted shop sign */
 .shop-card.room .shop-pitch { padding: 14px 18px; background: rgba(8, 10, 26, .78); border: 1px solid var(--gold-line); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-.shop-card.room .shop-body { outline: 0; border: 6px solid #b98634; box-shadow: 0 16px 40px rgba(0, 0, 0, .55), inset 0 0 0 2px #6a4a1a; background: rgba(8, 10, 26, .82); } /* the shop's own page hangs like a framed picture */
+.shop-card.room .shop-body { box-sizing: content-box; outline: 0; border: 6px solid #b98634; box-shadow: 0 16px 40px rgba(0, 0, 0, .55), inset 0 0 0 2px #6a4a1a; background: rgba(8, 10, 26, .82); } /* the shop's own page hangs like a framed picture */
 .shop-card.room .shop-body:has(.shop-preview) { align-self: center; padding: 6px 30px; }
 .shop-card.room > .row { flex: none; }
 .shop-card.room > .row .btn:not(.primary) { background: rgba(8, 10, 26, .72); }
-.shop-card.room #shopAdContact { order: 9; align-self: center; border: 0; padding: 4px 10px; background: rgba(8, 10, 26, .6); font-size: 11px; color: var(--ink-3); }
+.shop-card.room #shopAdContact { align-self: center; border: 0; padding: 4px 10px; background: rgba(8, 10, 26, .6); font-size: 11px; color: var(--ink-3); }
 @media (max-width: 640px) {
   .shop-card.room { padding: calc(48vw + var(--safe-t)) 14px calc(16px + var(--safe-b)); background: linear-gradient(180deg, rgba(11, 13, 28, 0) 44vw, rgba(11, 13, 28, .7) 58vw, #0b0d1c 72vw), var(--room) top center / auto 76vw no-repeat, #0b0d1c; } /* a phone shows the whole room as a picture across the top and the shop below it */
   .shop-card.room .shop-head { padding: 10px 14px; }
 }
-.shop-card.room.let #shopAdContact { order: 0; font-size: 14px; color: var(--gold); padding: 10px 16px; border: 1px solid var(--gold-line); background: rgba(8, 10, 26, .82); } /* a unit to let: getting in touch is the whole point */
+.shop-card.room.let #shopAdContact { font-size: 14px; color: var(--gold); padding: 10px 16px; border: 1px solid var(--gold-line); background: rgba(8, 10, 26, .82); } /* a unit to let: getting in touch is the whole point */

@@ -1021,7 +1021,7 @@ function addCarriage(w, G, V) {
     let da = want - c.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); c.yaw += da * clamp(dt * (c.turn > 0 ? 1.8 : 3.5), 0, 1);
     const trot = c.sp / 4.4; g.position.set(x, roadY(x, z) + Math.abs(Math.sin(tm * 8.5)) * .05 * trot, z); g.rotation.set(Math.sin(tm * 8.5) * .008 * trot, c.yaw, Math.sin(tm * 4.25) * .006 * trot);
     N.wheelR.rotation.x += c.sp * dt / CAR_MODEL.wheelR; N.wheelF.rotation.x += c.sp * dt / CAR_MODEL.wheelF;
-    c.gait = (c.gait || 0) + c.sp * dt * 2.9; const sw = Math.sin(c.gait) * .5 * Math.min(1, trot * 1.5); // a trot: the diagonal pairs swing together (hind left with fore right), and settle when it stops
+    c.gait = (c.gait || 0) + c.sp * dt * 2.9; const sw = Math.sin(c.gait) * .36 * Math.min(1, trot * 1.5); // a trot: the diagonal pairs swing together (hind left with fore right), and settle when it stops
     if (N.legHL) { N.legHL.rotation.x = N.legFR.rotation.x = sw; N.legHR.rotation.x = N.legFL.rotation.x = -sw; }
     const s = Math.sin(c.yaw), co = Math.cos(c.yaw); c.hit[0].x = x + s * 2.2; c.hit[0].z = z + co * 2.2; c.hit[1].x = x - s * 2.2; c.hit[1].z = z - co * 2.2;
   });
@@ -2468,7 +2468,7 @@ function poseWalker(w, ph, amp, run = 0, air = 0) { // a walk built the way a pe
   // gives as it takes the weight, the hips ride lowest as the legs part, the swinging foot lifts, reaches and lands heel first, and each arm swings against its own leg
   const B = w.B, G = walkGeo(w), u = G.unit, S = (w.S ?? 2.2 / u) * u * amp, duty = lerp(.6, .4, run), lift = (.2 + .25 * run) * amp, len = G.len * .985;
   const foot = (t) => { t = ((t % 1) + 1) % 1; // where this foot is, measured from under its hip, at cycle fraction t (0 = it lands)
-    if (t < duty) { const e = t / duty; return { z: S * duty * (.5 - e), y: Math.max(0, e - .78) * .5 * S * .25, pitch: Math.max(0, e - .7) * 1.6, stance: 1 }; } // flat, then the heel peels up and he pushes off the toe
+    if (t < duty) { const e = t / duty; return { z: S * duty * (.5 - e), y: Math.max(0, e - .78) * .5 * S * .25, pitch: Math.max(0, e - .7) * 1.6 * amp, stance: 1 }; } // flat, then the heel peels up and he pushes off the toe
     const e = (t - duty) / (1 - duty), m = e * e * (3 - 2 * e); return { z: S * duty * (m - .5), y: Math.sin(Math.PI * e) * lift + (1 - e) * .06 * amp, pitch: lerp(.5, -.25, Math.min(1, e * 1.6)) * amp, stance: 0 }; };
   const t0 = ph / TAU, F = { L: foot(t0), R: foot(t0 + .5) };
   let drop = 0; for (const k of ['L', 'R']) { const f = F[k]; if (f.stance) drop = Math.max(drop, len - Math.sqrt(Math.max(0, len * len - f.z * f.z))); } // low enough that the planted leg reaches the ground
@@ -3156,7 +3156,7 @@ function enterShop() {
   if (!shopNear || state !== 'play') return;
   shopNow = shopNear; state = 'shop'; shopPhase = 'in'; shopT = 0; P.speed = 0; input.act = false; setShopPrompt(null);
   shopModel = !!walker; if (!shopModel) { if (!vincent) vincent = buildVincentOnFoot(); loadWalker(); } // the sculpted Vincent walks in once his model has arrived; until then the simple figure does
-  shopFrom = P.walk ? [P.x, P.z] : [P.x + Math.cos(P.yaw) * 1.6, P.z - Math.sin(P.yaw) * 1.6]; riderOnBike(false); (shopModel ? walker : vincent).g.visible = true; AU.play('jump');
+  shopFrom = P.walk ? [P.x, P.z] : [P.x + Math.cos(P.yaw) * 1.6, P.z - Math.sin(P.yaw) * 1.6]; if (walker) walker.sx = undefined; riderOnBike(false); (shopModel ? walker : vincent).g.visible = true; AU.play('jump');
 }
 function openShopPanel() {
   { const back = t(W.village ? 'shopBack' : 'shopBackPath'); $('#shopLeave').textContent = back; $('#shopBackTop span').textContent = back; $('#shopBackTop').setAttribute('aria-label', back); } // out in the fields there is no street to go back to
@@ -3218,7 +3218,7 @@ function openShopPanel() {
   show($('#shop'));
 }
 $('#shopBackTop').addEventListener('click', () => leaveShop());
-function leaveShop() { if (state !== 'shop' || shopPhase !== 'open') return; hide($('#shop')); $('#shopBody').innerHTML = ''; shopPhase = 'out'; shopT = 0; }
+function leaveShop() { if (state !== 'shop' || shopPhase !== 'open') return; if (walker) walker.sx = undefined; hide($('#shop')); $('#shopBody').innerHTML = ''; shopPhase = 'out'; shopT = 0; }
 function updateShops(dt) {
   updateTalkPrompt();
   if (state === 'play') {
@@ -3227,7 +3227,7 @@ function updateShops(dt) {
     if (best !== shopNear) { shopNear = best; setShopPrompt(best?.def); }
   } else if (state !== 'shop' && shopNear) { shopNear = null; setShopPrompt(null); }
   if (state !== 'shop') return;
-  shopT += dt; const sh = shopNow, v = shopModel ? walker : vincent, dur = 1.5, walk = (a, b, e) => { const x = lerp(a[0], b[0], e), z = lerp(a[1], b[1], e), sw = Math.sin(shopT * 9); v.g.position.set(x, roadY(x, z) + (shopModel ? 0 : Math.abs(sw) * .06), z); v.g.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); if (shopModel) { const D = Math.hypot(b[0] - a[0], b[1] - a[1]); v.S = D / dur * TAU / 7; poseWalker(v, shopT * 7, e > 0 && e < 1 ? 1 : 0); return; } v.legs[0].rotation.x = sw * .55; v.legs[1].rotation.x = -sw * .55; v.arms[0].rotation.x = -sw * .45; v.arms[1].rotation.x = sw * .45; for (const l of v.legs) l.j.rotation.x = Math.max(0, l.rotation.x) * 1.25 + .06; for (const a of v.arms) a.j.rotation.x = -.22 - Math.max(0, -a.rotation.x) * .55; };
+  shopT += dt; const sh = shopNow, v = shopModel ? walker : vincent, dur = 1.5, walk = (a, b, e) => { const x = lerp(a[0], b[0], e), z = lerp(a[1], b[1], e), sw = Math.sin(shopT * 9); v.g.position.set(x, roadY(x, z) + (shopModel ? 0 : Math.abs(sw) * .06), z); v.g.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); if (shopModel) { v.S = 1.7; if (v.sx !== undefined) v.sph = (v.sph || 0) + Math.hypot(x - v.sx, z - v.sz) / v.S * TAU; v.sx = x; v.sz = z; poseWalker(v, v.sph || 0, e > 0 && e < 1 ? 1 : 0); return; } /* steps follow the ground he actually covers, easing in and out with him */ v.legs[0].rotation.x = sw * .55; v.legs[1].rotation.x = -sw * .55; v.arms[0].rotation.x = -sw * .45; v.arms[1].rotation.x = sw * .45; for (const l of v.legs) l.j.rotation.x = Math.max(0, l.rotation.x) * 1.25 + .06; for (const a of v.arms) a.j.rotation.x = -.22 - Math.max(0, -a.rotation.x) * .55; };
   const door = [sh.door.x, sh.door.z];
   if (shopPhase === 'in') { walk(shopFrom, door, smooth(0, dur, shopT)); if (shopT >= dur) { shopPhase = 'open'; openShopPanel(); } }
   else if (shopPhase === 'open') { if (shopModel) { poseWalker(v, 0, 0); return; } v.legs[0].rotation.x = v.legs[1].rotation.x = 0; v.arms[0].rotation.x = v.arms[1].rotation.x = 0; for (const l of v.legs) l.j.rotation.x = .06; for (const a of v.arms) a.j.rotation.x = -.22; }
@@ -3873,12 +3873,12 @@ function updateGalleryFolk(dt, tm) {
     let want = n.side * Math.PI / 2; // facing their wall
     if (n.mode === 'look') {
       n.pace = lerp(n.pace, 0, clamp(dt * 5, 0, 1));
-      if (n.t <= 0) { const others = n.spots.filter((q) => q !== n.at); n.at = pick(others.length ? others : n.spots); n.off = (rnd() < .5 ? 1 : -1) * rr(1, 1.5); n.mode = 'walk'; }
+      if (n.t <= 0) { const others = n.spots.filter((q) => q !== n.at); n.at = pick(others.length ? others : n.spots); const taken = GAL.folk.filter((o) => o !== n && o.at === n.at).map((o) => Math.sign(o.off)); n.off = (taken.includes(1) ? -1 : taken.includes(-1) ? 1 : rnd() < .5 ? 1 : -1) * rr(1, 1.5); if (taken.length > 1) n.at = n.at === others[0] ? others[1] || n.at : others[0] || n.at; n.mode = 'walk'; } // two to a painting at most, one each side
       else if (n.point <= 0 && rnd() < dt / 9) n.point = 2.2; // something in the picture catches their eye: they point it out
       if (dv < 2.6) n.glance = Math.min(1, n.glance + dt * 2); else n.glance = Math.max(0, n.glance - dt);
       if (n.glance > .3) want = Math.atan2(dx, dz) * .55 + want * .45;
     } else { // walking along the wall to the next painting; Vincent in the way: wait for him
-      const tz = n.at.z + n.off, gz = tz - n.z, dir = Math.sign(gz), blocked = dv < 2 && Math.sign(dz) === dir && Math.abs(dx) < 1.4;
+      const tz = n.at.z + n.off, gz = tz - n.z, dir = Math.sign(gz), blocked = (dv < 2 && Math.sign(dz) === dir && Math.abs(dx) < 1.4) || GAL.folk.some((o) => o !== n && o.side === n.side && Math.sign(o.z - n.z) === dir && Math.abs(o.z - n.z) < 1.1);
       n.pace = lerp(n.pace, blocked ? 0 : 1, clamp(dt * 4, 0, 1)); n.z += dir * Math.min(Math.abs(gz), 1.9 * n.pace * dt); want = dir > 0 ? 0 : Math.PI;
       if (Math.abs(gz) < .05) { n.mode = 'look'; n.t = rr(7, 16); }
     }

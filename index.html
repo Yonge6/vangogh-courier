@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050816">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>星涡信使 · 骑进梵高的画</title>
+<meta name="description" content="骑着自行车走进梵高的画：在《星月夜》的小镇里收集星光、点亮小屋、乘星涡、找秘密，读懂每幅画背后的故事。Cycle into the paintings of Van Gogh: a 3D browser game.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23142a63'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23ffd84a'/%3E%3Cpath d='M32 10a22 22 0 1 1-22 22' stroke='%23f6e7a6' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="apple-itunes-app" content="app-id=6840831511">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="星涡信使 Swirlstar Courier">
+<meta property="og:title" content="星涡信使 · 骑进梵高的画">
+<meta property="og:description" content="骑着自行车走进梵高的六幅名画：收集星光、点亮小屋、找画里的秘密。打开就能玩。">
+<meta property="og:image" content="https://star.wonderelian.com/assets/icons/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css?v=118">
+<link rel="stylesheet" href="style.css?v=118">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="vignette"></div>
+<div id="flash"></div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-left">
+    <div class="stat score"><small data-i="hudScore">得分</small><b id="hScore">0</b></div>
+    <div class="hud-world" id="hWorld"></div>
+    <div class="easel" role="button" tabindex="0" aria-label="map"><canvas id="miniMap" width="128" height="128"></canvas><div class="pct" hidden><b id="hPct">0</b>%</div></div>
+    <button class="go-btn" id="btnGo" type="button" data-i="goBtn">去处</button>
+  </div>
+  <div class="hud-mid">
+    <div class="compass" id="compass"><div class="arrow" id="cArrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17"/><path d="M14 6l6 6-6 6"/></svg></div><div class="cdist" id="cDist"></div></div>
+    <div class="goal-line" id="goalLine"></div>
+  </div>
+  <div class="hud-right">
+    <div class="stat basket" id="hBasket"><small data-i="hudStar">星光</small><b><span id="hCarry">0</span><i>/</i><span id="hCap">12</span></b></div>
+    <div class="stat"><small data-i="hudHouse">小屋</small><b><span id="hLit">0</span><i>/</i><span id="hHouses">5</span></b></div>
+    <div class="stat hidden" id="hLoreBox"><small data-i="hudLore">知识卡</small><b id="hLore">0/0</b></div>
+    <div class="stat hidden" id="hSecBox"><small data-i="hudSec">秘密</small><b id="hSec">0/4</b></div>
+    <button class="icon-btn" id="btnPause" aria-label="pause"><span></span><span></span></button>
+  </div>
+</div>
+<div id="energy" class="hidden"><div class="bar"><div class="fill" id="eFill"></div></div><span data-i="energy">飞行能量</span></div>
+
+<!-- touch controls -->
+<div id="joyZone" class="hidden"></div>
+<div id="joyBase" class="hidden"><div id="joyKnob"></div></div>
+<div id="joyHint" class="hidden" data-i="joyHint">左手拖动：转向 / 加速</div>
+<button id="btnWalk" class="hidden" type="button">下车</button>
+<button id="galPrompt" class="shop-prompt gal-prompt hidden" type="button"></button>
+<button id="talkPrompt" class="shop-prompt talk-prompt hidden" type="button"></button>
+<div id="goList" class="go-list hidden"><div class="go-head" data-i="goBtn">去处</div><div id="goItems"></div></div>
+<div id="talk" class="talk hidden" role="dialog" aria-live="polite"><div class="talk-name" id="talkName"></div><p class="talk-text" id="talkText"></p><button class="talk-go" id="talkGo" type="button">继续</button></div>
+<button id="galBack" class="gal-back hidden" type="button" data-i="galBack">离开画廊</button>
+<div id="galTitle" class="gal-title hidden" data-i="galTitle">提奥的画廊</div>
+<button id="btnAct" class="hidden"><span class="a1" data-i="act1">跳</span><span class="a2" data-i="act2">按住飞</span></button>
+
+<div id="bubbles"></div>
+<div id="banner" class="banner"><div class="banner-k" id="bannerK"></div><div class="banner-t" id="bannerT"></div></div>
+<button id="shopPrompt" class="shop-prompt hidden"></button>
+<div id="toast" class="toast"></div>
+<div id="bigMap" class="big-map hidden" role="dialog" aria-label="map">
+  <div class="bm-frame"><canvas id="bigMapC" width="512" height="512"></canvas></div>
+  <div class="bm-legend"><span><i class="lg-house"></i><b data-i="mapHouse">待点亮的小屋</b></span><span><i class="lg-lit"></i><b data-i="mapLit">已点亮</b></span><span><i class="lg-shop"></i><b data-i="mapShop">店铺</b></span><span><i class="lg-you"></i><b data-i="mapYou">你</b></span></div>
+  <div class="bm-close" data-i="mapClose">点任意处收起</div>
+</div>
+<div id="coach" class="coach" role="status" aria-live="polite"><span class="coach-dot"></span><span id="coachT"></span></div>
+
+<!-- Painting intro -->
+<div id="intro" class="intro">
+  <div class="frame"><div class="frame-inner"><img id="introImg" alt=""><canvas id="introCanvas"></canvas></div></div>
+  <div class="intro-text"><div class="intro-kicker" data-i="entering">— 进入画作 —</div><div class="intro-title" id="introTitle"></div><div class="intro-year" id="introYear"></div><div class="intro-goal" id="introGoal"></div></div>
+</div>
+
+<!-- Loading -->
+<div id="loading" class="screen"><div class="loader"><div class="spin"></div><div data-i="loading">正在调色…</div><p class="fatal hidden" id="fatal">这台设备的浏览器打不开 3D 画面，换个浏览器试试。<br>This browser cannot show the 3D scene. Please try another browser.</p></div></div>
+<script src="loader.js?v=118"></script>
+
+<!-- Menu -->
+<div id="menu" class="screen hidden">
+  <nav class="topbar">
+    <button class="nav" id="btnGallery" data-i="gallery">画册</button>
+    <button class="nav" id="btnHow" data-i="how">玩法</button>
+    <button class="nav" id="btnSound">♪</button>
+    <button class="nav" id="btnLang">中 / EN</button>
+    <a class="nav hidden" id="btnApp" href="https://apps.apple.com/app/id6840831511" target="_blank" rel="noopener" data-i="getApp">下载 App</a>
+    <a class="nav nav-privacy" href="privacy.html" data-i="privacy">隐私政策</a>
+  </nav>
+  <div class="menu-body">
+    <div class="menu-k">VINCENT VAN GOGH · 1888—1890</div>
+    <div class="logo">
+      <div class="logo-zh">星涡信使</div>
+      <div class="logo-en">Swirlstar Courier</div>
+    </div>
+    <p class="tagline" data-i="tagline">骑着自行车，走进梵高的画</p>
+    <div class="chal hidden" id="chal"><span class="chal-ic"></span><span id="chalText"></span></div>
+    <button class="btn primary cta" id="btnStart" data-i="start">进入画中</button>
+    <button class="btn gal-link" id="btnGalleryWalk" type="button" data-i="galleryWalk">走进画廊</button>
+    <div class="best"><span data-i="best">最高分</span> <b id="mBest">0</b> · <span data-i="galleryCount">已入画</span> <b id="mUnlocked">0</b>/6</div>
+  </div>
+  <div class="menu-levels">
+    <div class="levels-k" data-i="lvK">六幅画 · 选择从哪一幅出发</div>
+    <div class="levels" id="levels"></div>
+  </div>
+</div>
+
+<!-- Coming soon: where to reach the maker -->
+<div id="contact" class="screen modal hidden">
+  <div class="card contact">
+    <button class="card-back" type="button" data-close aria-label="返回"><span data-i="back">返回</span></button>
+    <div class="soon-sun big"><i></i></div>
+    <h2 data-i="soonCh">敬请期待</h2>
+    <p class="soon-line" data-i="soonLine">新的画还在路上。</p>
+    <p class="fb-ask"></p>
+    <div class="fb-links"></div>
+  </div>
+</div>
+
+<!-- How to -->
+<div id="how" class="screen modal hidden">
+  <div class="card">
+    <button class="card-back" type="button" data-close aria-label="返回"><span data-i="back">返回</span></button>
+    <h2 data-i="how">玩法</h2>
+    <ul class="how-list" id="howList"></ul>
+    <button class="btn primary" data-close data-i="ok">明白了</button>
+    <a class="save-link how-privacy" href="privacy.html" data-i="privacy">隐私政策</a>
+  </div>
+</div>
+
+<!-- Gallery -->
+<div id="gallery" class="screen modal hidden">
+  <div class="card wide">
+    <button class="card-back" type="button" data-close aria-label="返回"><span data-i="back">返回</span></button>
+    <h2 data-i="gallery">画册</h2>
+    <p class="muted" data-i="galleryNote">骑进一幅画就能解锁它的故事</p>
+    <div class="gallery-grid" id="galleryGrid"></div>
+    <button class="btn primary" data-close data-i="back">返回</button>
+  </div>
+</div>
+
+<!-- Painting detail -->
+<div id="detail" class="screen modal hidden">
+  <div class="card wide">
+    <button class="card-back" type="button" data-close aria-label="返回"><span data-i="back">返回</span></button>
+    <div class="detail-art"><img id="detailImg" alt=""></div>
+    <h2 id="detailTitle"></h2>
+    <div class="muted" id="detailMeta"></div>
+    <p id="detailFact" class="fact"></p>
+    <div id="detailLore" class="detail-lore"></div>
+    <button class="btn primary" data-close data-i="back">返回</button>
+  </div>
+</div>
+
+<!-- Shop -->
+<div id="shop" class="screen modal hidden">
+  <div class="card wide shop-card">
+    <button class="card-back" type="button" id="shopBackTop" aria-label="回到街上"><span data-i="shopBack">回到街上</span></button>
+    <div class="shop-head"><span class="shop-icon" id="shopIcon"></span><div><h2 id="shopName"></h2><div class="muted" id="shopTag"></div></div></div>
+    <div class="shop-pitch hidden" id="shopPitch"><p class="sp-hook" id="shopHook"></p><ul class="sp-why" id="shopWhy"></ul></div>
+    <div class="shop-body" id="shopBody"></div>
+    <div class="row">
+      <a class="btn hidden" id="shopOpen" target="_blank" rel="noopener">在新窗口打开</a>
+      <a class="btn hidden" id="shopGet" target="_blank" rel="noopener" data-i="shopGet">App Store 下载</a>
+      <button class="btn primary" id="shopLeave" data-i="shopBack">回到街上</button>
+    </div>
+    <a class="shop-ad-contact hidden" id="shopAdContact"></a>
+  </div>
+</div>
+
+<!-- Lore: a card beside the road, the ride goes on -->
+<div id="loreToast" class="lore-toast" role="status" aria-live="polite">
+  <div class="lt-art"><img id="ltImg" alt=""></div>
+  <div class="lt-body"><div class="lt-k" id="ltKicker"></div><div class="lt-t" id="ltTitle"></div><p class="lt-x" id="ltText"></p></div>
+  <div class="lt-bar"></div>
+</div>
+
+<!-- Pause -->
+<div id="pause" class="screen modal hidden">
+  <div class="card pause-card">
+    <div class="pc-k" id="pauseK"></div>
+    <h2 data-i="paused">暂停</h2>
+    <div class="pc-orn" aria-hidden="true"><i></i><b>✦</b><i></i></div>
+    <div class="pc-stats">
+      <div><b id="pScore">0</b><span data-i="hudScore">得分</span></div>
+      <div><b id="pLit">0/0</b><span data-i="hudHouse">小屋</span></div>
+      <div><b id="pLore">0/0</b><span data-i="hudLore">知识卡</span></div>
+    </div>
+    <button class="btn primary" id="btnResume" data-i="resume">继续</button>
+    <div class="pc-grid">
+      <button class="pc-tile" id="btnPauseLang">中 / EN</button>
+      <button class="pc-tile" id="btnPauseSound">声音 开</button>
+      <button class="pc-tile" id="btnPauseHow" data-i="how">玩法</button>
+      <button class="pc-tile" id="btnPauseShare" data-i="chalSend">发起挑战</button>
+    </div>
+    <button class="pc-end" id="btnFinish" data-i="finish">结束骑行</button>
+  </div>
+</div>
+
+<!-- The full version: the rest of the paintings open with one purchase in the App -->
+<div id="pay" class="screen modal hidden">
+  <div class="card pause-card pay-card" role="dialog" aria-labelledby="payTitle">
+    <div class="pc-k" data-i="payK">完整画卷</div>
+    <h2 id="payTitle"></h2>
+    <div class="pc-orn" aria-hidden="true"><i></i><b>✦</b><i></i></div>
+    <div class="pay-art" id="payArt"></div>
+    <p class="pay-text" id="payText"></p>
+    <button class="btn primary" id="payBuy" data-i="payBuy">解锁全部</button>
+    <a class="btn primary hidden" id="payApp" href="https://apps.apple.com/app/id6840831511" target="_blank" rel="noopener" data-i="payGetApp">在 iPhone App 里解锁</a>
+    <p class="pay-note hidden" id="payNote"></p>
+    <p class="pay-msg hidden" id="payMsg" role="status"></p>
+    <button class="pay-link" id="payRestore" data-i="payRestore">恢复购买</button>
+    <button class="pay-skip" id="paySkip"></button>
+  </div>
+</div>
+
+<!-- Game over -->
+<div id="over" class="screen modal hidden">
+  <div class="card">
+    <h2 data-i="overTitle">今夜的骑行结束了</h2>
+    <div class="newbest hidden" id="oNewBest" data-i="newBest">新纪录！</div>
+    <div class="chal-result hidden" id="oChal"></div>
+    <img class="keepsake hidden" id="oCard" alt="">
+    <div class="big-score" id="oScore">0</div>
+    <div class="stats">
+      <div><b id="oWorlds">0</b><span data-i="worlds">穿过的画</span></div>
+      <div><b id="oDelivered">0%</b><span data-i="painted">点亮进度</span></div>
+      <div><b id="oHouses">0</b><span data-i="houses">点亮小屋</span></div>
+      <div><b id="oBest">0</b><span data-i="best">最高分</span></div>
+    </div>
+    <div class="unlocks" id="oUnlocks"></div>
+    <button class="btn primary" id="btnAgain" data-i="again">再骑一次</button>
+    <div class="row">
+      <button class="btn" id="btnShare" data-i="share">分享</button>
+      <button class="btn" id="btnOverMenu" data-i="menu">主菜单</button>
+    </div>
+    <a class="save-link hidden" id="oSave" download="swirlstar-courier.jpg" data-i="save">保存这张画</a>
+    <div class="fb"><div class="fb-ask"></div><div class="fb-links"></div></div>
+  </div>
+</div>
+
+<script src="paintings.js?v=118"></script>
+<script src="shops.js?v=118"></script>
+<script type="module" src="game3d.js?v=118"></script>
+</body>
+</html>

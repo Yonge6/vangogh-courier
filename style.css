@@ -709,7 +709,8 @@ html:lang(en) .lv-full { font: 600 8.5px/1 var(--label); text-transform: upperca
 .shop-card.room > .row .btn:not(.primary) { background: rgba(8, 10, 26, .72); }
 .shop-card.room #shopAdContact { align-self: center; border: 0; padding: 4px 10px; background: rgba(8, 10, 26, .6); font-size: 11px; color: var(--ink-3); }
 @media (max-width: 640px) {
-  .shop-card.room { padding: calc(48vw + var(--safe-t)) 14px calc(16px + var(--safe-b)); background: linear-gradient(180deg, rgba(11, 13, 28, 0) 44vw, rgba(11, 13, 28, .7) 58vw, #0b0d1c 72vw), var(--room) top center / auto 76vw no-repeat, #0b0d1c; } /* a phone shows the whole room as a picture across the top and the shop below it */
+  .shop-card.room { padding: calc(min(48vw, 30vh) + var(--safe-t)) 14px calc(16px + var(--safe-b)); background: linear-gradient(180deg, rgba(11, 13, 28, 0) 44vw, rgba(11, 13, 28, .7) 58vw, #0b0d1c 72vw), var(--room) top center / auto 76vw no-repeat, #0b0d1c; } /* a phone shows the whole room as a picture across the top and the shop below it */
   .shop-card.room .shop-head { padding: 10px 14px; }
 }
 .shop-card.room.let #shopAdContact { font-size: 14px; color: var(--gold); padding: 10px 16px; border: 1px solid var(--gold-line); background: rgba(8, 10, 26, .82); } /* a unit to let: getting in touch is the whole point */
+.shop-card.room .shop-body:not(:has(iframe)) { overflow: visible; min-height: 0 !important; flex: none; } /* a card in the frame (to let, or the App's icon) grows with its words and scrolls with the shop */

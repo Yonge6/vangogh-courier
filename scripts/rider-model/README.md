@@ -54,4 +54,4 @@ node skinnpc.mjs kid.glb npc-kid.glb '{"J":{"body":[0,0.45,0],"armL":[0.12,0.675
 2. `carprep.mjs carriage_lo.glb carriage.glb 8`：放大 8 倍（和人物相称），把前后两根轴上的车轮切成能转的部件。车轴位置和轮半径写在脚本的 `HUB` 里，换模型要重新量；它打印的轮半径就是 `game3d.js` 里 `CAR_MODEL` 的数值。
 
 ## 马车的马腿（horselegs.mjs）
-马原来和车厢是一整块，只能滑着走。`node horselegs.mjs carriage.glb out.glb` 把四条腿（腹部 y<1.42 以下、按左右前后四个框）切成 legHL/legHR/legFL/legFR，各自放在髋部，游戏里按小跑（对角两条一起）摆动。换马车模型后要重新跑这一步，check.mjs 会检查四条腿都在。
+马原来和车厢是一整块，只能滑着走。先 `node carprep.mjs carriage_lo.glb carriage-wheels.glb 8` 切轮子，再 `node horselegs.mjs carriage-wheels.glb carriage.glb` 把四条腿（腹部 y<1.42 以下、按左右前后四个框）切成 legHL/legHR/legFL/legFR，各自放在髋部，游戏里按小跑（对角两条一起）摆动。换马车模型后要重新跑这一步，check.mjs 会检查四条腿都在。

@@ -9,6 +9,7 @@ import { MeshoptEncoder } from 'meshoptimizer';
 const io = new NodeIO().registerExtensions([KHRMeshQuantization]);
 const doc = await io.read(process.argv[2]); const root = doc.getRoot();
 await doc.transform(dequantize());
+if (root.listNodes().some((n) => n.getName() === 'legHL')) throw new Error('this carriage already has its legs cut out: run on the output of carprep.mjs (carriage-wheels.glb), not on assets/models/carriage.glb');
 const bodyNode = root.listNodes().find((n) => n.getName() === 'bodyMesh');
 const wm = bodyNode.getWorldMatrix(), prim = bodyNode.getMesh().listPrimitives()[0];
 const pos = prim.getAttribute('POSITION'), nor = prim.getAttribute('NORMAL'), uv = prim.getAttribute('TEXCOORD_0'), n = pos.getCount();

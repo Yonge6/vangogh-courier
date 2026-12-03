@@ -2466,7 +2466,7 @@ function walkStep(w, sp, dt, run = 0, dir = 1) { // how far one full cycle (two 
 }
 function poseWalker(w, ph, amp, run = 0, air = 0) { // a walk built the way a person walks: the planted foot stays put on the ground while the body passes over it, the knee
   // gives as it takes the weight, the hips ride lowest as the legs part, the swinging foot lifts, reaches and lands heel first, and each arm swings against its own leg
-  const B = w.B, G = walkGeo(w), u = G.unit, S = (w.S ?? 2.2 / u) * u * amp, duty = lerp(.6, .4, run), lift = (.2 + .25 * run) * amp, len = G.len * .985;
+  const B = w.B, G = walkGeo(w), u = G.unit, S = (w.S ?? 2.2 / u) * u * Math.min(1, amp * 3), /* the stride the cadence was set for: the planted foot keeps pace even as he starts and stops */ duty = lerp(.6, .4, run), lift = (.2 + .25 * run) * amp, len = G.len * .985;
   const foot = (t) => { t = ((t % 1) + 1) % 1; // where this foot is, measured from under its hip, at cycle fraction t (0 = it lands)
     if (t < duty) { const e = t / duty; return { z: S * duty * (.5 - e), y: Math.max(0, e - .78) * .5 * S * .25, pitch: Math.max(0, e - .7) * 1.6 * amp, stance: 1 }; } // flat, then the heel peels up and he pushes off the toe
     const e = (t - duty) / (1 - duty), m = e * e * (3 - 2 * e); return { z: S * duty * (m - .5), y: Math.sin(Math.PI * e) * lift + (1 - e) * .06 * amp, pitch: lerp(.5, -.25, Math.min(1, e * 1.6)) * amp, stance: 0 }; };
@@ -3878,7 +3878,8 @@ function updateGalleryFolk(dt, tm) {
       if (dv < 2.6) n.glance = Math.min(1, n.glance + dt * 2); else n.glance = Math.max(0, n.glance - dt);
       if (n.glance > .3) want = Math.atan2(dx, dz) * .55 + want * .45;
     } else { // walking along the wall to the next painting; Vincent in the way: wait for him
-      const tz = n.at.z + n.off, gz = tz - n.z, dir = Math.sign(gz), blocked = (dv < 2 && Math.sign(dz) === dir && Math.abs(dx) < 1.4) || GAL.folk.some((o) => o !== n && o.side === n.side && Math.sign(o.z - n.z) === dir && Math.abs(o.z - n.z) < 1.1);
+      const tz = n.at.z + n.off, gz = tz - n.z, dir = Math.sign(gz), blocked = (dv < 2 && Math.sign(dz) === dir && Math.abs(dx) < 1.4) || GAL.folk.some((o, oi) => o !== n && o.side === n.side && Math.sign(o.z - n.z) === dir && Math.abs(o.z - n.z) < 1.1 && (o.mode === 'look' || oi < GAL.folk.indexOf(n)));
+      n.wait = blocked ? (n.wait || 0) + dt : 0; if (n.wait > 2.5) { n.wait = 0; n.mode = 'look'; n.t = rr(4, 8); continue; } // someone is in the way for long: stop and look from here instead
       n.pace = lerp(n.pace, blocked ? 0 : 1, clamp(dt * 4, 0, 1)); n.z += dir * Math.min(Math.abs(gz), 1.9 * n.pace * dt); want = dir > 0 ? 0 : Math.PI;
       if (Math.abs(gz) < .05) { n.mode = 'look'; n.t = rr(7, 16); }
     }
@@ -3901,7 +3902,7 @@ async function enterGallery(from) {
   if (!w) { toast(t('galFail'), 2400); return; } // the loader gave up (it has its own time limit): the next press starts a fresh download
   if (from === 'menu' ? (state !== 'menu' || document.querySelector('.modal:not(.hidden)')) : (state !== 'shop' || shopPhase !== 'open')) return; // he did something else while waiting: do not walk off behind it
   hide($('#goList')); GAL.from = from; if (from === 'ride') { hide($('#shop')); $('#shopBody').innerHTML = ''; shopPhase = ''; if (walker) walker.g.visible = false; if (vincent) vincent.g.visible = false; playUI.forEach(hide); }
-  if (!GAL.g) buildGallery3D(); if (!GAL.folk) buildGalleryFolk(); refreshGalleryCards();
+  if (!GAL.g) buildGallery3D(); if (GAL.folk && GAL.folk.length < ['woman', 'man', 'farmer', 'kid', 'woman'].filter((k) => npcKit[k]).slice(0, isMobile ? 3 : 5).length) { for (const n of GAL.folk) GAL.g.remove(n.g); GAL.folk = null; } if (!GAL.folk) buildGalleryFolk(); // models that arrived late join the room refreshGalleryCards();
   state = 'gallery'; GAL.on = true; if (GAL.from === 'menu') hide(el.menu); GAL.x = 0; GAL.z = -GAL.L / 2 + 4; GAL.yaw = 0; GAL.speed = 0; GAL.near = null;
   if (W) W.group.visible = false; if (rider) { rider.g.visible = false; if (rider.sh) rider.sh.visible = false; }
   GAL.fog = scene.fog; scene.fog = null; renderer.setClearColor('#120e18'); GAL.g.visible = true; w.g.visible = true; w.amp = 0;

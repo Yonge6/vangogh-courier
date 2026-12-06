@@ -2834,17 +2834,21 @@ function applyLang() {
 function toggleLang() { lang = lang === 'zh' ? 'en' : 'zh'; store.set('lang', lang); applyLang(); refreshSound(); }
 function refreshSound() { const s = t(AU.on ? 'soundOn' : 'soundOff'); $('#btnSound').textContent = s; $('#btnPauseSound').textContent = s; }
 function toggleSound() { AU.init(); AU.setOn(!AU.on); refreshSound(); }
-// ---- the full version. 星月夜 and 麦田群鸦 are free; every other painting, and every one added later, opens with one purchase in the
-// iPhone App (Apple's in-app purchase, made by the App itself). The website keeps the same two free paintings and sends iPhone visitors to the
-// App to unlock the rest. Every way into a painting asks paid() first, and loadWorld turns a locked one back to the free start as a last guard.
+// ---- the website opens all paintings immediately. The iPhone App offers 星月夜 and 麦田群鸦 free,
+// and one purchase opens the rest. Every entrance checks paid(), including loadWorld as a final guard.
 // The App and the page talk through two names (see scripts/APP-IAP.md): the page asks with
 //   webkit.messageHandlers.swirlstarStore.postMessage({ action: 'query' | 'buy' | 'restore' })
 // and the App answers with window.swirlstarStoreUpdate({ full, price, status }) (it may also set window.swirlstarStoreState before the page loads).
+const WEB_FREE_PLAY = true;
 const FREE_N = 2;
 const FULL = { on: false, price: '', busy: false, ctx: null, timer: 0, msg: '', back: null };
 const inApp = () => !!window.swirlstarNativeApp;
+const webFreePlay = () => WEB_FREE_PLAY && !inApp();
 const storeBridge = () => (inApp() && window.webkit?.messageHandlers?.swirlstarStore) || null;
-function paid(i) { return ((i % NZ) + NZ) % NZ >= FREE_N && !FULL.on && !(inApp() && !storeBridge()); } // an App build from before the purchase existed has no way to buy: it keeps every painting open
+function paid(i) { return !webFreePlay() && ((i % NZ) + NZ) % NZ >= FREE_N && !FULL.on && !(inApp() && !storeBridge()); }
+function canStartPainting(i, visited = store.get('unlocked', [])) {
+  return webFreePlay() || i === 0 || FULL.on || visited.includes(PAINTINGS[i].id);
+}
 { const s0 = window.swirlstarStoreState; if (inApp()) { FULL.on = typeof s0?.full === 'boolean' ? s0.full : !!store.get('fullApp', false); if (typeof s0?.price === 'string') FULL.price = s0.price.slice(0, 24); } } // inside the App the last answer is kept, so an offline start stays unlocked
 window.swirlstarStoreUpdate = (s) => {
   if (!inApp() || !s || typeof s !== 'object') return; // only the App answers for purchases
@@ -2891,10 +2895,10 @@ $('#payBuy')?.addEventListener('click', () => storeAsk('buy'));
 $('#payRestore')?.addEventListener('click', () => storeAsk('restore'));
 $('#paySkip')?.addEventListener('click', skipPay);
 function refreshMenu() { $('#mBest').textContent = store.get('best', 0); $('#mUnlocked').textContent = store.get('unlocked', []).length; showChallenge(); buildLevels(); }
-function buildLevels() { // the six paintings as a row of framed cards: ridden ones can be started straight away
+function buildLevels() {
   const box = $('#levels'); if (!box) return; box.innerHTML = ''; const un = store.get('unlocked', []);
   PAINTINGS.forEach((p, i) => {
-    const open = i === 0 || FULL.on || un.includes(p.id), b = document.createElement('button'); b.className = 'lv' + (open ? '' : ' locked'); b.type = 'button';
+    const open = canStartPainting(i, un), b = document.createElement('button'); b.className = 'lv' + (open ? '' : ' locked'); b.type = 'button';
     const th = document.createElement('div'); th.className = 'lv-art'; const im = document.createElement('img'); im.src = paintSrc(i); im.alt = ''; im.loading = 'lazy'; th.appendChild(im); b.appendChild(th);
     const no = document.createElement('div'); no.className = 'lv-no'; no.textContent = String(i + 1).padStart(2, '0'); b.appendChild(no);
     const nm = document.createElement('div'); nm.className = 'lv-name'; nm.textContent = p.title[lang]; b.appendChild(nm);
@@ -2962,7 +2966,7 @@ function paintSrc(i) { // the real painting once loaded, otherwise the game's ow
 function buildGallery() {
   const grid = $('#galleryGrid'); grid.innerHTML = ''; const un = store.get('unlocked', []);
   PAINTINGS.forEach((p, i) => {
-    const locked = !un.includes(p.id);
+    const locked = !webFreePlay() && !un.includes(p.id);
     const item = document.createElement('button'); item.className = 'g-item' + (locked ? ' locked' : '');
     const th = document.createElement('div'); th.className = 'g-thumb';
     const img = document.createElement('img'); img.src = paintSrc(i); img.alt = p.title[lang]; img.loading = 'lazy'; th.appendChild(img);
@@ -3028,7 +3032,7 @@ const coach = {
 };
 let rideFrom = 0; // the painting this ride started from, so 再骑一次 starts there again
 async function startGame(from = 0) {
-  from = Number.isInteger(from) && PAINTINGS[from] && !paid(from) && (from === 0 || FULL.on || store.get('unlocked', []).includes(PAINTINGS[from].id)) ? from : 0; rideFrom = from;
+  from = Number.isInteger(from) && PAINTINGS[from] && !paid(from) && canStartPainting(from) ? from : 0; rideFrom = from;
   AU.init();
   hide(el.menu); hide(el.over); hide(el.pause); hide(el.how); hide(el.gallery);
   if (W && W.won) W.won.ride = null;
@@ -3894,7 +3898,7 @@ function updateGalleryFolk(dt, tm) {
 function galleryArtTex(i) { // the painting itself, or the game's own painterly stand-in while the real one has not arrived
   const rec = paintImgs[i], tx = rec.ok ? new THREE.Texture(rec.img) : texFrom(proceduralSkyCanvas(PAINTINGS[i], 3 + i)); tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true; return tx; }
 function refreshGalleryCards() { if (!GAL.g) return; GAL.near = null; /* the prompt before him is worked out again with the new locks */ const un = store.get('unlocked', []); for (const sp of GAL.spots) {
-    if (!sp.art.userData.real && paintImgs[sp.i].ok) { sp.art.material.map?.dispose(); sp.art.material.map = galleryArtTex(sp.i); sp.art.material.needsUpdate = true; sp.art.userData.real = true; } /* a painting that arrived late takes its place in the frame */ const locked = sp.i !== 0 && !FULL.on && !un.includes(PAINTINGS[sp.i].id); sp.locked = locked; sp.paid = paid(sp.i); sp.art.material.color.set(locked ? '#56566a' : '#ffffff'); sp.card.material.map.dispose(); sp.card.material.map = texFrom(galleryCard(sp.i, locked)); sp.card.material.needsUpdate = true; } }
+    if (!sp.art.userData.real && paintImgs[sp.i].ok) { sp.art.material.map?.dispose(); sp.art.material.map = galleryArtTex(sp.i); sp.art.material.needsUpdate = true; sp.art.userData.real = true; } /* a painting that arrived late takes its place in the frame */ const locked = !canStartPainting(sp.i, un); sp.locked = locked; sp.paid = paid(sp.i); sp.art.material.color.set(locked ? '#56566a' : '#ffffff'); sp.card.material.map.dispose(); sp.card.material.map = texFrom(galleryCard(sp.i, locked)); sp.card.material.needsUpdate = true; } }
 async function enterGallery(from) {
   from = from === 'ride' ? 'ride' : 'menu'; if (state !== (from === 'ride' ? 'shop' : 'menu') || GAL.busy) return; GAL.busy = true; AU.init(); const btn = $('#btnGalleryWalk'); if (btn) { btn.textContent = t('galLoading'); btn.classList.add('busy'); }
   const w = await loadWalker(); if (w) await Promise.race([Promise.all(paintImgs.map((r) => r.p)), new Promise((r) => setTimeout(r, 6000))]);

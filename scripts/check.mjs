@@ -481,14 +481,27 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   for (const k of ['updateWalker', 'updateGallery3D']) { const body = g.slice(g.indexOf(`function ${k}(`), g.indexOf(`function ${k}(`) + 3000); if (!body.includes('walkStep(w, sp, dt')) report(`${gameFile}：${k} 要用 walkStep 推进步伐，不要自己算步长，否则脚步和移动速度对不上。`); }
 }
 
-// 完整版（内购）：前两幅免费，其余要买。每个进画的入口都要先问 paid()，loadWorld 最后再拦一次；购买只认 App 的回话。
+// 网页开放全部画作。App 完整版保留购买验证，loadWorld 最后再检查一次。
 {
   const g = read(gameFile) ?? '', html = read(htmlFile) ?? '';
   if (!g.includes('!(inApp() && !storeBridge())')) report(`${gameFile}：没有购买通道的旧版 App 要全部开放（paid() 里的 !(inApp() && !storeBridge())），否则网页先上线时旧 App 用户会被锁住又买不了。`);
   if (!/const FREE_N = 2;/.test(g)) report(`${gameFile}：免费的画是前两幅（FREE_N = 2），改动要先和用户确认。`);
+  const policy = g.match(/^const WEB_FREE_PLAY = [\s\S]*?(?=^\{ const s0 = window\.swirlstarStoreState)/m)?.[0];
+  const PAINTINGS = Array.from({ length: 6 }, (_, i) => ({ id: String(i) }));
+  if (!policy) report(`${gameFile}：找不到网页和 App 的关卡开放规则。`);
+  else {
+    const probe = `${policy}\nPAINTINGS.map((_, i) => [paid(i), canStartPainting(i, [])]);`;
+    const web = evaluate(probe, gameFile, '网页关卡开放', { window: {}, NZ: 6, PAINTINGS });
+    const app = evaluate(probe, gameFile, 'App 关卡开放', {
+      window: { swirlstarNativeApp: true, webkit: { messageHandlers: { swirlstarStore: {} } } },
+      NZ: 6, PAINTINGS,
+    });
+    if (!web?.every(([cost, open]) => !cost && open)) report(`${gameFile}：网页首次游玩时每幅画都要免费且能够直接进入。`);
+    if (!app?.every(([cost, open], i) => cost === (i >= 2) && open === (i === 0))) report(`${gameFile}：App 内购及原有的关卡进度规则须保持有效。`);
+  }
   const need = [
     [/function loadWorld\(idx\) \{\n\s*if \(paid\(idx\)\)/, 'loadWorld 第一行要拦住付费画（if (paid(idx))），这是最后一道保险'],
-    [/!paid\(from\) && \(from === 0/, 'startGame 的起点要过 paid()'],
+    [/!paid\(from\) && canStartPainting\(from\)/, 'startGame 的起点要检查付费和关卡入口'],
     [/if \(paid\(next\)\) \{ \/\/ the next painting belongs to the full version/, '金色画框（enterPortal）进下一幅前要过 paid(next)'],
     [/if \(sp\.paid\) \{ openPay\(/, '画廊里进画（galleryAct）要先看 sp.paid'],
     [/if \(paid\(i\)\) openPay\(\{ from: 'menu'/, '菜单画卡（buildLevels）点付费画要打开解锁卡片'],

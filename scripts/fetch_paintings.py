@@ -1,5 +1,6 @@
-"""Download public-domain Van Gogh paintings from Wikimedia Commons into assets/paintings/.
-Runs in GitHub Actions at deploy time. Never fails the build: the game has procedural fallbacks."""
+"""Prepare public-domain Van Gogh paintings in assets/paintings/ for GitHub Pages.
+The Starry Night is checked into the repo so first-level art is available offline.
+The other paintings are downloaded from Wikimedia Commons with procedural fallbacks."""
 import json, os, sys, urllib.parse, urllib.request
 
 UA = "vangogh-courier-build/1.0 (GitHub Actions; static game build)"
@@ -46,6 +47,13 @@ def thumb_by_search(q):
 os.makedirs(OUT, exist_ok=True)
 credits = {}
 for pid, (titles, query) in PAINTINGS.items():
+    path = os.path.join(OUT, pid + ".jpg")
+    if pid == "starry":
+        if not os.path.isfile(path) or not os.path.getsize(path):
+            raise SystemExit("Missing checked-in first-level artwork assets/paintings/starry.jpg")
+        credits[pid] = {"source": "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(titles[0].replace(" ", "_"))}
+        print(f"[{pid}] {titles[0]} bundled from source control")
+        continue
     try:
         found = None
         for t in titles:
@@ -57,7 +65,6 @@ for pid, (titles, query) in PAINTINGS.items():
             print(f"[{pid}] not found"); continue
         title, url = found
         data = get(url)
-        path = os.path.join(OUT, pid + ".jpg")
         with open(path, "wb") as f:
             f.write(data)
         try:  # shrink for phones: long side 1100px, progressive JPEG

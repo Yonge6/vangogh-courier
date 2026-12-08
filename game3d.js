@@ -444,7 +444,9 @@ function buildSharedTextures() {
 const paintImgs = PAINTINGS.map((p) => {
   const rec = { img: new Image(), ok: false, p: null };
   rec.p = new Promise((res) => { rec.img.onload = () => { rec.ok = rec.done = true; res(true); }; rec.img.onerror = () => { rec.done = true; res(false); try { if (state === 'menu') buildLevels(); } catch (e) {} }; });
-  rec.img.src = `assets/paintings/${p.id}.jpg`;
+  // Refresh the first painting for browsers that cached a missing image in v119.
+  const revision = p.id === 'starry' ? '?v=120' : '';
+  rec.img.src = `assets/paintings/${p.id}.jpg${revision}`;
   return rec;
 });
 

@@ -566,6 +566,14 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!/rings: W\.rings\.map\(\(r\) => r\.done\), constNext:/.test(g)) report(`${gameFile}：保存的进度要包括飞过的光环和星座，否则回来能重复领奖励。`);
 }
 
+// 镜头和提示：镜头不能穿墙、不能被树挡住主角；横屏时提示条在主角上方，不能压在他身上。
+{
+  const g = read(gameFile) ?? '', css = read('style.css') ?? '';
+  const cam = g.slice(g.indexOf('function updateCamera('), g.indexOf('function updateCamera(') + 4000);
+  if (!g.includes('function camClear(') || (cam.match(/camClear\(/g) || []).length < 3) report(`${gameFile}：updateCamera 的目标位置、缓动后的位置和开场环绕都要过 camClear()，否则镜头会钻进墙里或被树挡住主角。`);
+  if (!/@media \(orientation: landscape\) \{\s*\.coach \{ bottom: auto; top:/.test(css)) report('style.css：横屏时 .coach 提示条要放在主角上方（bottom: auto; top: …），放在下方会压在主角身上。');
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

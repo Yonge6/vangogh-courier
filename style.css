@@ -714,3 +714,10 @@ html:lang(en) .lv-full { font: 600 8.5px/1 var(--label); text-transform: upperca
 }
 .shop-card.room.let #shopAdContact { font-size: 14px; color: var(--gold); padding: 10px 16px; border: 1px solid var(--gold-line); background: rgba(8, 10, 26, .82); } /* a unit to let: getting in touch is the whole point */
 .shop-card.room .shop-body:not(:has(iframe)) { overflow: visible; min-height: 0 !important; flex: none; } /* a card in the frame (to let, or the App's icon) grows with its words and scrolls with the shop */
+/* On a wide screen he rides in the lower middle, so the coach line sits above him under the compass, never across him; a toast that arrives meanwhile steps down below it. */
+@media (orientation: landscape) {
+  .coach { bottom: auto; top: calc(max(15%, 84px) + var(--safe-t)); transform: translate(-50%, -8px); }
+  .coach.on { transform: translate(-50%, 0); }
+  body:has(.coach.on) .toast { margin-top: 58px; }
+  .banner.show ~ .coach { opacity: 0; } /* the banner has the same place: the coach line waits its turn */
+}

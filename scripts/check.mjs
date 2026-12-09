@@ -592,14 +592,14 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
 // 今日委托：只存在本机；奖励每天只发一次；进不去的画要换成免费的那幅。
 {
   const g = read(gameFile) ?? '', html = read(htmlFile) ?? '';
-  for (const [needle, why] of [['housesLit++; dailyHouse();', '点亮小屋时要推进今日委托'], ['const dailyAt = (d) => paid(d.i) ? d.i % FREE_N : d.i;', '今日委托指向付费画时要换成免费的画'], ['if (d.done || !W || W.i !== dailyAt(d)) return;', '今日委托完成后不能重复发奖'], ['showDaily(); showCollection();', '回到主菜单要刷新今日委托和收藏进度']]) if (!g.includes(needle)) report(`${gameFile}：${why}（找不到 ${needle}）。`);
+  for (const [needle, why] of [['housesLit++; dailyHouse();', '点亮小屋时要推进今日委托'], ['return canStartPainting(i) ? i : 0; };', '今日委托指向付费或还没解锁的画时要换成进得去的画'], ['const d = dailyFresh(); if (d.done || !W || W.i !== dailyAt(d))', '今日委托结算前要先读另一个标签页的最新进度，完成后不能重复发奖'], ['dailyOwed(); dailyHello(from);', '上次骑行没记上的委托奖励要在下次开局补上'], ["rideId++; dailyBank();", '骑行结束时才把委托奖励记为已发'], ['else AU.hush();', '暂停、进店、结算时风声和路面声要停'], ["if (performance.now() < (this.until || 0) && id !== 'stuck') return false;", '教学提示一次只出一条，后一条要等'], ['showDaily(); showCollection();', '回到主菜单要刷新今日委托和收藏进度']]) if (!g.includes(needle)) report(`${gameFile}：${why}（找不到 ${needle}）。`);
   for (const id of ['daily', 'dailyK', 'dailyT', 'dailyDays', 'mCol']) if (!html.includes(`id="${id}"`)) report(`${htmlFile}：缺少 #${id}，主菜单的今日委托和收藏进度会显示不出来。`);
 }
 
 // 首页：主角要露在空处（宽屏在右半边、竖屏在标题下面），不能被按钮挡住；镜头切到首页时直接切，不穿房子飞过去。
 {
   const g = read(gameFile) ?? '', css = read('style.css') ?? '';
-  if (!g.includes("if (state === 'menu' && W && W.village) { // the title shot")) report(`${gameFile}：首页要用专门的标题镜头（updateCamera 里 state === 'menu' 那一段），否则主角会被按钮挡住。`);
+  if (!g.includes("if (state === 'menu' && W) { // the title shot")) report(`${gameFile}：首页要用专门的标题镜头（updateCamera 里 state === 'menu' 那一段），否则主角会被按钮挡住。`);
   if (!/@media \(orientation: landscape\) and \(min-width: 900px\) \{\s*#menu \{/.test(css) || !css.includes('#menu .menu-body { align-self: flex-start;')) report('style.css：宽屏首页的文字要靠左（#menu .menu-body align-self: flex-start），把右半边留给主角。');
 }
 
@@ -608,6 +608,25 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   const g = read(gameFile) ?? '';
   if (/setTimeout\(\(\) => \{ if \(state === 'play' && W && W\.i === i\) toast\(p\.tip\[lang\]/.test(g) || !g.includes("store.get('rides', 0) > 1 && !seen.includes(p.id)")) report(`${gameFile}：画作提示（p.tip）不能一开局就弹，第一次骑行不出，每幅画只出一次。`);
   if (!g.includes("if (this.t > 16 || this.seen.has('star')) for (const k of W.lore)")) report(`${gameFile}：小画框的提示要等开局 16 秒后或学会收星光后再出，开头一次只教一件事。`);
+}
+
+// 今日委托的行为：两个标签页不能各领一次奖励；骑行没结束就刷新，奖励下次开局补上且只补一次。
+{
+  const g = read(gameFile) ?? '', block = g.match(/^const dayKey = [\s\S]*?(?=^function dailyHello)/m)?.[0];
+  if (!block) report(`${gameFile}：找不到今日委托的结算代码（const dayKey … function dailyHello 之前）。`);
+  else {
+    const probe = `${block}
+      const mk = () => ({ mem: {}, get(k, d) { return k in this.mem ? this.mem[k] : d; }, set(k, v) { this.mem[k] = v; localStorage.setItem('swc3_' + k, JSON.stringify(v)); } });
+      const A = mk(), B = mk(); let store = A, out = {};
+      const d0 = daily(); W = { i: dailyAt(d0) }; B.mem.daily = JSON.parse(JSON.stringify(d0));
+      for (let k = 0; k < d0.n; k++) dailyHouse(); out.first = score;               // 标签页 A 做完
+      store = B; score = 0; for (let k = 0; k < d0.n; k++) dailyHouse(); out.second = score; // 标签页 B 拿着旧进度再做一遍
+      store = mk(); store.mem.daily = JSON.parse(localStorage.getItem('swc3_daily')); score = 0; dailyOwed(); out.owed = score; dailyBank(); score = 0; dailyOwed(); out.again = score; // 刷新后补一次，结算后不再补
+      out;`;
+    const ls = {}; const r = evaluate(probe, gameFile, '今日委托结算', { localStorage: { getItem: (k) => ls[k] ?? null, setItem: (k, v) => { ls[k] = v; } }, NZ: 6, FREE_N: 2, paid: () => false, canStartPainting: () => true, bannerLater() {}, t: () => () => '', AU: { play() {} }, W: null, score: 0 });
+    if (r && !(r.first === 300 && r.second === 0)) report(`${gameFile}：今日委托在两个标签页里被领了两次（第一次 ${r.first}，第二次 ${r.second}）；结算前要读 localStorage 里的最新进度。`);
+    if (r && !(r.owed === 300 && r.again === 0)) report(`${gameFile}：今日委托的奖励在骑行没结束就刷新后要补一次且只补一次（补了 ${r.owed}，结算后又补了 ${r.again}）。`);
+  }
 }
 
 for (const problem of problems) console.error(problem);

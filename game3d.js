@@ -80,7 +80,7 @@ const T = {
     vortexRide: '坐上星涡起飞！', vortexOut: '飞出星涡', meteorSeen: '快抬头，流星划过啦！飞进星尾许个愿', wishK: '流星许愿', wishes: () => ['愿今晚的每扇窗都亮着', '愿画里的人都做个好梦', '愿星星永远这么近', '愿向日葵明天开得更大', '愿提奥收到我的信'], constK: '星座连成了', const_sunflower: '天上出现了一朵用星星画的向日葵 +120', const_dipper: '连成了北斗七星，就是梵高画在罗纳河上的那把勺子 +120',
     loreKicker: '画里的知识', loreCount: (n, t2) => `已收集 ${n} / ${t2}`, loreGoal: (n) => `找到画里的 ${n} 个小画框`, loreLocked: '还没找到，去画里找找看', loreGo: '继续骑行',
     shopEnter: '下车逛逛', shopBack: '回到街上', shopBackPath: '回到路上', shopOpen: '在新窗口打开', shopEmpty: '这间店铺还空着，等一个好品牌入驻。', shopGallery: '六幅画都挂在这里，点开看每幅画背后的故事。', shopLoading: '正在开门…', shopGet: 'App Store 下载', rentK: '招租中', rentT: '让你的品牌住进画里', rentText: '长街上的门面，骑过这条街的玩家都能看见。', rentTextPath: '画里小路边的一个摊位，骑过这里的玩家都能看见。', rentList: () => ['店招、橱窗和店内页面都能换成你的品牌', '店里可以直接打开你的网页或小程序', '适合新品发布、联名活动和 App 推广'],
-    dailyK: '今日委托', dailyAsk: (name, n, got) => `去《${name}》点亮 ${n} 间小屋 · ${got}/${n}`, dailyDoneLine: '今日委托已完成，明天有新的', dailyDays: (n) => `已连续 ${n} 天`, dailyGoal: (n) => `在这幅画里点亮 ${n} 间小屋`, dailyDone: (n) => n > 1 ? `完成了 · 已连续 ${n} 天 · +300` : '完成了 · +300', colLore: '知识卡', colSecret: '秘密',
+    dailyK: '今日委托', dailyAsk: (name, n, got) => `去《${name}》点亮 ${n} 间小屋 · ${got}/${n}`, dailyDoneLine: '今日委托已完成，明天有新的', dailyDays: (n) => `已连续 ${n} 天`, dailyGoal: (n) => `在这幅画里点亮 ${n} 间小屋`, dailyBack: '上次没记上的 300 分，补给你', dailyDone: (n) => n > 1 ? `完成了 · 已连续 ${n} 天 · +300` : '完成了 · +300', colLore: '知识卡', colSecret: '秘密',
     lvK: '六幅画 · 选一幅出发', mapClose: '点任意处收起', mapHouse: '待点亮的小屋', mapLit: '已点亮', mapShop: '店铺', mapYou: '你', mapTip: '点地图放大', hudScore: '得分', hudStar: '星光', hudHouse: '小屋', hudLore: '知识卡', hudSec: '秘密', soundOn: '声音 开', soundOff: '声音 关', lvLore: '知识', lvLocked: '还没解锁', lvHow: '点亮前一幅画的小屋，穿过金色画框就能来到这里', soonCh: '敬请期待', soonMeta: '还在画', soonLine: '新的画还在路上。', fbAsk: '想骑进哪一幅画？有想法或建议，欢迎在下面找我。', fbK: '联系作者',
     goalStar: '循着箭头，收集星光', goalHouse: (n) => `点亮黑窗小屋 · 还剩 ${n} 间`, goalMore: (n) => `再收 ${n} 颗星光，就能点亮一间小屋`, goalPortal: '穿过金色画框，去下一幅画', goalFull: '篮子满了，快去点亮小屋',
     coachMove: '推左边的摇杆，往前骑', coachMoveKey: '按 W 或 ↑ 前进，A / D 转弯', coachStar: '攒够 5 颗星光了，骑到黑窗小屋旁就能点亮', coachFly: '星光也是飞行能量：按住右下按钮飞起来', coachFlyKey: '星光也是飞行能量：按住空格飞起来', coachLore: '附近有一幅小画框，骑过去看看画里的故事', coachShop: '路边的店铺，可以下车进去逛逛', coachStuck: '卡住了？往后拉摇杆倒车，再转弯', coachStuckKey: '卡住了？按 S 或 ↓ 倒车，再转弯',
@@ -125,7 +125,7 @@ const T = {
     vortexRide: 'Riding the star vortex!', vortexOut: 'Out of the vortex', meteorSeen: 'Look up: a shooting star! Fly through its tail to make a wish', wishK: 'A wish on a falling star', wishes: () => ['May every window glow tonight', 'May everyone in the painting sleep well', 'May the stars stay this close', 'May the sunflowers bloom bigger tomorrow', 'May Theo get my letter'], constK: 'Constellation complete', const_sunflower: 'A sunflower drawn in stars appears in the sky +120', const_dipper: 'The Plough, joined: the ladle he painted over the Rhône +120',
     loreKicker: 'Inside the painting', loreCount: (n, t2) => `Collected ${n} / ${t2}`, loreGoal: (n) => `find the ${n} little frames`, loreLocked: 'Not found yet: look inside the painting', loreGo: 'Ride on',
     shopEnter: 'Step inside', shopBack: 'Back to the street', shopBackPath: 'Back to the path', shopOpen: 'Open in a new tab', shopEmpty: 'This shop is still empty, waiting for a good brand to move in.', shopGallery: 'All six paintings hang here. Tap one for the story behind it.', shopLoading: 'Opening the door…', shopGet: 'Get on the App Store', rentK: 'To let', rentT: 'Put your brand inside the painting', rentText: 'A shopfront on the long street, seen by riders passing by.', rentTextPath: 'A stall beside a path in the painting, seen by riders passing by.', rentList: () => ['Your brand on the sign, the window and inside', 'Open your own web page right in the shop', 'Made for launches, collaborations and app promotion'],
-    dailyK: "Today's errand", dailyAsk: (name, n, got) => `Light ${n} cottages in ${name} · ${got}/${n}`, dailyDoneLine: "Today's errand is done. A new one tomorrow", dailyDays: (n) => `${n} days in a row`, dailyGoal: (n) => `Light ${n} cottages in this painting`, dailyDone: (n) => n > 1 ? `Done · ${n} days in a row · +300` : 'Done · +300', colLore: 'Cards', colSecret: 'Secrets',
+    dailyK: "Today's errand", dailyAsk: (name, n, got) => `Light ${n} cottages in ${name} · ${got}/${n}`, dailyDoneLine: "Today's errand is done. A new one tomorrow", dailyDays: (n) => `${n} days in a row`, dailyGoal: (n) => `Light ${n} cottages in this painting`, dailyBack: 'The 300 that was not counted last time is yours', dailyDone: (n) => n > 1 ? `Done · ${n} days in a row · +300` : 'Done · +300', colLore: 'Cards', colSecret: 'Secrets',
     lvK: 'Six paintings · pick where to start', mapClose: 'Tap anywhere to close', mapHouse: 'Dark cottage', mapLit: 'Lit', mapShop: 'Shop', mapYou: 'You', mapTip: 'Tap the map to enlarge', hudScore: 'Score', hudStar: 'Starlight', hudHouse: 'Cottages', hudLore: 'Stories', hudSec: 'Secrets', soundOn: 'Sound on', soundOff: 'Sound off', lvLore: 'Stories', lvLocked: 'Locked', lvHow: "Light the previous painting's cottages, then ride through its golden frame", soonCh: 'Coming soon', soonMeta: 'In the works', soonLine: 'New paintings are on the way.', fbAsk: 'Which painting should come next? Ideas and feedback welcome below.', fbK: 'Contact the maker',
     goalStar: 'Follow the arrow to collect starlight', goalHouse: (n) => `Light the dark cottages · ${n} left`, goalMore: (n) => `${n} more starlight${n > 1 ? 's' : ''} to light a cottage`, goalPortal: 'Ride through the golden frame', goalFull: 'Basket full — light a cottage',
     coachMove: 'Push the left stick to ride', coachMoveKey: 'Press W or ↑ to ride, A and D to turn', coachStar: 'Five starlights in your basket — ride up to a dark cottage to light it', coachFly: 'Starlight is also flight energy: hold the bottom-right button to fly', coachFlyKey: 'Starlight is also flight energy: hold Space to fly', coachLore: 'A little frame nearby — ride over for its story', coachShop: 'Shops along the street: stop at a door to step inside', coachStuck: 'Stuck? Pull the stick back to reverse, then turn', coachStuckKey: 'Stuck? Press S or ↓ to reverse, then turn',
@@ -2619,6 +2619,7 @@ const AU = {
         let ln = 1; while (k + ln < 8 && !rh[k + ln]) ln++; bar.push([k, d, ln, note(d) - 12]); }
       bars.push(bar); }
     return (this.songs ||= {})[p.id] = { bpm: cfg[1], bars, chord, swing: p.id === 'cafe' || p.id === 'sunflowers' ? .12 : 0 }; },
+  hush() { if (!this.ac || !this.wind) return; const n = this.ac.currentTime; this.wind.g.gain.setTargetAtTime(0, n, .2); this.road.g.gain.setTargetAtTime(0, n, .1); }, // paused, in a shop or at the result card: the wind and the road fall silent
   tick(p, playing) {
     if (!this.ac) return; const ac = this.ac, n = ac.currentTime;
     { const w = typeof W !== 'undefined' && W, sp = playing && typeof P !== 'undefined' ? Math.abs(P.speed) : 0, air = playing && P && !P.onGround, on = this.on && playing; // the air and the road follow how he is moving
@@ -2968,12 +2969,16 @@ function refreshMenu() { $('#mBest').textContent = store.get('best', 0); $('#mUn
 // finishing it pays 300 once and keeps a run of days going. Nothing is sent anywhere: it lives in this browser.
 const dayKey = (d = new Date()) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
 function daily() { const k = dayKey(); let d = store.get('daily', null); if (!d || d.k !== k) { const h = Math.imul(k, 2654435761) >>> 0; d = { k, i: h % NZ, n: 3 + (h >>> 9) % 3, got: 0, done: false }; store.set('daily', d); } return d; }
-const dailyAt = (d) => paid(d.i) ? d.i % FREE_N : d.i; // a painting he cannot enter yet gives way to a free one
+const dailyAt = (d) => { const i = paid(d.i) ? d.i % FREE_N : d.i; return canStartPainting(i) ? i : 0; }; // a painting he cannot enter yet gives way to a free one he can
+function dailyFresh() { const d = daily(); try { const raw = JSON.parse(localStorage.getItem('swc3_daily')); if (raw && raw.k === d.k) { d.got = Math.max(d.got, raw.got | 0); d.done = d.done || !!raw.done; d.paid = d.paid || !!raw.paid; } } catch (e) {} return d; } // another tab may have got further today: its progress is read before anything is added or paid
 function dailyDays() { const s = store.get('dailyRun', { n: 0, k: 0 }), y = new Date(); y.setDate(y.getDate() - 1); return s.k === dayKey() || s.k === dayKey(y) ? s.n : 0; }
 function dailyHouse() { // a cottage has just been lit
-  const d = daily(); if (d.done || !W || W.i !== dailyAt(d)) return; d.got++;
-  if (d.got >= d.n) { d.done = true; const n = dailyDays() + 1; store.set('dailyRun', { n, k: d.k }); score += 300; bannerLater(t('dailyK'), t('dailyDone')(n)); AU.play('wish'); }
+  const d = dailyFresh(); if (d.done || !W || W.i !== dailyAt(d)) { store.set('daily', d); return; } d.got++;
+  if (d.got >= d.n) { d.done = true; d.paid = false; const n = dailyDays() + 1; store.set('dailyRun', { n, k: d.k }); score += 300; bannerLater(t('dailyK'), t('dailyDone')(n)); AU.play('wish'); }
   store.set('daily', d); }
+// the 300 is only safe once the ride's score is counted at its end. A ride lost before that (a reload, a closed App) leaves it owed, and the next ride starts with it.
+function dailyOwed() { const d = dailyFresh(); if (d.done && d.paid === false) { score += 300; bannerLater(t('dailyK'), t('dailyBack')); } }
+function dailyBank() { const d = dailyFresh(); if (d.done && d.paid === false) { d.paid = true; store.set('daily', d); } }
 function dailyHello(i) { const d = daily(); if (!d.done && i === dailyAt(d)) bannerLater(t('dailyK'), t('dailyGoal')(d.n - d.got)); }
 function showDaily() { const b = $('#daily'); if (!b) return; const d = daily(), days = dailyDays(); $('#dailyK').textContent = t('dailyK'); $('#dailyT').textContent = d.done ? t('dailyDoneLine') : t('dailyAsk')(PAINTINGS[dailyAt(d)].title[lang], d.n, d.got); const dd = $('#dailyDays'); dd.textContent = days > 1 ? t('dailyDays')(days) : ''; dd.classList.toggle('hidden', days < 2); b.classList.toggle('done', d.done); b.disabled = d.done; show(b); }
 $('#daily')?.addEventListener('click', () => { const d = daily(); if (state === 'menu' && !d.done) startGame(dailyAt(d)); });
@@ -3097,15 +3102,15 @@ function showChallenge() {
 // ------------------------------------------------------------------ coach: one short hint at the moment it is useful, each once a ride
 const coach = {
   seen: new Set(), t: 0, still: 0, lastCarry: 0, flyAt: 0, el: null,
-  reset(from) { this.seen.clear(); this.t = 0; this.still = 0; this.lastCarry = 0; this.flyAt = 0; if (from > 0) this.seen.add('move'); },
-  say(id, text, ms = 4200) { if (this.seen.has(id)) return false; this.seen.add(id); const e = $('#coach'); $('#coachT').textContent = text; if (id === 'move') $('#joyHint').style.opacity = 0; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(this.timer); this.timer = setTimeout(() => e.classList.remove('on'), ms); return true; },
-  hide() { clearTimeout(this.timer); $('#coach').classList.remove('on'); },
+  reset(from) { this.seen.clear(); this.until = 0; this.t = 0; this.still = 0; this.lastCarry = 0; this.flyAt = 0; if (from > 0) this.seen.add('move'); },
+  say(id, text, ms = 4200) { if (this.seen.has(id)) return false; if (performance.now() < (this.until || 0) && id !== 'stuck') return false; /* one line at a time: the next waits and is asked again */ this.until = performance.now() + ms; this.seen.add(id); const e = $('#coach'); $('#coachT').textContent = text; if (id === 'move') $('#joyHint').style.opacity = 0; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(this.timer); this.timer = setTimeout(() => e.classList.remove('on'), ms); return true; },
+  hide() { clearTimeout(this.timer); this.until = 0; $('#coach').classList.remove('on'); },
   update(dt) {
     if (state !== 'play' || transitioning) return;
     this.t += dt; const key = !isMobile;
     if (Math.abs(P.speed) > 2) { this.still = 0; if (this.seen.has('move') && !this.seen.has('moved')) { this.seen.add('moved'); this.hide(); } } else this.still += dt;
     if (this.t > 3.2 && this.still > 2.6) this.say('move', t(key ? 'coachMoveKey' : 'coachMove'), 6000);
-    if (P.carry >= HOUSE_STARS && this.lastCarry < HOUSE_STARS && W.houses.some((h) => !h.lit)) this.say('star', t('coachStar'), 5200);
+    if (P.carry >= HOUSE_STARS && !this.seen.has('star') && W.houses.some((h) => !h.lit)) this.say('star', t('coachStar'), 5200);
     this.lastCarry = P.carry;
     if (P.unstick > 0) this.say('stuck', t(key ? 'coachStuckKey' : 'coachStuck'), 4200);
     if (this.seen.has('star') && P.energy > .45 && !P.flying) { this.flyAt += dt; if (this.flyAt > 40) this.say('fly', t(key ? 'coachFlyKey' : 'coachFly'), 5200); }
@@ -3120,7 +3125,7 @@ async function startGame(from = 0) {
   AU.init();
   hide(el.menu); hide(el.over); hide(el.pause); hide(el.how); hide(el.gallery);
   if (W && W.won) W.won.ride = null;
-  score = 0; gifts = 0; delivered = 0; housesLit = 0; worldsCrossed = 0; newlyUnlocked = []; night = 1; worldIdx = from; streak = 0; worldT = 0; rideId++; coach.reset(from); dailyHello(from); store.set('rides', store.get('rides', 0) + 1);
+  score = 0; gifts = 0; delivered = 0; housesLit = 0; worldsCrossed = 0; newlyUnlocked = []; night = 1; worldIdx = from; streak = 0; worldT = 0; rideId++; coach.reset(from); dailyOwed(); dailyHello(from); store.set('rides', store.get('rides', 0) + 1);
   P.carry = 0; P.energy = .6; P.cap = 12; resetWalk(); setTimeout(loadWalker, 5000);
   loadWorld(from); // a fresh world each ride: townsfolk, constellation and gifts all start over (collected cards and secrets are kept)
   swingT = -2.4;
@@ -3141,7 +3146,7 @@ function pauseGame() { if (state !== 'play') return; state = 'paused'; fillPause
 function fillPause() { if (!W || !$('#pauseK')) return; $('#pauseK').textContent = `${t('night')(night)} · ${W.p.title[lang]}`; $('#pScore').textContent = Math.floor(score); $('#pLit').textContent = `${W.houses.filter((h) => h.lit).length}/${W.houses.length}`; const [n, tot] = loreCount(W.p.id); $('#pLore').textContent = `${n}/${tot}`; } // the pause card says where he is and how the ride stands
 function resumeGame() { if (state !== 'paused') return; state = 'play'; hide(el.pause); hide(el.how); clock.getDelta(); }
 function finishRide() {
-  state = 'over'; rideId++; hide(el.pause); playUI.forEach(hide);
+  state = 'over'; rideId++; dailyBank(); hide(el.pause); playUI.forEach(hide); el.toast.classList.remove('show'); coach.hide(); // a hint from the ride does not follow him to the result card
   const s = Math.floor(score), best = store.get('best', 0), nb = s > best; if (nb) store.set('best', s);
   $('#oScore').textContent = s; $('#oWorlds').textContent = worldsCrossed; $('#oDelivered').textContent = paintPct() + '%'; $('#oHouses').textContent = housesLit; $('#oBest').textContent = Math.max(s, best);
   $('#oNewBest').classList.toggle('hidden', !nb);
@@ -3850,7 +3855,7 @@ function updateCamera(dt) {
     camPos.lerp(tmpV.set(sh.stand.x + sh.out[0] * 1.6 + sh.out[1] * 5.2, sh.y + 2.7, sh.stand.z + sh.out[1] * 1.6 - sh.out[0] * 5.2), k2); camLook.lerp(tmpV.set(sh.door.x, sh.y + 3.1, sh.door.z), k2);
     camera.position.copy(camPos); camera.lookAt(camLook); W.sky.position.x = P.x; W.sky.position.z = P.z; return;
   }
-  if (state === 'menu' && W && W.village) { // the title shot: he rides in the open part of the frame (to the right on a wide screen, below the title on a tall one) under a wide sky
+  if (state === 'menu' && W) { // the title shot: he rides in the open part of the frame (to the right on a wide screen, below the title on a tall one) under a wide sky
     const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw), rx = fz, rz = -fx /* (rx, rz) points to his left */, side = portrait ? .6 : 3.3, bk = portrait ? 9.5 : 7.4; let tx = P.x - fx * bk + rx * side, tz = P.z - fz * bk + rz * side;
     const ok = camClear(P.x, P.z, tx - P.x, tz - P.z, Math.hypot(tx - P.x, tz - P.z)), dd = Math.hypot(tx - P.x, tz - P.z); tx = P.x + (tx - P.x) * ok / dd; tz = P.z + (tz - P.z) * ok / dd;
     const far = Math.hypot(camPos.x - tx, camPos.z - tz) > 14, k = far ? 1 : clamp(dt * 2.2, 0, 1); camPos.x = lerp(camPos.x, tx, k); camPos.z = lerp(camPos.z, tz, k); camPos.y = lerp(camPos.y, Math.max(P.y + (portrait ? 2.1 : 1.7), height(tx, tz) + 1.2), k); // coming from elsewhere, the shot is cut to, never flown to through the houses
@@ -4066,7 +4071,7 @@ function loop() {
   const raw = clock.getDelta(), dt = Math.min(raw, .05);
   if (state !== 'paused' && state !== 'loading') update(dt);
   renderFrame();
-  if (W && (state === 'play' || state === 'menu' || state === 'gallery')) AU.tick(W.p, state === 'play');
+  if (W && (state === 'play' || state === 'menu' || state === 'gallery')) AU.tick(W.p, state === 'play'); else AU.hush();
   if (bigMap.open && state !== 'play') bigMap.hide();
   watchQuality(raw);
   requestAnimationFrame(loop);

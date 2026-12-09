@@ -126,6 +126,9 @@ def token_digest(token: object) -> Optional[str]:
 
 
 def validate_run(payload: dict, today: date, counts: dict, radius: int) -> date:
+    # Deliberate limit: the game sends nothing before the player joins, so the server cannot hand out
+    # a race ticket at the start of a ride. It can only judge whether the ride's shape and pace are
+    # possible; anything that slips through is hidden by hand with admin.py ban.
     if type(payload.get("v")) is not int or payload["v"] != 1:
         raise ApiError(400, "invalid version")
     name = payload.get("name")
@@ -217,11 +220,21 @@ class Leaderboard:
         if self.backup_day == today:
             return
         self.db.execute("DELETE FROM attempts WHERE at <= ?", (now - RATE_RETENTION,))
+        self.backup_day = today
+        try:
+            self.backup(today)
+        except (sqlite3.Error, OSError) as error:
+            print(f"Leaderboard backup failed ({type(error).__name__})", file=sys.stderr)
+
+    def backup(self, today: date):
         target = self.path.with_name(f"backup-{day_key(today)}.db")
         if not target.exists():
             with tempfile.NamedTemporaryFile(dir=target.parent, prefix=".lb-backup-") as temp:
                 with closing(sqlite3.connect(temp.name)) as destination:
                     self.db.backup(destination)
+                    destination.execute("DELETE FROM attempts")  # rate-limit digests are kept 48 hours, not a week
+                    destination.commit()
+                    destination.execute("VACUUM")
                     destination.execute("PRAGMA journal_mode=DELETE").close()
                 # The temporary file's context will unlink its original name.
                 os.link(temp.name, target)
@@ -229,7 +242,6 @@ class Leaderboard:
                    if path.is_file() and re.fullmatch(r"backup-[0-9]{8}\.db", path.name)]
         for path in sorted(backups, reverse=True)[7:]:
             path.unlink()
-        self.backup_day = today
 
     def record_attempt(self, digest: Optional[str], ip: str, now: float):
         ip_hash = hashlib.sha256(self.ip_salt + ip.encode("ascii")).hexdigest()

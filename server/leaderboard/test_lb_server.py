@@ -317,6 +317,21 @@ class LeaderboardTests(unittest.TestCase):
                          [f"backup-202612{day:02d}.db" for day in range(11, 18)])
         self.assertTrue(sentinel.is_file())
 
+    def test_backup_failure_does_not_break_requests_and_backups_have_no_ip_digests(self):
+        self.submit(run_payload())
+        self.now += 24 * lb.HOUR
+        self.request("GET", "/api/lb/health")
+        with closing(sqlite3.connect(self.path.with_name("backup-20261210.db"))) as snapshot:
+            self.assertEqual(snapshot.execute("SELECT count(*) FROM attempts").fetchone()[0], 0)
+            self.assertEqual(snapshot.execute("SELECT count(*) FROM scores").fetchone()[0] > 0, True)
+        self.now += 24 * lb.HOUR
+        def broken(today):
+            raise OSError("disk full")
+        self.app.backup = broken
+        status, body, _ = self.request("GET", "/api/lb/health")
+        self.assertEqual((status, body), (200, {"ok": True}))
+        self.submit(run_payload(day=20261211, ms=50000))
+
     def test_http_errors_and_health(self):
         status, body, _ = self.request("GET", "/api/lb/health")
         self.assertEqual((status, body), (200, {"ok": True}))

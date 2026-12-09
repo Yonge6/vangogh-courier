@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Publish the built site (the gh-pages branch) to https://star.wonderelian.com on the shared wonderelian.com server.
-# Usage on the server (Aliyun console 命令助手):  bash server-deploy.sh <gh-pages commit sha>
+# Usage on the server (Aliyun console 命令助手):  bash server-deploy.sh <gh-pages commit sha> [main commit sha]
+# With the main commit, the leaderboard service (server/leaderboard) is installed or updated from it too.
 # Safe to run again: it only touches star.wonderelian.com files; other sites' nginx configs are never changed.
 set -euo pipefail
 D=star.wonderelian.com
 SHA=${1:?gh-pages commit sha}
 case "$SHA" in *[!0-9a-f]*|'') echo "bad sha"; exit 1;; esac
+MAIN=${2:-}
+case "$MAIN" in *[!0-9a-f]*) echo "bad main sha"; exit 1;; esac
 REL=/srv/wonderelian/releases/star-$(date +%Y%m%d%H%M)-${SHA:0:7}
 CONF=/etc/nginx/conf.d/$D.conf
 WEBROOT=/var/www/letsencrypt
@@ -21,6 +24,14 @@ for f in index.html game3d.js fonts/fonts.css assets/icons/share.jpg; do test -f
 test -d "$REL/assets/paintings" || { echo "missing assets/paintings"; exit 1; }
 chmod -R a+rX "$REL"
 ln -sfn "$REL" "/srv/wonderelian/$D"
+
+# 1b. the leaderboard service (its own user, data in /var/lib/swirlstar-lb; see server/leaderboard/install.sh)
+if [ -n "$MAIN" ]; then
+  LB=$(mktemp -d)
+  curl -fsSL --retry 3 "https://codeload.github.com/Yonge6/vangogh-courier/tar.gz/$MAIN" | tar xz -C "$LB" --strip-components=1 --wildcards '*/server/leaderboard/*'
+  bash "$LB/server/leaderboard/install.sh"
+  rm -rf "$LB"
+fi
 
 # 2. nginx: plain http first (for the certificate challenge), https once the certificate exists
 http_block="server {
@@ -44,6 +55,7 @@ https_block="server {
     gzip_types text/css text/javascript application/javascript application/json image/svg+xml model/gltf-binary application/octet-stream;
     add_header X-Content-Type-Options nosniff always;
     location / { try_files \$uri \$uri/ =404; }
+    location ^~ /api/lb/ { proxy_pass http://127.0.0.1:8797; proxy_set_header Host \$host; proxy_set_header X-Real-IP \$remote_addr; client_max_body_size 16k; proxy_connect_timeout 3s; proxy_read_timeout 10s; }
     location ~* \\.(js|css|html)\$ { add_header Cache-Control \"no-cache\"; add_header X-Content-Type-Options nosniff always; }
     location ^~ /assets/ { expires 7d; }
     location ^~ /vendor/ { expires 30d; }

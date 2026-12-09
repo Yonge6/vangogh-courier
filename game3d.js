@@ -3741,6 +3741,23 @@ function stepRibbons(r, dt) {
   }
 }
 
+// How far the camera may sit from him along (dx, dz) before a wall, a tree or anything else solid comes between them. Houses are boxes,
+// the rest are circles; whatever he is already standing inside (hugging a wall) is ignored. Never closer than 2.2 so he is not swallowed.
+function camClear(px, pz, dx, dz, want) {
+  const L = Math.hypot(dx, dz); if (L < 1e-4) return want; const ux = dx / L, uz = dz / L; let best = want;
+  for (const c of W.colliders) {
+    if (c.dyn) continue; const ox = px - c.x, oz = pz - c.z;
+    if (c.box) { const [cs, sn, hw, hd] = c.box; if (Math.abs(ox) + Math.abs(oz) > (hw + hd) * 1.5 + want) continue;
+      const lx = ox * cs - oz * sn, lz = ox * sn + oz * cs, vx = ux * cs - uz * sn, vz = ux * sn + uz * cs, ex = hw + .3, ez = hd + .3;
+      if (Math.abs(lx) < ex && Math.abs(lz) < ez) continue;
+      let t0 = 0, t1 = best, miss = false;
+      for (const [o, v, e] of [[lx, vx, ex], [lz, vz, ez]]) { if (Math.abs(v) < 1e-6) { if (Math.abs(o) > e) miss = true; continue; } let a = (-e - o) / v, b = (e - o) / v; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); }
+      if (!miss && t0 < t1) best = Math.min(best, t0 - .25);
+    } else { if (c.r < .8 || c.r > 9) continue; const R = c.r + .3, b = ox * ux + oz * uz, cc = ox * ox + oz * oz - R * R; if (cc < 0 || b > 0) continue; const disc = b * b - cc; if (disc < 0) continue; const t = -b - Math.sqrt(disc); if (t < best) best = Math.min(best, t - .2); }
+  }
+  return Math.max(2.2, best);
+}
+
 function updateCamera(dt) {
   const fl = !P.onGround;
   const portrait = window.innerHeight > window.innerWidth;
@@ -3753,16 +3770,13 @@ function updateCamera(dt) {
   }
   swingT += dt; const sw = swingT < 3 ? (1 - smooth(0, 3, swingT)) * Math.PI * .94 : 0, cy = P.yaw + sw, bk0 = back * (1 - .28 * Math.sin(Math.min(sw, Math.PI)));
   let tx = P.x - Math.sin(cy) * bk0, tz = P.z - Math.cos(cy) * bk0;
-  if (sw > .01) { camPos.set(tx, Math.max(P.y + 2.2, height(tx, tz) + 1.4), tz); camLook.set(P.x, P.y + 2.6, P.z); camera.position.copy(camPos); camera.lookAt(camLook); if (W) { W.sky.position.x = P.x; W.sky.position.z = P.z; } return; }
-  if (W && P.y - height(P.x, P.z) < 14) for (let it = 0, bk = back; it < 5; it++) {
-    let hit = false;
-    for (const c of W.colliders) { if (!c.box) continue; const dx = tx - c.x, dz = tz - c.z, [cs, sn, hw, hd] = c.box; if (Math.abs(dx) + Math.abs(dz) > (hw + hd) * 1.5) continue; if (Math.abs(dx * cs - dz * sn) < hw - .35 && Math.abs(dx * sn + dz * cs) < hd - .35) { hit = true; break; } }
-    if (!hit) break; bk *= .68; tx = P.x - Math.sin(P.yaw) * bk; tz = P.z - Math.cos(P.yaw) * bk;
-  }
-  let ty = P.y + up - (P.flying ? P.pitch * 6 : 0);
+  if (sw > .01) { if (W) { const ok = camClear(P.x, P.z, tx - P.x, tz - P.z, bk0); if (ok < bk0) { tx = P.x + (tx - P.x) * ok / bk0; tz = P.z + (tz - P.z) * ok / bk0; } } camPos.set(tx, Math.max(P.y + 2.2, height(tx, tz) + 1.4), tz); camLook.set(P.x, P.y + 2.6, P.z); camera.position.copy(camPos); camera.lookAt(camLook); if (W) { W.sky.position.x = P.x; W.sky.position.z = P.z; } return; }
+  let bk = bk0; if (W && P.y - height(P.x, P.z) < 14) { bk = camClear(P.x, P.z, tx - P.x, tz - P.z, bk0); if (bk < bk0) { tx = P.x + (tx - P.x) * bk / bk0; tz = P.z + (tz - P.z) * bk / bk0; } }
+  let ty = P.y + up - (P.flying ? P.pitch * 6 : 0) + (bk0 - bk) * .3; // pulled in by a wall, the camera rises a little so he stays in view
   ty = Math.max(ty, height(tx, tz) + 1.5);
   const k = clamp(dt * (fl ? 3.5 : 9), 0, 1);
   camPos.x = lerp(camPos.x, tx, k); camPos.z = lerp(camPos.z, tz, k); camPos.y = lerp(camPos.y, ty, clamp(dt * 3, 0, 1));
+  if (W && P.y - height(P.x, P.z) < 14) { const dx = camPos.x - P.x, dz = camPos.z - P.z, d = Math.hypot(dx, dz); if (d > .01) { const ok = camClear(P.x, P.z, dx, dz, d); if (ok < d) { camPos.x = P.x + dx * ok / d; camPos.z = P.z + dz * ok / d; } } } // the eased camera never cuts a corner through a wall
   camLook.lerp(tmpV.set(P.x + Math.sin(P.yaw) * 7, P.y + (P.walk ? 3.2 : P.flying ? 2.3 : 3.5), P.z + Math.cos(P.yaw) * 7), clamp(dt * 6, 0, 1));
   camera.position.copy(camPos); camera.lookAt(camLook);
   { const base = window.innerHeight > window.innerWidth ? 74 : 58, f = base + clamp(Math.abs(P.speed) / 24, 0, 1) * (P.flying ? 6 : 4); if (Math.abs(camera.fov - f) > .05) { camera.fov = lerp(camera.fov, f, clamp(dt * 2.2, 0, 1)); camera.updateProjectionMatrix(); }

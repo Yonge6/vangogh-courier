@@ -1008,9 +1008,21 @@ function loadCarriage() {
     if (!N.body || !N.wheelR || !N.wheelF || !map) throw new Error('carriage model: parts or texture missing');
     const mat = paintable(Object.assign(new THREE.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .09, side: THREE.DoubleSide }), { userData: { rim: true } }));
     gltf.scene.traverse((o) => { if (o.isMesh) { o.material = mat; o.userData.kit = true; } }); carKit = { scene: gltf.scene };
+    // the legs were cut from the body as rigid pieces, so a swing opened a seam at the belly. Each leg is rebuilt here in its hip's own space with a weight per point
+    // (none at the belly, full from the thigh down): legBend() then swings the leg by bending it, and the top edge never leaves the body.
+    gltf.scene.updateMatrixWorld(true);
+    for (const k of ['legHL', 'legHR', 'legFL', 'legFR']) { const nd = N[k]; let mesh = null; nd?.traverse((o) => { if (o.isMesh && !mesh) mesh = o; }); if (!mesh) continue;
+      const rel = new THREE.Matrix4().copy(nd.matrixWorld).invert().multiply(mesh.matrixWorld), nm = new THREE.Matrix3().getNormalMatrix(rel), src = mesh.geometry, sp = src.attributes.position, sn = src.attributes.normal, n = sp.count, P3 = new Float32Array(n * 3), N3 = new Float32Array(n * 3), wg = new Float32Array(n), v = new THREE.Vector3();
+      for (let i = 0; i < n; i++) { v.fromBufferAttribute(sp, i).applyMatrix4(rel); P3.set([v.x, v.y, v.z], i * 3); wg[i] = smooth(-.04, -.5, v.y); v.fromBufferAttribute(sn, i).applyMatrix3(nm).normalize(); N3.set([v.x, v.y, v.z], i * 3); }
+      const geo = new THREE.BufferGeometry(); geo.setIndex(src.index); geo.setAttribute('uv', src.attributes.uv); geo.setAttribute('position', new THREE.BufferAttribute(P3.slice(), 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N3, 3)); geo.userData = { rest: P3, wg, a: 0 }; geo.computeBoundingSphere(); geo.boundingSphere.radius *= 1.4;
+      mesh.geometry = geo; nd.add(mesh); mesh.position.set(0, 0, 0); mesh.quaternion.identity(); mesh.scale.set(1, 1, 1); }
   } catch (err) { console.warn('carriage model not loaded: the street stays without it', err); } })();
   return carReady;
 }
+function legBend(nd, a) { // swing one leg about its hip by bending: each point turns by its own share of the angle
+  const geo = nd?.children[0]?.geometry, u = geo?.userData; if (!u || !u.rest || Math.abs(u.a - a) < 1e-4) return; u.a = a; const R = u.rest, W8 = u.wg, pa = geo.attributes.position.array;
+  for (let i = 0, j = 0; i < W8.length; i++, j += 3) { const t = a * W8[i], c = Math.cos(t), sn = Math.sin(t), y = R[j + 1], z = R[j + 2]; pa[j + 1] = y * c - z * sn; pa[j + 2] = y * sn + z * c; }
+  geo.attributes.position.needsUpdate = true; }
 function addCarriage(w, G, V) {
   if (!carKit || !V.lanes || !V.lanes[0] || V.lanes[0].length < 12) return;
   const L = V.lanes[0].slice(3, -2), cum = [0]; for (let k = 1; k < L.length; k++) cum.push(cum[k - 1] + Math.hypot(L[k][0] - L[k - 1][0], L[k][1] - L[k - 1][1])); const total = cum[cum.length - 1]; if (total < 60) return;
@@ -1026,7 +1038,7 @@ function addCarriage(w, G, V) {
     const trot = c.sp / 4.4; g.position.set(x, roadY(x, z) + Math.abs(Math.sin(tm * 8.5)) * .05 * trot, z); g.rotation.set(Math.sin(tm * 8.5) * .008 * trot, c.yaw, Math.sin(tm * 4.25) * .006 * trot);
     N.wheelR.rotation.x += c.sp * dt / CAR_MODEL.wheelR; N.wheelF.rotation.x += c.sp * dt / CAR_MODEL.wheelF;
     c.gait = (c.gait || 0) + c.sp * dt * 2.9; const sw = Math.sin(c.gait) * .36 * Math.min(1, trot * 1.5); // a trot: the diagonal pairs swing together (hind left with fore right), and settle when it stops
-    if (N.legHL) { N.legHL.rotation.x = N.legFR.rotation.x = sw; N.legHR.rotation.x = N.legFL.rotation.x = -sw; }
+    if (N.legHL) { legBend(N.legHL, sw); legBend(N.legFR, sw); legBend(N.legHR, -sw); legBend(N.legFL, -sw); }
     const s = Math.sin(c.yaw), co = Math.cos(c.yaw); c.hit[0].x = x + s * 2.2; c.hit[0].z = z + co * 2.2; c.hit[1].x = x - s * 2.2; c.hit[1].z = z - co * 2.2;
   });
 }

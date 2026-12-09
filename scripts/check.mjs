@@ -410,7 +410,8 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
       const b = readFileSync('assets/models/carriage.glb'), len = b.readUInt32LE(12), J = JSON.parse(b.toString('utf8', 20, 20 + len));
       for (const k of ['body', 'wheelR', 'wheelF', 'legHL', 'legHR', 'legFL', 'legFR']) if (!J.nodes.some((x) => x.name === k)) report(`assets/models/carriage.glb 缺部件 ${k}：马腿要单独切出来才能走动，用 scripts/rider-model/horselegs.mjs 处理。`);
     } catch (e) { report(`assets/models/carriage.glb 读不出来（${e.message}）。`); }
-    if (!/N\.legHL\.rotation\.x = N\.legFR\.rotation\.x = sw; N\.legHR\.rotation\.x = N\.legFL\.rotation\.x = -sw/.test(g)) report(`${gameFile}：马车的动画里要每帧摆动四条马腿（对角两条一起），否则马是滑着走的。`);
+    if (!g.includes('legBend(N.legHL, sw); legBend(N.legFR, sw); legBend(N.legHR, -sw); legBend(N.legFL, -sw);')) report(`${gameFile}：马车的动画里要每帧用 legBend() 摆动四条马腿（对角两条一起），否则马是滑着走的。`);
+    if (/N\.leg[A-Z]{2}\.rotation\.x\s*=/.test(g)) report(`${gameFile}：马腿不能整条硬转（N.legXX.rotation.x = …），肚子下面会裂开一条缝；用 legBend() 从胯部弯过去。`);
   }
   try {
     const b = readFileSync('assets/models/bicycle.glb'), len = b.readUInt32LE(12), J = JSON.parse(b.toString('utf8', 20, 20 + len));

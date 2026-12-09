@@ -2970,15 +2970,18 @@ function refreshMenu() { $('#mBest').textContent = store.get('best', 0); $('#mUn
 const dayKey = (d = new Date()) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
 function daily() { const k = dayKey(); let d = store.get('daily', null); if (!d || d.k !== k) { const h = Math.imul(k, 2654435761) >>> 0; d = { k, i: h % NZ, n: 3 + (h >>> 9) % 3, got: 0, done: false }; store.set('daily', d); } return d; }
 const dailyAt = (d) => { const i = paid(d.i) ? d.i % FREE_N : d.i; return canStartPainting(i) ? i : 0; }; // a painting he cannot enter yet gives way to a free one he can
-function dailyFresh() { const d = daily(); try { const raw = JSON.parse(localStorage.getItem('swc3_daily')); if (raw && raw.k === d.k) { d.got = Math.max(d.got, raw.got | 0); d.done = d.done || !!raw.done; d.paid = d.paid || !!raw.paid; } } catch (e) {} return d; } // another tab may have got further today: its progress is read before anything is added or paid
-function dailyDays() { const s = store.get('dailyRun', { n: 0, k: 0 }), y = new Date(); y.setDate(y.getDate() - 1); return s.k === dayKey() || s.k === dayKey(y) ? s.n : 0; }
+function dailyFresh() { const d = daily(); try { const raw = JSON.parse(localStorage.getItem('swc3_daily')); if (raw && raw.k === d.k) { d.got = Math.max(d.got, raw.got | 0); d.done = d.done || !!raw.done; } } catch (e) {} return d; } // another tab may have got further today: its progress is read before anything is added or paid
+const rawGet = (k, d) => { try { const v = localStorage.getItem('swc3_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }; // what is saved now, whichever tab saved it
+let dailyMine = -1; // the ride that is carrying an unbanked 300
+function dailyDays() { const s = rawGet('dailyRun', store.get('dailyRun', { n: 0, k: 0 })), y = new Date(); y.setDate(y.getDate() - 1); return s.k === dayKey() || s.k === dayKey(y) ? s.n : 0; }
 function dailyHouse() { // a cottage has just been lit
   const d = dailyFresh(); if (d.done || !W || W.i !== dailyAt(d)) { store.set('daily', d); return; } d.got++;
-  if (d.got >= d.n) { d.done = true; d.paid = false; const n = dailyDays() + 1; store.set('dailyRun', { n, k: d.k }); score += 300; bannerLater(t('dailyK'), t('dailyDone')(n)); AU.play('wish'); }
+  if (d.got >= d.n) { d.done = true; const n = dailyDays() + 1; store.set('dailyRun', { n, k: d.k }); store.set('dailyOwe', 1); dailyMine = rideId; score += 300; bannerLater(t('dailyK'), t('dailyDone')(n)); AU.play('wish'); }
   store.set('daily', d); }
-// the 300 is only safe once the ride's score is counted at its end. A ride lost before that (a reload, a closed App) leaves it owed, and the next ride starts with it.
-function dailyOwed() { const d = dailyFresh(); if (d.done && d.paid === false) { score += 300; bannerLater(t('dailyK'), t('dailyBack')); } }
-function dailyBank() { const d = dailyFresh(); if (d.done && d.paid === false) { d.paid = true; store.set('daily', d); } }
+// the 300 is only safe once the ride's score is counted at its end. Until then it is owed (kept apart from the day's errand, so midnight does not lose it):
+// a ride lost before its end (a reload, a closed App) leaves it owed and the next ride starts with it; only the ride carrying it can bank it.
+function dailyOwed() { if (rawGet('dailyOwe', 0)) { score += 300; dailyMine = rideId; bannerLater(t('dailyK'), t('dailyBack')); } }
+function dailyBank() { if (dailyMine === rideId && rawGet('dailyOwe', 0)) store.set('dailyOwe', 0); dailyMine = -1; }
 function dailyHello(i) { const d = daily(); if (!d.done && i === dailyAt(d)) bannerLater(t('dailyK'), t('dailyGoal')(d.n - d.got)); }
 function showDaily() { const b = $('#daily'); if (!b) return; const d = daily(), days = dailyDays(); $('#dailyK').textContent = t('dailyK'); $('#dailyT').textContent = d.done ? t('dailyDoneLine') : t('dailyAsk')(PAINTINGS[dailyAt(d)].title[lang], d.n, d.got); const dd = $('#dailyDays'); dd.textContent = days > 1 ? t('dailyDays')(days) : ''; dd.classList.toggle('hidden', days < 2); b.classList.toggle('done', d.done); b.disabled = d.done; show(b); }
 $('#daily')?.addEventListener('click', () => { const d = daily(); if (state === 'menu' && !d.done) startGame(dailyAt(d)); });
@@ -3146,7 +3149,7 @@ function pauseGame() { if (state !== 'play') return; state = 'paused'; fillPause
 function fillPause() { if (!W || !$('#pauseK')) return; $('#pauseK').textContent = `${t('night')(night)} · ${W.p.title[lang]}`; $('#pScore').textContent = Math.floor(score); $('#pLit').textContent = `${W.houses.filter((h) => h.lit).length}/${W.houses.length}`; const [n, tot] = loreCount(W.p.id); $('#pLore').textContent = `${n}/${tot}`; } // the pause card says where he is and how the ride stands
 function resumeGame() { if (state !== 'paused') return; state = 'play'; hide(el.pause); hide(el.how); clock.getDelta(); }
 function finishRide() {
-  state = 'over'; rideId++; dailyBank(); hide(el.pause); playUI.forEach(hide); el.toast.classList.remove('show'); coach.hide(); // a hint from the ride does not follow him to the result card
+  state = 'over'; dailyBank(); rideId++; hide(el.pause); playUI.forEach(hide); el.toast.classList.remove('show'); coach.hide(); // a hint from the ride does not follow him to the result card
   const s = Math.floor(score), best = store.get('best', 0), nb = s > best; if (nb) store.set('best', s);
   $('#oScore').textContent = s; $('#oWorlds').textContent = worldsCrossed; $('#oDelivered').textContent = paintPct() + '%'; $('#oHouses').textContent = housesLit; $('#oBest').textContent = Math.max(s, best);
   $('#oNewBest').classList.toggle('hidden', !nb);

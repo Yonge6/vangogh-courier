@@ -740,3 +740,35 @@ html:lang(en) .lv-full { font: 600 8.5px/1 var(--label); text-transform: upperca
   #menu .menu-body { justify-content: space-between; }
   #menu .menu-body .tagline { margin-bottom: auto; }
 }
+/* Leaderboard */
+.rank-card { gap: 12px; }
+.rk-tabs { align-self: stretch; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.rk-tabs::-webkit-scrollbar { display: none; }
+.rk-tab, .rk-per { flex: none; padding: 7px 12px; font: 400 12px/1.2 var(--sans); letter-spacing: .12em; color: var(--ink-2); border: 1px solid var(--line); background: rgba(4, 6, 18, .3); white-space: nowrap; transition: color .2s, border-color .2s; }
+.rk-tab.on, .rk-per.on { color: var(--gold); border-color: var(--gold-line); background: rgba(240, 212, 138, .1); }
+.rk-period { display: flex; gap: 6px; }
+.rk-period:empty { display: none; }
+.rk-list { align-self: stretch; min-height: 180px; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.rk-row { display: grid; grid-template-columns: 40px 1fr auto; align-items: baseline; gap: 10px; padding: 9px 6px; border-bottom: 1px solid var(--line); text-align: left; font: 300 14px/1.4 var(--sans); letter-spacing: .06em; color: var(--ink); }
+.rk-row .rk-n { font: 500 15px/1 var(--display); color: var(--ink-3); text-align: center; }
+.rk-row:nth-child(-n+3) .rk-n { color: var(--gold); }
+.rk-row b { font: 500 15px/1 var(--display); font-variant-numeric: tabular-nums; color: #fff; }
+.rk-row.me { background: rgba(240, 212, 138, .1); }
+.rk-row.me .rk-name { color: var(--gold); }
+.rk-gap { padding: 4px; color: var(--ink-3); }
+.rk-msg { padding: 28px 0; }
+.rk-foot { align-self: stretch; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.rk-foot:empty { display: none; }
+.rk-mine { flex: 1 1 100%; font: 400 13px var(--sans); letter-spacing: .1em; color: var(--gold); }
+.join-card { gap: 14px; }
+.jn-name { font: 300 24px/1.3 var(--sans); letter-spacing: .16em; color: var(--gold); min-height: 1.3em; }
+.jn-pick { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.jn-pick select { padding: 8px 10px; font: 400 14px var(--sans); color: var(--ink); background: rgba(4, 6, 18, .6); border: 1px solid var(--line); }
+.o-rank { align-self: stretch; display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.o-rank .or-k { font: 500 10px var(--label); letter-spacing: .34em; color: var(--gold); }
+.o-rank .or-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font: 300 13px/1.5 var(--sans); letter-spacing: .06em; color: var(--ink); }
+.o-rank .or-row b { font: 500 14px var(--display); color: #fff; }
+.o-rank .or-row em { flex: 1 1 100%; font-style: normal; color: var(--gold); text-align: left; }
+.o-rank .or-row em:empty { display: none; }
+.o-rank .btn { align-self: center; margin-top: 4px; }
+#rank { z-index: 11; } #join { z-index: 12; } /* opened over the result card and over each other */

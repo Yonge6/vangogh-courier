@@ -1,0 +1,5 @@
+{
+  "_note": "How many cottages each painting has. Positions differ by device, so the server checks the shape of the ride, not fixed spots.",
+  "radius": 13,
+  "paintings": { "starry": 12, "wheat": 10, "sunflowers": 10, "rhone": 10, "cafe": 12, "almond": 10 }
+}

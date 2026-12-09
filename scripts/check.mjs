@@ -633,6 +633,20 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   }
 }
 
+// 排行榜：只有上榜后才联网；每间小屋点亮都要记下；词表长度和服务器约定的 24 一致；小屋数量和服务器的 houses.json 一致；隐私政策写明上传什么。
+{
+  const g = read(gameFile) ?? '', pv = read('privacy.html') ?? '';
+  const sends = [...g.matchAll(/fetch\(LB_BASE \+ '(\w+)/g)].map((m) => m[1]);
+  if (sends.join() !== 'run,top') report(`${gameFile}：排行榜只许有两处联网（上传成绩 run、读榜 top），现在是 ${sends.join() || '无'}。`);
+  if (!/async function lbSend\(r\) \{\n  if \(!LB_BASE \|\| !LB\.token\) return null;/.test(g)) report(`${gameFile}：上传成绩前必须先确认玩家点过「上榜」（LB.token），没上榜不能联网。`);
+  if (!g.includes('setHouseLit(h, true); lbLit(rx, rz);')) report(`${gameFile}：点亮小屋时要调用 lbLit 记下时间和位置，不然排行榜的成绩无法核对。`);
+  if (!g.includes('worldT = 0; streak = 0; lbVisit();')) report(`${gameFile}：进入每幅画时要调用 lbVisit 重新开始计时。`);
+  for (const k of ['LB_A', 'LB_B']) { const m = g.match(new RegExp(`const ${k} = \\{ zh: \\[([^\\]]*)\\],\\s*en: \\[([^\\]]*)\\]`)); const n = m ? m.slice(1).map((x) => x.split(',').length) : []; if (n[0] !== 24 || n[1] !== 24) report(`${gameFile}：${k} 词表中英文都要正好 24 个词（服务器只认 0–23），现在是 ${n.join('/') || '找不到'}。`); }
+  let hj = null; try { hj = JSON.parse(read('server/leaderboard/houses.json') ?? 'null'); } catch {}
+  if (hj) { const want = { starry: 12, wheat: 10, sunflowers: 10, rhone: 10, cafe: 12, almond: 10 }; for (const [k, v] of Object.entries(want)) if (hj.paintings?.[k] !== v) report(`server/leaderboard/houses.json：${k} 的小屋数应为 ${v}（游戏里首圈的数量），现在是 ${hj.paintings?.[k]}。`); }
+  if (!pv.includes('<h3>排行榜</h3>') || !pv.includes('<h3>Leaderboard</h3>')) report('privacy.html：隐私政策要有中英文的排行榜一节，写明上榜后上传哪些内容。');
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

@@ -80,6 +80,10 @@ const T = {
     vortexRide: '坐上星涡起飞！', vortexOut: '飞出星涡', meteorSeen: '快抬头，流星划过啦！飞进星尾许个愿', wishK: '流星许愿', wishes: () => ['愿今晚的每扇窗都亮着', '愿画里的人都做个好梦', '愿星星永远这么近', '愿向日葵明天开得更大', '愿提奥收到我的信'], constK: '星座连成了', const_sunflower: '天上出现了一朵用星星画的向日葵 +120', const_dipper: '连成了北斗七星，就是梵高画在罗纳河上的那把勺子 +120',
     loreKicker: '画里的知识', loreCount: (n, t2) => `已收集 ${n} / ${t2}`, loreGoal: (n) => `找到画里的 ${n} 个小画框`, loreLocked: '还没找到，去画里找找看', loreGo: '继续骑行',
     shopEnter: '下车逛逛', shopBack: '回到街上', shopBackPath: '回到路上', shopOpen: '在新窗口打开', shopEmpty: '这间店铺还空着，等一个好品牌入驻。', shopGallery: '六幅画都挂在这里，点开看每幅画背后的故事。', shopLoading: '正在开门…', shopGet: 'App Store 下载', rentK: '招租中', rentT: '让你的品牌住进画里', rentText: '长街上的门面，骑过这条街的玩家都能看见。', rentTextPath: '画里小路边的一个摊位，骑过这里的玩家都能看见。', rentList: () => ['店招、橱窗和店内页面都能换成你的品牌', '店里可以直接打开你的网页或小程序', '适合新品发布、联名活动和 App 推广'],
+    rank: '排行榜', rankDaily: '今日委托', rankWeek: '本周', rankAll: '历史', rankEmpty: '还没有人上榜，第一个就是你', rankOff: '暂时连不上排行榜，稍后再试', rankLoading: '正在读取…', rankMe: '你',
+    rankJoinT: '给自己起个名字', rankJoinNote: '上榜会上传这个名字、用时和点亮小屋的位置。不上榜就不会联网。', rankJoinGo: '上榜', rankJoinLater: '先不了', rankShuffle: '换一个', rankRename: '改名', rankLeave: '不再上榜', rankLeft: '以后的成绩不会再上传',
+    rankTime: (s) => `用时 ${s}`, rankGot: (r, n) => `第 ${r} 名 · 共 ${n} 人`, rankWeekGot: (r, n) => `本周第 ${r} 名 · 共 ${n} 人`, rankPending: '结束骑行后可以上榜看名次', rankNoRuns: '点亮一整幅画，或完成今日委托，就能上榜',
+    rankRuns: '这次的成绩', rankDailyOf: (name, n) => `《${name}》点亮 ${n} 间`, rankWhole: (name) => `《${name}》整幅画`, rankHint: '比的是点亮整幅画用了多久', rankDailyHint: (name, n) => `今天比《${name}》里点亮 ${n} 间小屋用了多久`, rankFail: '这次成绩没能上传，稍后再试',
     dailyK: '今日委托', dailyAsk: (name, n, got) => `去《${name}》点亮 ${n} 间小屋 · ${got}/${n}`, dailyDoneLine: '今日委托已完成，明天有新的', dailyDays: (n) => `已连续 ${n} 天`, dailyGoal: (n) => `在这幅画里点亮 ${n} 间小屋`, dailyBack: '上次没记上的 300 分，补给你', dailyDone: (n) => n > 1 ? `完成了 · 已连续 ${n} 天 · +300` : '完成了 · +300', colLore: '知识卡', colSecret: '秘密',
     lvK: '六幅画 · 选一幅出发', mapClose: '点任意处收起', mapHouse: '待点亮的小屋', mapLit: '已点亮', mapShop: '店铺', mapYou: '你', mapTip: '点地图放大', hudScore: '得分', hudStar: '星光', hudHouse: '小屋', hudLore: '知识卡', hudSec: '秘密', soundOn: '声音 开', soundOff: '声音 关', lvLore: '知识', lvLocked: '还没解锁', lvHow: '点亮前一幅画的小屋，穿过金色画框就能来到这里', soonCh: '敬请期待', soonMeta: '还在画', soonLine: '新的画还在路上。', fbAsk: '想骑进哪一幅画？有想法或建议，欢迎在下面找我。', fbK: '联系作者',
     goalStar: '循着箭头，收集星光', goalHouse: (n) => `点亮黑窗小屋 · 还剩 ${n} 间`, goalMore: (n) => `再收 ${n} 颗星光，就能点亮一间小屋`, goalPortal: '穿过金色画框，去下一幅画', goalFull: '篮子满了，快去点亮小屋',
@@ -125,6 +129,10 @@ const T = {
     vortexRide: 'Riding the star vortex!', vortexOut: 'Out of the vortex', meteorSeen: 'Look up: a shooting star! Fly through its tail to make a wish', wishK: 'A wish on a falling star', wishes: () => ['May every window glow tonight', 'May everyone in the painting sleep well', 'May the stars stay this close', 'May the sunflowers bloom bigger tomorrow', 'May Theo get my letter'], constK: 'Constellation complete', const_sunflower: 'A sunflower drawn in stars appears in the sky +120', const_dipper: 'The Plough, joined: the ladle he painted over the Rhône +120',
     loreKicker: 'Inside the painting', loreCount: (n, t2) => `Collected ${n} / ${t2}`, loreGoal: (n) => `find the ${n} little frames`, loreLocked: 'Not found yet: look inside the painting', loreGo: 'Ride on',
     shopEnter: 'Step inside', shopBack: 'Back to the street', shopBackPath: 'Back to the path', shopOpen: 'Open in a new tab', shopEmpty: 'This shop is still empty, waiting for a good brand to move in.', shopGallery: 'All six paintings hang here. Tap one for the story behind it.', shopLoading: 'Opening the door…', shopGet: 'Get on the App Store', rentK: 'To let', rentT: 'Put your brand inside the painting', rentText: 'A shopfront on the long street, seen by riders passing by.', rentTextPath: 'A stall beside a path in the painting, seen by riders passing by.', rentList: () => ['Your brand on the sign, the window and inside', 'Open your own web page right in the shop', 'Made for launches, collaborations and app promotion'],
+    rank: 'Leaderboard', rankDaily: "Today's errand", rankWeek: 'This week', rankAll: 'All time', rankEmpty: 'Nobody here yet. Be the first', rankOff: 'Cannot reach the leaderboard right now. Try again later', rankLoading: 'Loading…', rankMe: 'You',
+    rankJoinT: 'Pick a name', rankJoinNote: 'Joining sends this name, your time and where you lit each cottage. If you do not join, nothing is sent.', rankJoinGo: 'Join', rankJoinLater: 'Not now', rankShuffle: 'Another', rankRename: 'Rename', rankLeave: 'Leave the board', rankLeft: 'Your next times will not be sent',
+    rankTime: (s) => `Time ${s}`, rankGot: (r, n) => `No. ${r} of ${n}`, rankWeekGot: (r, n) => `No. ${r} of ${n} this week`, rankPending: 'End the ride to join the leaderboard', rankNoRuns: 'Light a whole painting or finish today\'s errand to get on the board',
+    rankRuns: 'This ride', rankDailyOf: (name, n) => `${n} cottages in ${name}`, rankWhole: (name) => `All of ${name}`, rankHint: 'Ranked by how fast every cottage is lit', rankDailyHint: (name, n) => `Today: how fast you light ${n} cottages in ${name}`, rankFail: 'This time could not be sent. Try again later',
     dailyK: "Today's errand", dailyAsk: (name, n, got) => `Light ${n} cottages in ${name} · ${got}/${n}`, dailyDoneLine: "Today's errand is done. A new one tomorrow", dailyDays: (n) => `${n} days in a row`, dailyGoal: (n) => `Light ${n} cottages in this painting`, dailyBack: 'The 300 that was not counted last time is yours', dailyDone: (n) => n > 1 ? `Done · ${n} days in a row · +300` : 'Done · +300', colLore: 'Cards', colSecret: 'Secrets',
     lvK: 'Six paintings · pick where to start', mapClose: 'Tap anywhere to close', mapHouse: 'Dark cottage', mapLit: 'Lit', mapShop: 'Shop', mapYou: 'You', mapTip: 'Tap the map to enlarge', hudScore: 'Score', hudStar: 'Starlight', hudHouse: 'Cottages', hudLore: 'Stories', hudSec: 'Secrets', soundOn: 'Sound on', soundOff: 'Sound off', lvLore: 'Stories', lvLocked: 'Locked', lvHow: "Light the previous painting's cottages, then ride through its golden frame", soonCh: 'Coming soon', soonMeta: 'In the works', soonLine: 'New paintings are on the way.', fbAsk: 'Which painting should come next? Ideas and feedback welcome below.', fbK: 'Contact the maker',
     goalStar: 'Follow the arrow to collect starlight', goalHouse: (n) => `Light the dark cottages · ${n} left`, goalMore: (n) => `${n} more starlight${n > 1 ? 's' : ''} to light a cottage`, goalPortal: 'Ride through the golden frame', goalFull: 'Basket full — light a cottage',
@@ -2748,7 +2756,7 @@ function loadWorld(idx) {
   if (!rider) { rider = buildRider(); scene.add(rider.g); loadFigure(rider); }
   setRiderCanvas(W.i);
   placePlayerStart();
-  worldT = 0; streak = 0;
+  worldT = 0; streak = 0; lbVisit();
   updateHUD(true);
 }
 
@@ -2986,6 +2994,84 @@ function dailyHello(i) { const d = daily(); if (!d.done && i === dailyAt(d)) ban
 function showDaily() { const b = $('#daily'); if (!b) return; const d = daily(), days = dailyDays(); $('#dailyK').textContent = t('dailyK'); $('#dailyT').textContent = d.done ? t('dailyDoneLine') : t('dailyAsk')(PAINTINGS[dailyAt(d)].title[lang], d.n, d.got); const dd = $('#dailyDays'); dd.textContent = days > 1 ? t('dailyDays')(days) : ''; dd.classList.toggle('hidden', days < 2); b.classList.toggle('done', d.done); b.disabled = d.done; show(b); }
 $('#daily')?.addEventListener('click', () => { const d = daily(); if (state === 'menu' && !d.done) startGame(dailyAt(d)); });
 function showCollection() { const e = $('#mCol'); if (!e) return; const lg = loreGot(); let n = 0, tt = 0; for (const p of PAINTINGS) { tt += (p.lore || []).length; n += Math.min((lg[p.id] || []).length, (p.lore || []).length); } const st = Object.values(SECRETS).reduce((a, l) => a + l.length, 0), sg = secretsGot().length; e.textContent = ` · ${t('colLore')} ${n}/${tt} · ${t('colSecret')} ${Math.min(sg, st)}/${st}`; }
+
+// ---- the leaderboard. Two kinds of race, both against the clock: lighting every cottage of a painting (a board per painting, this week and all time),
+// and today's errand (everyone the same painting and number). Nothing is sent until the player joins; after that each finished race is sent with
+// where each cottage was lit, so the server can tell a real ride from a made-up one. Only the first lap counts (later laps lay the cottages out anew).
+const LB_A = { zh: ['金色的', '蓝色的', '安静的', '旋转的', '闪光的', '温柔的', '勇敢的', '远行的', '微笑的', '夜行的', '晨光里的', '麦田里的', '星夜里的', '河边的', '花开的', '风中的', '歌唱的', '迷路的', '慢悠悠的', '快乐的', '好奇的', '发光的', '早起的', '做梦的'],
+  en: ['Golden', 'Blue', 'Quiet', 'Swirling', 'Shining', 'Gentle', 'Brave', 'Wandering', 'Smiling', 'Night', 'Dawn', 'Wheatfield', 'Starlit', 'Riverside', 'Blooming', 'Windblown', 'Singing', 'Lost', 'Unhurried', 'Happy', 'Curious', 'Glowing', 'Early', 'Dreaming'] };
+const LB_B = { zh: ['向日葵', '星星', '乌鸦', '杏花', '柏树', '月亮', '信使', '画家', '邮差', '小船', '灯笼', '麦穗', '鸢尾', '咖啡', '风车', '云雀', '萤火虫', '画框', '画笔', '自行车', '小屋', '夜莺', '橄榄树', '旅人'],
+  en: ['Sunflower', 'Star', 'Crow', 'Almond', 'Cypress', 'Moon', 'Courier', 'Painter', 'Postman', 'Boat', 'Lantern', 'Wheat', 'Iris', 'Café', 'Windmill', 'Lark', 'Firefly', 'Frame', 'Brush', 'Bicycle', 'Cottage', 'Nightingale', 'Olive', 'Traveller'] };
+const LB_BASE = window.swirlstarApiBase || (/^(star\.wonderelian\.com|localhost|127\.0\.0\.1)$/.test(location.hostname) ? '/api/lb/' : null);
+const LB = { token: store.get('lbToken', null), name: store.get('lbName', null), tag: store.get('lbTag', null), visit: null, runs: [], last: null, view: null };
+const lbName = (nm = LB.name, tag = LB.tag) => nm ? (lang === 'zh' ? LB_A.zh[nm[0]] + LB_B.zh[nm[1]] : `${LB_A.en[nm[0]]} ${LB_B.en[nm[1]]}`) + (tag ? ` #${tag}` : '') : '';
+const lbTime = (ms) => { const s = ms / 1000, m = Math.floor(s / 60); return `${m}:${(s - m * 60).toFixed(1).padStart(4, '0')}`; };
+const lbRandName = () => [(Math.random() * 24) | 0, (Math.random() * 24) | 0];
+function lbVisit() { LB.visit = { rid: rideId, i: W.i, ok: worldIdx >= 0 && worldIdx < NZ, ev: [] }; } // called as each painting is entered
+function lbLit(x, z) { // a cottage has just been lit at (x, z)
+  const v = LB.visit; if (!LB_BASE || !v || v.rid !== rideId || v.i !== W.i || state !== 'play') return;
+  if (W.houses.filter((h) => h.lit).length - 1 !== v.ev.length) v.ok = false; // cottages lit on an earlier visit came back with the painting: this visit is not a race
+  v.ev.push([Math.round(worldT * 1000), Math.round(x * 10) / 10, Math.round(z * 10) / 10]); if (!v.ok) return;
+  const d = daily(), p = W.p;
+  if (W.i === d.i && dailyAt(d) === d.i && v.ev.length === d.n) lbDone({ board: 'daily', painting: p.id, day: d.k, n: d.n, events: v.ev.slice() });
+  if (v.ev.length === W.houses.length) lbDone({ board: 'paint', painting: p.id, day: dayKey(), n: v.ev.length, events: v.ev.slice() });
+}
+const lbLabel = (r) => { const p = PAINTINGS.find((q) => q.id === r.painting); return r.board === 'daily' ? t('rankDailyOf')(p.title[lang], r.n) : t('rankWhole')(p.title[lang]); };
+function lbDone(r) {
+  r.ms = r.events[r.events.length - 1][0]; r.rid = rideId; LB.runs.push(r);
+  if (LB.token) lbSend(r).then((res) => { if (res && state === 'play') bannerLater(t('rank'), `${lbLabel(r)} · ${t('rankTime')(lbTime(r.ms))} · ${lbRankLine(r, res)}`); });
+  else bannerLater(t('rank'), `${lbLabel(r)} · ${t('rankTime')(lbTime(r.ms))} · ${t('rankPending')}`);
+}
+const lbRankLine = (r, res) => r.board === 'paint' && res.week ? t('rankWeekGot')(res.week.rank, res.week.total) : t('rankGot')(res.rank, res.total);
+async function lbSend(r) {
+  if (!LB_BASE || !LB.token) return null;
+  try { const q = await fetch(LB_BASE + 'run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ v: 1, token: LB.token, name: LB.name, board: r.board, painting: r.painting, day: r.day, n: r.n, ms: r.ms, events: r.events }) });
+    const j = await q.json().catch(() => null); if (!q.ok || !j || !j.ok) { r.fail = true; return null; }
+    r.res = j; r.fail = false; LB.last = r; if (j.tag && j.tag !== LB.tag) { LB.tag = j.tag; store.set('lbTag', j.tag); } return j;
+  } catch (e) { r.fail = true; return null; } }
+function lbJoin(rename) { // the name card: a name made of two words from the paintings, chosen from lists, so no one can be named anything unkind
+  let nm = LB.name ? LB.name.slice() : lbRandName(); const box = $('#join');
+  const draw = () => { $('#joinName').textContent = lbName(nm, LB.tag); $('#joinA').value = nm[0]; $('#joinB').value = nm[1]; };
+  const fill = (sel, list, k) => { sel.innerHTML = ''; list[lang].forEach((w, i) => { const o = document.createElement('option'); o.value = i; o.textContent = w; sel.appendChild(o); }); sel.onchange = () => { nm[k] = +sel.value; draw(); }; };
+  fill($('#joinA'), LB_A, 0); fill($('#joinB'), LB_B, 1); draw();
+  $('#joinShuffle').onclick = () => { nm = lbRandName(); draw(); };
+  $('#joinLater').onclick = () => hide(box);
+  $('#joinGo').onclick = async () => {
+    if (!LB.token) { const b = new Uint8Array(16); crypto.getRandomValues(b); LB.token = [...b].map((x) => x.toString(16).padStart(2, '0')).join(''); store.set('lbToken', LB.token); }
+    LB.name = nm; store.set('lbName', nm); hide(box);
+    const send = LB.runs.filter((r) => !r.res); for (const r of send) await lbSend(r);
+    if (rename && !send.length && LB.last) await lbSend(LB.last); // a new name shows once something is sent under it
+    if (state === 'over') lbOverCard(); openRank(LB.runs[LB.runs.length - 1]);
+  };
+  show(box); }
+function lbOverCard() { // the result card: this ride's races, with their places once sent
+  const box = $('#oRank'); if (!box) return; const runs = LB.runs.filter((r) => r.rid === rideId - 1 || r.rid === rideId); if (!LB_BASE || !runs.length) { hide(box); return; }
+  box.innerHTML = ''; const k = document.createElement('div'); k.className = 'or-k'; k.textContent = t('rankRuns'); box.appendChild(k);
+  for (const r of runs) { const row = document.createElement('div'); row.className = 'or-row'; const a = document.createElement('span'); a.textContent = lbLabel(r); const b = document.createElement('b'); b.textContent = lbTime(r.ms); const c = document.createElement('em'); c.textContent = r.res ? lbRankLine(r, r.res) : r.fail && LB.token ? t('rankFail') : ''; row.append(a, b, c); box.appendChild(row); }
+  const go = document.createElement('button'); go.className = 'btn'; go.type = 'button'; go.textContent = LB.token ? t('rank') : t('rankJoinGo'); go.onclick = () => { if (LB.token) openRank(runs[runs.length - 1]); else lbJoin(false); }; box.appendChild(go); show(box); }
+async function openRank(focus) { // the board: today's errand, or one painting this week / all time
+  if (!LB_BASE) return; const box = $('#rank'); const d = daily();
+  LB.view = focus ? { board: focus.board, painting: focus.painting, period: 'week' } : LB.view || { board: 'daily', painting: PAINTINGS[d.i].id, period: 'week' };
+  const v = LB.view, tabs = $('#rankTabs'); tabs.innerHTML = '';
+  const tab = (label, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'rk-tab' + (on ? ' on' : ''); b.textContent = label; b.onclick = fn; tabs.appendChild(b); };
+  tab(t('rankDaily'), v.board === 'daily', () => { LB.view = { board: 'daily', painting: PAINTINGS[d.i].id, period: 'week' }; openRank(); });
+  PAINTINGS.forEach((p) => tab(p.title[lang], v.board === 'paint' && v.painting === p.id, () => { LB.view = { board: 'paint', painting: p.id, period: v.period }; openRank(); }));
+  const per = $('#rankPeriod'); per.innerHTML = ''; if (v.board === 'paint') for (const k of ['week', 'all']) { const b = document.createElement('button'); b.type = 'button'; b.className = 'rk-per' + (v.period === k ? ' on' : ''); b.textContent = t(k === 'week' ? 'rankWeek' : 'rankAll'); b.onclick = () => { LB.view = { ...v, period: k }; openRank(); }; per.appendChild(b); }
+  const pd = PAINTINGS.find((q) => q.id === v.painting); $('#rankHint').textContent = v.board === 'daily' ? t('rankDailyHint')(pd.title[lang], d.n) : t('rankHint');
+  const list = $('#rankList'); list.innerHTML = ''; const msg = (m) => { const e = document.createElement('p'); e.className = 'muted rk-msg'; e.textContent = m; list.appendChild(e); };
+  const foot = $('#rankFoot'); foot.innerHTML = '';
+  if (LB.token) { const me = document.createElement('span'); me.className = 'rk-mine'; me.textContent = lbName(); const rn = document.createElement('button'); rn.type = 'button'; rn.className = 'btn ghost'; rn.textContent = t('rankRename'); rn.onclick = () => lbJoin(true); const lv = document.createElement('button'); lv.type = 'button'; lv.className = 'btn ghost'; lv.textContent = t('rankLeave'); lv.onclick = () => { LB.token = null; store.set('lbToken', null); toast(t('rankLeft'), 2600); openRank(); }; foot.append(me, rn, lv); }
+  else if (LB.runs.some((r) => !r.res)) { const j = document.createElement('button'); j.type = 'button'; j.className = 'btn primary'; j.textContent = t('rankJoinGo'); j.onclick = () => lbJoin(false); foot.append(j); }
+  else { const p = document.createElement('p'); p.className = 'muted'; p.textContent = t('rankNoRuns'); foot.append(p); }
+  show(box); msg(t('rankLoading')); const want = JSON.stringify(v);
+  try { const q = new URLSearchParams({ board: v.board, painting: v.painting, period: v.period, day: v.board === 'daily' ? d.k : dayKey(), limit: 50 });
+    const res = await fetch(LB_BASE + 'top?' + q, { headers: LB.token ? { 'X-LB-Token': LB.token } : {} }); const j = await res.json(); if (JSON.stringify(LB.view) !== want) return; list.innerHTML = '';
+    if (!res.ok || !j.ok) throw new Error('board'); if (!j.rows.length) { msg(t('rankEmpty')); return; }
+    const row = (r, mine) => { const e = document.createElement('div'); e.className = 'rk-row' + (mine ? ' me' : ''); const a = document.createElement('span'); a.className = 'rk-n'; a.textContent = r.rank; const b = document.createElement('span'); b.className = 'rk-name'; b.textContent = lbName(r.name, r.tag) + (mine ? ` · ${t('rankMe')}` : ''); const c = document.createElement('b'); c.textContent = lbTime(r.ms); e.append(a, b, c); list.appendChild(e); };
+    for (const r of j.rows) row(r, j.me && r.player_id === j.me.player_id); if (j.me && !j.rows.some((r) => r.player_id === j.me.player_id)) { const g = document.createElement('div'); g.className = 'rk-gap'; g.textContent = '⋯'; list.appendChild(g); row(j.me, true); }
+  } catch (e) { if (JSON.stringify(LB.view) === want) { list.innerHTML = ''; msg(t('rankOff')); } } }
+$('#btnRank')?.addEventListener('click', () => openRank());
+if (!LB_BASE) hide($('#btnRank'));
 function buildLevels() {
   const box = $('#levels'); if (!box) return; box.innerHTML = ''; const un = store.get('unlocked', []);
   PAINTINGS.forEach((p, i) => {
@@ -3156,7 +3242,7 @@ function finishRide() {
   $('#oUnlocks').innerHTML = newlyUnlocked.map((n) => `<span class="u">${t('unlockedNew')}${n}</span>`).join('');
   { const r = $('#oChal'); if (CHAL) { r.textContent = s > CHAL.s ? t('chalWin')(s - CHAL.s) : s === CHAL.s ? t('chalTie') : t('chalLose')(CHAL.s - s); show(r); } else hide(r); }
   $('#btnShare').textContent = t('chalSend');
-  makeCard(s); show(el.over); buildGallery();
+  makeCard(s); show(el.over); buildGallery(); lbOverCard();
 }
 function toMenu() { state = 'menu'; if (P.walk) { P.walk = false; if (walker) walker.g.visible = false; riderOnBike(true); } resetPaint(true); hide(el.over); hide(el.pause); playUI.forEach(hide); refreshMenu(); show(el.menu); fitMenu(); }
 $('#btnStart').addEventListener('click', () => startGame(0));
@@ -3640,7 +3726,7 @@ function gameplay(dt) {
       if (P.carry >= HOUSE_STARS) {
         const n = HOUSE_STARS; P.carry -= n; streak++;
         const pts = Math.round(n * 20 * (1 + (streak - 1) * .25)); score += pts; delivered += n; housesLit++; dailyHouse();
-        setHouseLit(h, true); AU.play('deliver', Math.min(streak, 7));
+        setHouseLit(h, true); lbLit(rx, rz); AU.play('deliver', Math.min(streak, 7));
         toast(`${t('lit')} +${pts}${streak > 1 ? ` · ${t('streak')} ×${streak}` : ''}`, 1500);
         if (!PAINT.complete && W.houses.every((hh) => hh.lit)) completeWorld();
         for (let j = 0; j < Math.min(n, 14); j++) flyers.push({ sx: rx, sy: ry + .5, sz: rz, tx: h.x, ty: height(h.x, h.z) + 4, tz: h.z, t: -j * .05 });
@@ -4102,4 +4188,4 @@ async function boot() {
   Promise.all(paintImgs.map((r) => r.p)).then(() => buildGallery());
 }
 boot().catch((err) => { console.error(err); try { fatal(err); } catch (e) { /* the 2D link is now showing */ } });
-window.__swc = { THREE, AU, dailyHouse, daily, paintable, renderer, scene, P, post, PAINT, input, pct: () => paintPct(), get time() { return worldT; }, camera, completeWorld, finishRide, get state() { return state; }, get W() { return W; }, get rider() { return rider; }, get gal() { return GAL; }, get walker() { return walker; }, poseWalker, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; }, get audio() { return { ctx: AU.ac && AU.ac.state, on: AU.on, silentTrack: unmute.el ? !unmute.el.paused : null }; } };
+window.__swc = { THREE, AU, dailyHouse, daily, LB, lbDone, lbLit, paintable, renderer, scene, P, post, PAINT, input, pct: () => paintPct(), get time() { return worldT; }, camera, completeWorld, finishRide, get state() { return state; }, get W() { return W; }, get rider() { return rider; }, get gal() { return GAL; }, get walker() { return walker; }, poseWalker, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; }, get audio() { return { ctx: AU.ac && AU.ac.state, on: AU.on, silentTrack: unmute.el ? !unmute.el.paused : null }; } };

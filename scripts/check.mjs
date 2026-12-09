@@ -650,6 +650,13 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!pv.includes('<h3>排行榜</h3>') || !pv.includes('<h3>Leaderboard</h3>')) report('privacy.html：隐私政策要有中英文的排行榜一节，写明上榜后上传哪些内容。');
 }
 
+// 联系邮箱：游戏里的联系卡、隐私政策、客服页用同一个地址，旧地址不许再出现。
+{
+  const mail = (read(gameFile) ?? '').match(/const SHOP_CONTACT_EMAIL = '([^']+)'/)?.[1];
+  if (!mail) report(`${gameFile}：找不到 SHOP_CONTACT_EMAIL。`);
+  for (const f of ['privacy.html', 'support.html', gameFile, htmlFile]) { const x = read(f) ?? ''; if (x.includes('hustyy986@')) report(`${f}：还留着旧联系邮箱 hustyy986@gmail.com，要换成 ${mail}。`); for (const m of x.matchAll(/[\w.+-]+@gmail\.com/g)) if (m[0] !== mail) report(`${f}：联系邮箱 ${m[0]} 和游戏里的 ${mail} 不一致。`); }
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

@@ -3304,7 +3304,7 @@ function makeCard(s) {
   } catch (e) { hide(img); hide(save); }
 }
 // ------------------------------------------------------------------ shops: get off the bicycle and step inside
-const SHOP_CONTACT_EMAIL = 'hustyy986@gmail.com';
+const SHOP_CONTACT_EMAIL = 'elian986888@gmail.com';
 let shopNear = null, shopNow = null, shopPhase = '', shopT = 0, vincent = null, shopFrom = null, shopModel = false;
 const SHOP_ROOM_RENT = 'assets/shops/room-rent.jpg'; // every unit to let shows the same empty room, waiting to be filled
 function setShopContact(link, def) {

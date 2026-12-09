@@ -387,11 +387,11 @@ function spriteGeo(name, h, single) {
 function spriteField(G, name, h, list, tint = '#ffffff', single = false) { // list of [x, y, z, scale(, yaw)]
   if (!list.length || !SPR[name]) return;
   const mat = new THREE.MeshBasicMaterial({ map: SPR[name].tex, alphaTest: .5, side: THREE.DoubleSide, color: new THREE.Color(tint).multiplyScalar(.5) });
-  const amp = name === 'cypress' ? .5 : name === 'boat' ? 0 : name === 'almondtree' || name === 'olive' ? .25 : .14;
+  const amp = name === 'cypress' ? .5 : name === 'boat' ? 0 : name === 'almondtree' || name === 'olive' ? .25 : name === 'wheat' || name === 'reeds' ? .24 : .16;
   mat.onBeforeCompile = (sh) => { sh.uniforms.uTime = windUniform; sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]); float hy = clamp(position.y / ${(h || 1).toFixed(2)}, 0.0, 1.0);
       float sw = (sin(uTime * 1.1 + ip.x * 0.09 + ip.z * 0.07) * 0.7 + sin(uTime * 2.3 + ip.z * 0.2) * 0.3) * ${amp.toFixed(2)} * hy * hy;
-      transformed.x += sw; transformed.z += sw * 0.5;`); sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n  if (1.0 / gl_FragCoord.w < 3.6) discard; // a plant never fills the lens'); }; mat.customProgramCacheKey = () => 'plant' + name;
+      transformed.x += sw; transformed.z += sw * 0.5;`); sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n  { float dd = 1.0 / gl_FragCoord.w; if (dd < 8.5) { vec2 fp = floor(gl_FragCoord.xy); float th = fract(fp.x * 0.5 + fp.y * 0.25 + fract(fp.y * 0.5) * 0.5); if ((dd - 3.6) / 4.9 < th + 0.12) discard; } } // a plant thins out as it nears the lens: it never fills it, and never hides him from the camera behind'); }; mat.customProgramCacheKey = () => 'plant' + name;
   const im = new THREE.InstancedMesh(spriteGeo(name, h, single), mat, list.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   list.forEach(([x, y, z, sc, yaw], k) => { m.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(0, yaw ?? rr(0, TAU), 0)), new THREE.Vector3(sc, sc * rr(.9, 1.12), sc)); im.setMatrixAt(k, m); });
   G.add(im);
@@ -1847,6 +1847,14 @@ function buildWorld(idx, night) {
   if (w.shadows) { sun.position.set(...st.sun[2]).normalize().multiplyScalar(420); sun.castShadow = true; const sh = sun.shadow; sh.mapSize.set(4096, 4096); sh.camera.left = sh.camera.bottom = -235; sh.camera.right = sh.camera.top = 235; sh.camera.near = 20; sh.camera.far = 900; sh.camera.updateProjectionMatrix(); sh.bias = -.0006; sh.normalBias = .5; sh.radius = 3; sh.autoUpdate = false; sh.needsUpdate = true; G.add(sun.target); }
   renderer.shadowMap.enabled = w.shadows;
   w.sky = buildSky(i); w.sky.traverse((o) => { o.userData.noPaint = true; }); G.add(w.sky);
+  if (st.feature !== 'village' && st.feature !== 'cafe') { // the Alpilles: two painted ridges far off, paler with distance, so the plain has an end to ride towards
+    const day = !st.night, parts = [];
+    for (const [R, hi, seed, mix] of [[560, 58, 3.1, .22], [700, 96, 8.7, .5]]) { const N = 160, pos = [], col = [], idx = [], top = new THREE.Color(day ? '#3f58b0' : '#141f52').lerp(fogC, mix), foot = fogC.clone();
+      for (let k = 0; k <= N; k++) { const a = k / N * TAU, n = fbm(Math.cos(a) * 2.2 + seed, Math.sin(a) * 2.2 + seed) * .7 + vnoise(Math.cos(a) * 9 + seed, Math.sin(a) * 9) * .3, h = hi * (.35 + n * 1.1), x = Math.cos(a) * R, z = Math.sin(a) * R;
+        pos.push(x, -30, z, x, h * .55, z, x * .985, h, z * .985); const j = vnoise(k * .9 + seed, seed) - .5, mid = foot.clone().lerp(top, .62 + j * .3).offsetHSL(j * .03, 0, j * .05), tp = top.clone().offsetHSL(-j * .04, .05, j * .1 + n * .06); col.push(foot.r, foot.g, foot.b, mid.r, mid.g, mid.b, tp.r, tp.g, tp.b);
+        if (k < N) { const b = k * 3; idx.push(b, b + 3, b + 1, b + 1, b + 3, b + 4, b + 1, b + 4, b + 2, b + 2, b + 4, b + 5); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide, map: TX.stroke ? null : null })); m.userData.noPaint = true; m.renderOrder = -1; w.sky.add(m); }
+  }
   w.fogC = fogC.clone(); w.fogGrey = new THREE.Color().setScalar((fogC.r * .3 + fogC.g * .59 + fogC.b * .11) * .75).lerp(new THREE.Color('#1c2030'), .3);
 
   // terrain
@@ -1855,10 +1863,19 @@ function buildWorld(idx, night) {
   const tg = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG); tg.rotateX(-Math.PI / 2);
   const pa = tg.attributes.position, cols = new Float32Array(pa.count * 3);
   const gc = st.ground.map((h) => new THREE.Color(h)), white = new THREE.Color(1, 1, 1);
+  const tmpC = new THREE.Color();
+  const parcels = ({ wheat: ['#f0c63c', '#d08a1e', '#b9c94e', '#6f9a3c', '#f6e08a', '#a85e22', '#e8b030'], sunflower: ['#6fae3c', '#a9cc48', '#ecc83a', '#3f8a3a', '#d6e05a', '#8f7fd0', '#c98a3a'], almond: ['#8fcfae', '#c8e8b8', '#5fb08c', '#e6e8a4', '#9fd8d0', '#eab8d4', '#b0a8e0'] }[st.feature] || null)?.map((h) => new THREE.Color(h));
   for (let k = 0; k < pa.count; k++) {
     const x = pa.getX(k), z = pa.getZ(k), y = height(x, z); pa.setY(k, y);
     const n = vnoise(x / 30 + 50, z / 30), c = gc[Math.floor(n * gc.length) % gc.length].clone().lerp(gc[(Math.floor(n * gc.length) + 1) % gc.length], (n * gc.length) % 1);
+    let tintC = null, tintW = 0, dim = 1;
+    if (parcels) { // the countryside is a patchwork of fields, each strip its own crop, as he painted the plain from above
+      const u = x * .82 + z * .57 + (vnoise(x / 60, z / 60) - .5) * 26, v = -x * .57 + z * .82 + (vnoise(x / 60 + 7, z / 60) - .5) * 26, iu = Math.floor(u / 64), iv = Math.floor(v / 118), hsh = Math.abs(Math.sin(iu * 127.1 + iv * 311.7 + i * 17) * 43758.5453) % 1;
+      const fu = u / 64 - iu, fv = v / 118 - iv, edge = Math.min(smooth(0, .1, Math.min(fu, 1 - fu)), smooth(0, .06, Math.min(fv, 1 - fv))), furrow = .93 + .07 * Math.sin(u * (1.1 + hsh));
+      tintC = parcels[Math.floor(hsh * parcels.length) % parcels.length]; tintW = .8 * edge * smooth(18, 60, Math.hypot(x, z)); dim = lerp(.8, 1, edge) * furrow;
+    }
     c.lerp(white, paintedGrass ? .5 : .45);
+    if (tintC) { const mx = Math.max(tintC.r, tintC.g, tintC.b); c.lerp(tmpC.copy(tintC).multiplyScalar(1 / mx), tintW).multiplyScalar(dim); } // the strip's colour goes on after the whitening, or the ground texture drowns it
     const shade = 0.88 + vnoise(x / 9, z / 9) * 0.26;
     cols[k * 3] = c.r * shade * 1.25; cols[k * 3 + 1] = c.g * shade * 1.25; cols[k * 3 + 2] = c.b * shade * 1.25;
   }
@@ -2048,12 +2065,12 @@ function buildWorld(idx, night) {
   if (painted2 && !village) { // every countryside painting dressed in painted plants
     const scat = (n, r0, r1, d, mask, smin = .8, smax = 1.3) => { const out = []; let tries = 0; while (out.length < n && tries++ < n * 12) { const r = Math.sqrt(rr(r0 * r0, r1 * r1)), a = rr(0, TAU), x = Math.cos(a) * r, z = Math.sin(a) * r; if (nearSpecial(x, z, d) || waterAt(x, z) || !offPath(x, z, 1.4) || (mask && !mask(x, z))) continue; out.push([x, height(x, z) - .25, z, rr(smin, smax)]); } return out; };
     const mob = isMobile ? .45 : 1;
-    if (st.feature === 'wheat') { addCypresses(4, 150, 300); spriteField(G, 'wheat', 3.1, scat(1500 * mob, 14, 330, 7, (x, z) => vnoise(x / 40 + 9, z / 40) > .36)); spriteField(G, 'sheaf', 3.4, scat(40, 30, 300, 9)); spriteField(G, 'reeds', 3.2, scat(160 * mob, 20, 330, 7, (x, z) => vnoise(x / 40 + 9, z / 40) <= .36)); }
-    if (st.feature === 'sunflower') { addCypresses(5, 160, 300); spriteField(G, 'sunflower', 4.4, scat(1300 * mob, 14, 320, 6, (x, z) => vnoise(x / 35 + 3, z / 35) > .42)); spriteField(G, 'hay', 5, scat(18, 60, 300, 10)); spriteField(G, 'wheat', 2.8, scat(400 * mob, 14, 320, 6, (x, z) => vnoise(x / 35 + 3, z / 35) <= .42)); }
-    if (st.feature === 'almond') { const tr = scat(60, 26, 300, 14, null, .9, 1.5); spriteField(G, 'almondtree', 11, tr); tr.forEach(([x, , z, sc]) => w.colliders.push({ x, z, r: .8 * sc })); spriteField(G, 'blossom', 2.6, scat(260 * mob, 14, 320, 6)); }
+    if (st.feature === 'wheat') { addCypresses(4, 150, 300); spriteField(G, 'wheat', 3.1, scat(2400 * mob, 14, 170, 7, (x, z) => vnoise(x / 40 + 9, z / 40) > .3).concat(scat(1300 * mob, 170, 330, 7, (x, z) => vnoise(x / 40 + 9, z / 40) > .36))); spriteField(G, 'sheaf', 3.4, scat(40, 30, 300, 9)); spriteField(G, 'reeds', 3.2, scat(160 * mob, 20, 330, 7, (x, z) => vnoise(x / 40 + 9, z / 40) <= .36)); }
+    if (st.feature === 'sunflower') { addCypresses(5, 160, 300); spriteField(G, 'sunflower', 4.4, scat(2000 * mob, 14, 170, 6, (x, z) => vnoise(x / 35 + 3, z / 35) > .38).concat(scat(1100 * mob, 170, 320, 6, (x, z) => vnoise(x / 35 + 3, z / 35) > .42))); spriteField(G, 'hay', 5, scat(18, 60, 300, 10)); spriteField(G, 'wheat', 2.8, scat(400 * mob, 14, 320, 6, (x, z) => vnoise(x / 35 + 3, z / 35) <= .42)); }
+    if (st.feature === 'almond') { const tr = scat(60, 26, 300, 14, null, .9, 1.5); spriteField(G, 'almondtree', 11, tr); tr.forEach(([x, , z, sc]) => w.colliders.push({ x, z, r: .8 * sc })); spriteField(G, 'blossom', 2.6, scat(700 * mob, 14, 180, 6).concat(scat(300 * mob, 180, 320, 6))); spriteField(G, 'almondtree', 7.5, scat(90 * mob, 40, 320, 10, null, .7, 1.1)); }
     if (st.feature === 'river') { const bank = []; for (let x = -300; x <= 300; x += 4) for (const sd of [1, -1]) if (rnd() < .6) { const z = riverZ(x) + sd * rr(15, 22); if (offPath(x, z, 1.4)) bank.push([x + rr(-1.5, 1.5), height(x, z) - .2, z, rr(.8, 1.3)]); } spriteField(G, 'reeds', 3, bank);
       const boats = []; for (let k = 0; k < 7; k++) { const x = rr(-260, 260), z = riverZ(x) + rr(-6, 6); boats.push([x, -1.75, z, rr(.9, 1.2), Math.atan2(Math.cos(x / 110) * 45 / 110, 1) + (rnd() < .5 ? 0 : Math.PI)]); } spriteField(G, 'boat', 2.2, boats, '#ffffff', true); }
-    if (st.feature !== 'river' && st.feature !== 'cafe') spriteField(G, 'lavender', 2.1, scat(120 * mob, 20, 300, 6));
+    if (st.feature !== 'river' && st.feature !== 'cafe') { const rows = []; for (let gk = 0, tries = 0; gk < 9 * mob && tries < 120; tries++) { const r = rr(40, 230), a = rr(0, TAU), cx = Math.cos(a) * r, cz = Math.sin(a) * r; if (nearSpecial(cx, cz, 24)) continue; gk++; for (let ri = -3; ri <= 3; ri++) for (let j = -9; j <= 9; j++) { const x = cx + .82 * j * 2.3 - .57 * ri * 4.2 + rr(-.3, .3), z = cz + .57 * j * 2.3 + .82 * ri * 4.2 + rr(-.3, .3); if (nearSpecial(x, z, 7) || waterAt(x, z) || !offPath(x, z, 1.6)) continue; rows.push([x, height(x, z) - .25, z, rr(.85, 1.2)]); } } spriteField(G, 'lavender', 2.1, rows.concat(scat(120 * mob, 20, 300, 6))); } // lavender in planted rows, running with the field strips
   }
   // ---- the middle distance: olive groves in rows and lines of cypresses, as in the painted Provençal fields
   if (painted2 && !village) {

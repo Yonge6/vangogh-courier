@@ -574,6 +574,14 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!/@media \(orientation: landscape\) \{\s*\.coach \{ bottom: auto; top:/.test(css)) report('style.css：横屏时 .coach 提示条要放在主角上方（bottom: auto; top: …），放在下方会压在主角身上。');
 }
 
+// 野外的画要有层次：田块拼色、远山、靠近镜头的植物渐隐（否则花会把主角整个挡住）。
+{
+  const g = read(gameFile) ?? '';
+  if (!g.includes('if (parcels) {') || !/const parcels = \(\{ wheat: \[/.test(g)) report(`${gameFile}：野外地面要有田块拼色（parcels），否则从空中看是一整片单色。`);
+  if (!g.includes('// the Alpilles')) report(`${gameFile}：野外的画要有远山（the Alpilles 那一段），否则地平线是空的。`);
+  if (!g.includes('if ((dd - 3.6) / 4.9 < th + 0.12) discard;')) report(`${gameFile}：植物贴图靠近镜头要渐隐（spriteField 里的 dd 渐隐），否则一株花能把主角整个挡住。`);
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

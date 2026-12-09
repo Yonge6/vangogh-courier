@@ -582,6 +582,12 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!g.includes('if ((dd - 3.6) / 4.9 < th + 0.12) discard;')) report(`${gameFile}：植物贴图靠近镜头要渐隐（spriteField 里的 dd 渐隐），否则一株花能把主角整个挡住。`);
 }
 
+// 声音：每幅画有自己的曲调（song），有厅堂混响和环境声（风、路面）；静音时环境声也要停。
+{
+  const g = read(gameFile) ?? '';
+  for (const [needle, why] of [['song(p) {', '每幅画自己的曲调（AU.song）'], ['createConvolver()', '厅堂混响'], ["this.wind = loop('bandpass'", '风声和路面声'], ['this.on && playing', '环境声要跟着静音开关和暂停']]) if (!g.includes(needle)) report(`${gameFile}：声音里缺少${why}（找不到 ${needle}）。`);
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

@@ -2552,7 +2552,17 @@ function riderIK(r) { // two-bone reach for each leg: the ankle goes over its pe
 // ------------------------------------------------------------------ audio (procedural)
 const AU = {
   ac: null, master: null, music: null, sfx: null, on: store.get('sound', true), next: 0, step: 0,
-  init() { if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const ac = this.ac = new AC(); this.master = ac.createGain(); this.master.gain.value = this.on ? .9 : 0; this.master.connect(ac.destination); this.music = ac.createGain(); this.music.gain.value = .3; this.sfxG = ac.createGain(); this.sfxG.gain.value = .6; const d = ac.createDelay(1); d.delayTime.value = .36; const fb = ac.createGain(); fb.gain.value = .35; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2000; d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(this.master); this.music.connect(this.master); this.music.connect(d); this.sfxG.connect(this.master); this.sfxG.connect(d); this.next = ac.currentTime + .1; },
+  init() { if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const ac = this.ac = new AC(); this.master = ac.createGain(); this.master.gain.value = this.on ? .9 : 0; this.master.connect(ac.destination); this.music = ac.createGain(); this.music.gain.value = .34; this.sfxG = ac.createGain(); this.sfxG.gain.value = .6;
+    // a room for the music to sound in: a soft hall made from decaying noise, and a faint echo behind it
+    const len = Math.ceil(ac.sampleRate * 2.6), ir = ac.createBuffer(2, len, ac.sampleRate); for (let c = 0; c < 2; c++) { const ch = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { const tt = i / len; lp += ((Math.random() * 2 - 1) - lp) * (.55 - tt * .4); ch[i] = lp * Math.pow(1 - tt, 2.6) * (i < 400 ? i / 400 : 1); } }
+    const hall = ac.createConvolver(); hall.buffer = ir; const wet = ac.createGain(); wet.gain.value = .5; hall.connect(wet); wet.connect(this.master); this.hall = hall;
+    const d = ac.createDelay(1); d.delayTime.value = .36; const fb = ac.createGain(); fb.gain.value = .22; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800; const dg = ac.createGain(); dg.gain.value = .35; d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(dg); dg.connect(this.master);
+    this.music.connect(this.master); this.music.connect(hall); this.music.connect(d); this.sfxG.connect(this.master); this.sfxG.connect(d); const sh = ac.createGain(); sh.gain.value = .3; this.sfxG.connect(sh); sh.connect(hall);
+    // the air of the place: wind that rises with speed, the tyres on the road; crickets and birds are scheduled with the music
+    const nb = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), nd = nb.getChannelData(0); { let l = 0; for (let i = 0; i < nd.length; i++) { l += ((Math.random() * 2 - 1) - l) * .2; nd[i] = l * 2.4; } }
+    const loop = (type, f, q) => { const src = ac.createBufferSource(); src.buffer = nb; src.loop = true; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ac.createGain(); g.gain.value = 0; src.connect(fl); fl.connect(g); g.connect(this.master); src.start(); return { fl, g }; };
+    this.wind = loop('bandpass', 500, .6); this.road = loop('lowpass', 170, .4);
+    this.next = ac.currentTime + .1; },
   setOn(v) { this.on = v; store.set('sound', v); if (this.master) this.master.gain.setTargetAtTime(v ? .9 : 0, this.ac.currentTime, .05); },
   tone(f, when, dur, type, vol, dest, slide) { const ac = this.ac, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, when); if (slide) o.frequency.exponentialRampToValueAtTime(slide, when + dur); g.gain.setValueAtTime(.0001, when); g.gain.exponentialRampToValueAtTime(vol, when + .015); g.gain.exponentialRampToValueAtTime(.0001, when + dur); o.connect(g); g.connect(dest || this.sfxG); o.start(when); o.stop(when + dur + .05); },
   noise(when, dur, vol, freq) { const ac = this.ac, len = Math.ceil(ac.sampleRate * dur), b = ac.createBuffer(1, len, ac.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len); const s = ac.createBufferSource(); s.buffer = b; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; const g = ac.createGain(); g.gain.value = vol; s.connect(f); f.connect(g); g.connect(this.sfxG); s.start(when); },
@@ -2575,15 +2585,41 @@ const AU = {
     else if (name === 'secret') { [0, 3, 7, 10, 14].forEach((st, i) => this.tone(this.mt(69 + st), n + i * .09, 1.1, 'sine', .09)); this.tone(this.mt(45), n, 1.5, 'triangle', .06); }
     else if (name === 'open') { [0, 5, 9, 12].forEach((s, i) => this.tone(this.mt(72 + s), n + i * .15, 1.2, 'sine', .12)); }
   },
+  // instruments: a soft keyboard (a few decaying partials), a warm pad (two detuned saws behind a filter) and a singing voice with a little vibrato
+  keys(m, when, dur, vol) { const f = this.mt(m); [[1, 1], [2, .32], [3, .1], [4.02, .04]].forEach(([h, a]) => this.tone(f * h, when, dur / (h * .5 + .5), 'sine', vol * a, this.music)); },
+  pad(notes, when, dur, vol) { const ac = this.ac, fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 850; const g = ac.createGain(); g.gain.setValueAtTime(.0001, when); g.gain.linearRampToValueAtTime(vol, when + dur * .35); g.gain.setValueAtTime(vol, when + dur * .7); g.gain.linearRampToValueAtTime(.0001, when + dur * 1.25); fl.connect(g); g.connect(this.music);
+    for (const m of notes) for (const dt of [-7, 7]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = this.mt(m); o.detune.value = dt; o.connect(fl); o.start(when); o.stop(when + dur * 1.3); } },
+  sing(m, when, dur, vol) { const ac = this.ac, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), fl = ac.createBiquadFilter(), lfo = ac.createOscillator(), lg = ac.createGain(); o.type = 'triangle'; o2.type = 'sine'; o.frequency.value = this.mt(m); o2.frequency.value = this.mt(m) * 2; lfo.frequency.value = 5.2; lg.gain.setValueAtTime(0, when); lg.gain.linearRampToValueAtTime(this.mt(m) * .006, when + Math.min(dur, .5)); lfo.connect(lg); lg.connect(o.frequency); fl.type = 'lowpass'; fl.frequency.value = 2400;
+    g.gain.setValueAtTime(.0001, when); g.gain.linearRampToValueAtTime(vol, when + .05); g.gain.setTargetAtTime(vol * .6, when + .08, dur * .4); g.gain.setTargetAtTime(.0001, when + dur, .12); const g2 = ac.createGain(); g2.gain.value = .25; o.connect(fl); o2.connect(g2); g2.connect(fl); fl.connect(g); g.connect(this.music); for (const n of [o, o2, lfo]) { n.start(when); n.stop(when + dur + .7); } },
+  // each painting has its own tune: written once from its name (the same every visit), eight bars over its four chords, in its own key and at its own pace
+  song(p) {
+    if (this.songs?.[p.id]) return this.songs[p.id]; const cfg = { starry: [62, 76], wheat: [62, 80], sunflowers: [67, 100], rhone: [67, 70], cafe: [65, 94], almond: [62, 86] }[p.id] || [p.music[0], 84], tonic = cfg[0] % 12;
+    let sd = 0; for (const ch of p.id) sd = (sd * 31 + ch.charCodeAt(0)) >>> 0; const rnd2 = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const MAJ = [0, 2, 4, 5, 7, 9, 11], deg = (m) => { const pc = ((m - tonic) % 12 + 12) % 12; let k = MAJ.indexOf(pc); if (k < 0) k = MAJ.indexOf(pc - 1); return Math.max(0, k); }, note = (d) => 60 + tonic + Math.floor(d / 7) * 12 + MAJ[((d % 7) + 7) % 7];
+    const chord = (root) => { const d0 = deg(root), base = note(d0) - 60 - tonic; return [0, 2, 4].map((k) => root + (note(d0 + k) - 60 - tonic - base)); };
+    const RH = [[1, 0, 1, 0, 1, 1, 0, 0], [1, 0, 0, 1, 1, 0, 1, 0], [1, 1, 0, 1, 0, 0, 1, 0], [1, 0, 1, 1, 0, 1, 0, 0], [1, 0, 0, 0, 1, 0, 1, 1]];
+    const bars = []; let d = 7 + deg(p.music[0]) + 2; const motif = [RH[(rnd2() * 5) | 0], RH[(rnd2() * 5) | 0]];
+    for (let b = 0; b < 8; b++) { const root = p.music[b % p.music.length], cd = deg(root), tones = [cd, cd + 2, cd + 4, cd + 7, cd + 9], rh = b === 7 ? [1, 0, 0, 0, 0, 0, 0, 0] : b === 3 ? [1, 0, 1, 0, 1, 0, 0, 0] : motif[b % 2], bar = [];
+      if (b === 4) d = bars[0][0][1]; // the second half begins as the first did, so the tune is remembered
+      for (let k = 0; k < 8; k++) { if (!rh[k]) continue; if (k === 0) { let best = tones[0], bd = 99; for (const tn of tones) for (const oc of [0, 7]) { const c = tn + oc; if (Math.abs(c - d) < bd && c >= 7 && c <= 18) { bd = Math.abs(c - d); best = c; } } d = b === 7 ? 7 + (deg(p.music[0]) === 0 ? 7 : deg(p.music[0])) : best; } else { const stp = rnd2(); d += stp < .38 ? 1 : stp < .76 ? -1 : stp < .88 ? 2 : -2; d = clamp(d, 6, 19); }
+        let ln = 1; while (k + ln < 8 && !rh[k + ln]) ln++; bar.push([k, d, ln, note(d) - 12]); }
+      bars.push(bar); }
+    return (this.songs ||= {})[p.id] = { bpm: cfg[1], bars, chord, swing: p.id === 'cafe' || p.id === 'sunflowers' ? .12 : 0 }; },
   tick(p, playing) {
-    if (!this.ac || !this.on) return; const ac = this.ac, spb = 60 / 88 / 2;
-    if (this.next < ac.currentTime - .3) this.next = ac.currentTime + .05; // after a pause or mute, don't replay missed notes
-    while (this.next < ac.currentTime + .25) {
-      const roots = p.music, bar = Math.floor(this.step / 8) % roots.length, root = roots[bar], pos = this.step % 8, when = this.next;
-      const minor = root === 57 || root === 59, ch = minor ? [0, 3, 7, 12, 15] : [0, 4, 7, 12, 16];
-      if (pos === 0) { this.tone(this.mt(root - 24), when, spb * 7.5, 'sine', .2, this.music); this.tone(this.mt(root - 12), when, spb * 6, 'triangle', .05, this.music); }
-      this.tone(this.mt(root + ch[[0, 2, 1, 3, 2, 4, 3, 1][pos]]), when, spb * 2.4, 'triangle', .06, this.music);
-      if (playing && (pos === 3 || pos === 6) && Math.random() < .5) this.tone(this.mt(root + 12 + pick([0, 2, 4, 7, 9, 12])), when, spb * 3, 'sine', .05, this.music);
+    if (!this.ac) return; const ac = this.ac, n = ac.currentTime;
+    { const w = typeof W !== 'undefined' && W, sp = playing && typeof P !== 'undefined' ? Math.abs(P.speed) : 0, air = playing && P && !P.onGround, on = this.on && playing; // the air and the road follow how he is moving
+      this.wind.g.gain.setTargetAtTime(on ? .01 + sp * .0015 + (air ? .025 : 0) : this.on ? .008 : 0, n, .4); this.wind.fl.frequency.setTargetAtTime(380 + sp * 22 + (air ? 300 : 0), n, .4); this.road.g.gain.setTargetAtTime(on && !air && !P.walk ? Math.min(.055, sp * .0035) : 0, n, .12); this.road.fl.frequency.setTargetAtTime(w && (w.st.feature === 'village' || w.st.feature === 'cafe') ? 230 : 140, n, .3); }
+    if (!this.on) return; const sg = this.song(p), spb = 60 / sg.bpm / 2;
+    if (this.next < n - .3) this.next = n + .05; // after a pause or mute, don't replay missed notes
+    while (this.next < n + .25) {
+      const roots = p.music, barN = Math.floor(this.step / 8), root = roots[barN % roots.length], pos = this.step % 8, when = this.next + (pos % 2 ? sg.swing * spb : 0), ch = sg.chord(root), cyc = Math.floor(barN / 8) % 4;
+      if (pos === 0) { this.tone(this.mt(root - 24), when, spb * 7.5, 'sine', .17, this.music); this.pad([ch[0] - 12, ch[1], ch[2], ch[0] + 12], when, spb * 8, cyc === 0 ? .012 : .017); }
+      if (cyc !== 0 || pos % 2 === 0) this.keys([ch[0], ch[1], ch[2], ch[0] + 12, ch[1] + 12][[0, 2, 1, 3, 2, 4, 3, 1][pos]], when, spb * 3.2, pos === 0 ? .07 : .045); // the keyboard: thinner in the opening pass
+      if (cyc === 1 || cyc === 2) for (const [k, , ln, m] of sg.bars[barN % 8]) if (k === pos) this.sing(m + (cyc === 2 && barN % 8 >= 4 ? 12 : 0), when, spb * ln * .92, .055); // the tune, sung twice (the second time lifting an octave at the end), then resting
+      if (cyc === 3 && playing && (pos === 3 || pos === 6) && Math.random() < .5) this.keys(ch[(Math.random() * 3) | 0] + 24, when, spb * 3, .035);
+      if (playing && typeof W !== 'undefined' && W) { // small lives around him: crickets by night, a bird now and then by day
+        if (W.st.night) { if (pos === 2 && Math.random() < .55) for (let k = 0; k < 3; k++) this.tone(4300 + Math.random() * 200, when + k * .055, .03, 'sine', .011, this.sfxG); }
+        else if (pos === 5 && Math.random() < .16) { const f0 = 2400 + Math.random() * 1400; for (let k = 0, q = 2 + ((Math.random() * 3) | 0); k < q; k++) this.tone(f0 * (1 + k * .06), when + k * .11, .08, 'sine', .018, this.sfxG, f0 * (1.25 + Math.random() * .3)); } }
       this.next += spb; this.step++;
     }
   }
@@ -4022,4 +4058,4 @@ async function boot() {
   Promise.all(paintImgs.map((r) => r.p)).then(() => buildGallery());
 }
 boot().catch((err) => { console.error(err); try { fatal(err); } catch (e) { /* the 2D link is now showing */ } });
-window.__swc = { THREE, paintable, renderer, scene, P, post, PAINT, input, pct: () => paintPct(), get time() { return worldT; }, camera, completeWorld, finishRide, get state() { return state; }, get W() { return W; }, get rider() { return rider; }, get gal() { return GAL; }, get walker() { return walker; }, poseWalker, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; }, get audio() { return { ctx: AU.ac && AU.ac.state, on: AU.on, silentTrack: unmute.el ? !unmute.el.paused : null }; } };
+window.__swc = { THREE, AU, paintable, renderer, scene, P, post, PAINT, input, pct: () => paintPct(), get time() { return worldT; }, camera, completeWorld, finishRide, get state() { return state; }, get W() { return W; }, get rider() { return rider; }, get gal() { return GAL; }, get walker() { return walker; }, poseWalker, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; }, get audio() { return { ctx: AU.ac && AU.ac.state, on: AU.on, silentTrack: unmute.el ? !unmute.el.paused : null }; } };

@@ -602,6 +602,13 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!/@media \(orientation: landscape\) and \(min-width: 900px\) \{\s*#menu \{/.test(css) || !css.includes('#menu .menu-body { align-self: flex-start;')) report('style.css：宽屏首页的文字要靠左（#menu .menu-body align-self: flex-start），把右半边留给主角。');
 }
 
+// 开头三十秒：一次只教一件事。画作自己的提示不在第一次骑行出现；小画框的提示等他会骑、会收星光之后再出。
+{
+  const g = read(gameFile) ?? '';
+  if (/setTimeout\(\(\) => \{ if \(state === 'play' && W && W\.i === i\) toast\(p\.tip\[lang\]/.test(g) || !g.includes("store.get('rides', 0) > 1 && !seen.includes(p.id)")) report(`${gameFile}：画作提示（p.tip）不能一开局就弹，第一次骑行不出，每幅画只出一次。`);
+  if (!g.includes("if (this.t > 16 || this.seen.has('star')) for (const k of W.lore)")) report(`${gameFile}：小画框的提示要等开局 16 秒后或学会收星光后再出，开头一次只教一件事。`);
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

@@ -3068,7 +3068,8 @@ function playIntro(i) {
   $('#introGoal').textContent = t('goal')(W.houses.length) + (p.lore ? ' · ' + t('loreGoal')(p.lore.length) : '');
   el.intro.classList.remove('run'); void el.intro.offsetWidth; el.intro.classList.add('run');
   const un = store.get('unlocked', []); if (!un.includes(p.id)) { un.push(p.id); store.set('unlocked', un); newlyUnlocked.push(p.title[lang]); }
-  setTimeout(() => { if (state === 'play' && W && W.i === i) toast(p.tip[lang], 3000); }, 3400);
+  const rid = rideId, seen = store.get('tipSeen', []); // the painting's own tip waits until he knows the basics: never on a first ride, once per painting, and only after the title card has gone
+  if (store.get('rides', 0) > 1 && !seen.includes(p.id)) setTimeout(() => { if (state === 'play' && rid === rideId && W && W.i === i) { toast(p.tip[lang], 3600); seen.push(p.id); store.set('tipSeen', seen); } }, 9000);
 }
 
 // ------------------------------------------------------------------ flow
@@ -3097,7 +3098,7 @@ const coach = {
     if (P.unstick > 0) this.say('stuck', t(key ? 'coachStuckKey' : 'coachStuck'), 4200);
     if (this.seen.has('star') && P.energy > .45 && !P.flying) { this.flyAt += dt; if (this.flyAt > 40) this.say('fly', t(key ? 'coachFlyKey' : 'coachFly'), 5200); }
     if (P.flying) this.seen.add('fly');
-    for (const k of W.lore) if (!k.got && !k.air && k.lo.at !== 'sky' && (k.x - P.x) ** 2 + (k.z - P.z) ** 2 < 26 * 26) { this.say('lore', t('coachLore'), 4200); break; }
+    if (this.t > 16 || this.seen.has('star')) for (const k of W.lore) if (!k.got && !k.air && k.lo.at !== 'sky' && (k.x - P.x) ** 2 + (k.z - P.z) ** 2 < 26 * 26) { this.say('lore', t('coachLore'), 4200); break; }
     if (shopNear) this.seen.add('shop'); else if (this.t > 20) for (const sh of W.shops) if ((sh.stand.x - P.x) ** 2 + (sh.stand.z - P.z) ** 2 < 24 * 24) { this.say('shop', t('coachShop'), 3600); break; }
   }
 };
@@ -3107,7 +3108,7 @@ async function startGame(from = 0) {
   AU.init();
   hide(el.menu); hide(el.over); hide(el.pause); hide(el.how); hide(el.gallery);
   if (W && W.won) W.won.ride = null;
-  score = 0; gifts = 0; delivered = 0; housesLit = 0; worldsCrossed = 0; newlyUnlocked = []; night = 1; worldIdx = from; streak = 0; worldT = 0; rideId++; coach.reset(from); dailyHello(from);
+  score = 0; gifts = 0; delivered = 0; housesLit = 0; worldsCrossed = 0; newlyUnlocked = []; night = 1; worldIdx = from; streak = 0; worldT = 0; rideId++; coach.reset(from); dailyHello(from); store.set('rides', store.get('rides', 0) + 1);
   P.carry = 0; P.energy = .6; P.cap = 12; resetWalk(); setTimeout(loadWalker, 5000);
   loadWorld(from); // a fresh world each ride: townsfolk, constellation and gifts all start over (collected cards and secrets are kept)
   swingT = -2.4;

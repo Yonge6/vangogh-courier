@@ -595,6 +595,13 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   for (const id of ['daily', 'dailyK', 'dailyT', 'dailyDays', 'mCol']) if (!html.includes(`id="${id}"`)) report(`${htmlFile}：缺少 #${id}，主菜单的今日委托和收藏进度会显示不出来。`);
 }
 
+// 首页：主角要露在空处（宽屏在右半边、竖屏在标题下面），不能被按钮挡住；镜头切到首页时直接切，不穿房子飞过去。
+{
+  const g = read(gameFile) ?? '', css = read('style.css') ?? '';
+  if (!g.includes("if (state === 'menu' && W && W.village) { // the title shot")) report(`${gameFile}：首页要用专门的标题镜头（updateCamera 里 state === 'menu' 那一段），否则主角会被按钮挡住。`);
+  if (!/@media \(orientation: landscape\) and \(min-width: 900px\) \{\s*#menu \{/.test(css) || !css.includes('#menu .menu-body { align-self: flex-start;')) report('style.css：宽屏首页的文字要靠左（#menu .menu-body align-self: flex-start），把右半边留给主角。');
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

@@ -3837,6 +3837,13 @@ function updateCamera(dt) {
     camPos.lerp(tmpV.set(sh.stand.x + sh.out[0] * 1.6 + sh.out[1] * 5.2, sh.y + 2.7, sh.stand.z + sh.out[1] * 1.6 - sh.out[0] * 5.2), k2); camLook.lerp(tmpV.set(sh.door.x, sh.y + 3.1, sh.door.z), k2);
     camera.position.copy(camPos); camera.lookAt(camLook); W.sky.position.x = P.x; W.sky.position.z = P.z; return;
   }
+  if (state === 'menu' && W && W.village) { // the title shot: he rides in the open part of the frame (to the right on a wide screen, below the title on a tall one) under a wide sky
+    const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw), rx = fz, rz = -fx /* (rx, rz) points to his left */, side = portrait ? .6 : 3.3, bk = portrait ? 9.5 : 7.4; let tx = P.x - fx * bk + rx * side, tz = P.z - fz * bk + rz * side;
+    const ok = camClear(P.x, P.z, tx - P.x, tz - P.z, Math.hypot(tx - P.x, tz - P.z)), dd = Math.hypot(tx - P.x, tz - P.z); tx = P.x + (tx - P.x) * ok / dd; tz = P.z + (tz - P.z) * ok / dd;
+    const far = Math.hypot(camPos.x - tx, camPos.z - tz) > 14, k = far ? 1 : clamp(dt * 2.2, 0, 1); camPos.x = lerp(camPos.x, tx, k); camPos.z = lerp(camPos.z, tz, k); camPos.y = lerp(camPos.y, Math.max(P.y + (portrait ? 2.1 : 1.7), height(tx, tz) + 1.2), k); // coming from elsewhere, the shot is cut to, never flown to through the houses
+    { const ex = camPos.x - P.x, ez = camPos.z - P.z, ed = Math.hypot(ex, ez), eo = ed > .01 ? camClear(P.x, P.z, ex, ez, ed) : ed; if (eo < ed) { camPos.x = P.x + ex * eo / ed; camPos.z = P.z + ez * eo / ed; } if (far) camLook.set(P.x + fx * 8 + rx * (portrait ? 0 : 2), P.y + (portrait ? .9 : 4.4), P.z + fz * 8 + rz * (portrait ? 0 : 2)); }
+    camLook.lerp(tmpV.set(P.x + fx * 8 + rx * (portrait ? 0 : 2), P.y + (portrait ? .9 : 4.4), P.z + fz * 8 + rz * (portrait ? 0 : 2)), clamp(dt * 3, 0, 1)); camera.position.copy(camPos); camera.lookAt(camLook);
+    { const f = portrait ? 76 : 56; if (Math.abs(camera.fov - f) > .05) { camera.fov = f; camera.updateProjectionMatrix(); } } W.sky.position.x = P.x; W.sky.position.z = P.z; return; }
   swingT += dt; const sw = swingT < 3 ? (1 - smooth(0, 3, swingT)) * Math.PI * .94 : 0, cy = P.yaw + sw, bk0 = back * (1 - .28 * Math.sin(Math.min(sw, Math.PI)));
   let tx = P.x - Math.sin(cy) * bk0, tz = P.z - Math.cos(cy) * bk0;
   if (sw > .01) { if (W) { const ok = camClear(P.x, P.z, tx - P.x, tz - P.z, bk0); if (ok < bk0) { tx = P.x + (tx - P.x) * ok / bk0; tz = P.z + (tz - P.z) * ok / bk0; } } camPos.set(tx, Math.max(P.y + 2.2, height(tx, tz) + 1.4), tz); camLook.set(P.x, P.y + 2.6, P.z); camera.position.copy(camPos); camera.lookAt(camLook); if (W) { W.sky.position.x = P.x; W.sky.position.z = P.z; } return; }

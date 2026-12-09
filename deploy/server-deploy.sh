@@ -14,6 +14,14 @@ CONF=/etc/nginx/conf.d/$D.conf
 WEBROOT=/var/www/letsencrypt
 CERT=/etc/letsencrypt/live/$D/fullchain.pem
 
+# 0. the leaderboard service (its own user, data in /var/lib/swirlstar-lb; see server/leaderboard/install.sh)
+if [ -n "$MAIN" ]; then
+  LB=$(mktemp -d)
+  curl -fsSL --retry 3 "https://codeload.github.com/Yonge6/vangogh-courier/tar.gz/$MAIN" | tar xz -C "$LB" --strip-components=1 --wildcards '*/server/leaderboard/*'
+  bash "$LB/server/leaderboard/install.sh"
+  rm -rf "$LB"
+fi
+
 # 1. files: a fresh release dir, then switch the symlink
 TMP=$(mktemp -d)
 curl -fsSL --retry 3 "https://codeload.github.com/Yonge6/vangogh-courier/tar.gz/$SHA" -o "$TMP/site.tgz"
@@ -25,13 +33,9 @@ test -d "$REL/assets/paintings" || { echo "missing assets/paintings"; exit 1; }
 chmod -R a+rX "$REL"
 ln -sfn "$REL" "/srv/wonderelian/$D"
 
-# 1b. the leaderboard service (its own user, data in /var/lib/swirlstar-lb; see server/leaderboard/install.sh)
-if [ -n "$MAIN" ]; then
-  LB=$(mktemp -d)
-  curl -fsSL --retry 3 "https://codeload.github.com/Yonge6/vangogh-courier/tar.gz/$MAIN" | tar xz -C "$LB" --strip-components=1 --wildcards '*/server/leaderboard/*'
-  bash "$LB/server/leaderboard/install.sh"
-  rm -rf "$LB"
-fi
+# the leaderboard route only while its service runs (no access log there: the privacy policy promises no stored IPs)
+LB_ROUTE=""
+if systemctl is-active --quiet swirlstar-lb; then LB_ROUTE="    location ^~ /api/lb/ { proxy_pass http://127.0.0.1:8797; proxy_set_header Host \$host; proxy_set_header X-Real-IP \$remote_addr; access_log off; client_max_body_size 16k; proxy_connect_timeout 3s; proxy_read_timeout 10s; }"; fi
 
 # 2. nginx: plain http first (for the certificate challenge), https once the certificate exists
 http_block="server {
@@ -55,7 +59,7 @@ https_block="server {
     gzip_types text/css text/javascript application/javascript application/json image/svg+xml model/gltf-binary application/octet-stream;
     add_header X-Content-Type-Options nosniff always;
     location / { try_files \$uri \$uri/ =404; }
-    location ^~ /api/lb/ { proxy_pass http://127.0.0.1:8797; proxy_set_header Host \$host; proxy_set_header X-Real-IP \$remote_addr; client_max_body_size 16k; proxy_connect_timeout 3s; proxy_read_timeout 10s; }
+$LB_ROUTE
     location ~* \\.(js|css|html)\$ { add_header Cache-Control \"no-cache\"; add_header X-Content-Type-Options nosniff always; }
     location ^~ /assets/ { expires 7d; }
     location ^~ /vendor/ { expires 30d; }
@@ -74,6 +78,7 @@ reload
 # 3. check what visitors get
 # (checked from outside: the server's own resolver/CA bundle made a local curl check fail with exit 60 on the first run)
 curl -sS -o /dev/null -w "https %{http_code}\n" "https://$D/" || echo "https check skipped: open https://$D/ in a browser"
+if [ -n "$LB_ROUTE" ]; then curl -sS -o /dev/null -w "leaderboard %{http_code}\n" "https://$D/api/lb/health" || echo "leaderboard check skipped"; else echo "leaderboard: not installed (pass the main commit to install it)"; fi
 echo "live: $REL"
 ls -1d /srv/wonderelian/releases/star-* | tail -5
 df -h / | tail -1

@@ -3022,11 +3022,12 @@ function lbDone(r) {
   if (LB.token) lbSend(r).then((res) => { if (res && state === 'play') bannerLater(t('rank'), `${lbLabel(r)} · ${t('rankTime')(lbTime(r.ms))} · ${lbRankLine(r, res)}`); });
   else bannerLater(t('rank'), `${lbLabel(r)} · ${t('rankTime')(lbTime(r.ms))} · ${t('rankPending')}`);
 }
+const lbFresh = (k) => { const d = new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100), n = new Date(); n.setHours(0, 0, 0, 0); return Math.abs(Math.round((d - n) / 864e5)) <= 1; }; // the server takes a result only within a day of its date
 function lbKeep(r, on) { // results waiting for the server survive a reload or a lost connection; sent again at the next start (only while the player is in, only for a week)
-  const k = (x) => `${x.board}|${x.painting}|${x.day}|${x.ms}`, q = rawGet('lbPending', []).filter((x) => k(x) !== k(r) && Math.abs(x.day - dayKey()) < 7);
+  const k = (x) => `${x.board}|${x.painting}|${x.day}|${x.ms}`, q = rawGet('lbPending', []).filter((x) => k(x) !== k(r) && lbFresh(x.day));
   if (on) q.push({ board: r.board, painting: r.painting, day: r.day, n: r.n, ms: r.ms, events: r.events }); store.set('lbPending', q.slice(-10)); }
-async function lbRetry() { if (!LB_BASE || !rawGet('lbToken', null)) return; for (const r of rawGet('lbPending', [])) { if (!LB.runs.some((x) => x.board === r.board && x.painting === r.painting && x.day === r.day && x.ms === r.ms)) await lbSend({ ...r, rid: -1 }); } }
-const lbRankLine = (r, res) => r.board === 'paint' && res.week ? t('rankWeekGot')(res.week.rank, res.week.total) : t('rankGot')(res.rank, res.total);
+async function lbRetry() { if (!LB_BASE || !rawGet('lbToken', null)) return; for (const r of rawGet('lbPending', []).filter((x) => lbFresh(x.day))) { if (!LB.runs.some((x) => x.board === r.board && x.painting === r.painting && x.day === r.day && x.ms === r.ms)) await lbSend({ ...r, rid: -1 }); } }
+const lbRankLine = (r, res) => r.board === 'paint' && res.week ? (res.week.rank ? t('rankWeekGot')(res.week.rank, res.week.total) : '') : res.rank ? t('rankGot')(res.rank, res.total) : '';
 async function lbSend(r) {
   LB.token = rawGet('lbToken', null); // another tab may have stopped sending
   if (!LB_BASE || !LB.token) return null;
@@ -3045,7 +3046,7 @@ function lbJoin(rename) { // the name card: a name made of two words from the pa
   $('#joinGo').onclick = async () => {
     if (!LB.token) { const b = new Uint8Array(16); crypto.getRandomValues(b); LB.token = [...b].map((x) => x.toString(16).padStart(2, '0')).join(''); store.set('lbToken', LB.token); }
     LB.name = nm; store.set('lbName', nm); hide(box);
-    const send = LB.runs.filter((r) => !r.res); for (const r of send) await lbSend(r);
+    const send = LB.runs.filter((r) => !r.res && (r.rid === rideId - 1 || r.rid === rideId)); for (const r of send) await lbSend(r); // only the rides on this result page: ones skipped earlier stay unsent
     if (rename && !send.length && LB.last) await lbSend(LB.last); // a new name shows once something is sent under it
     if (state === 'over') lbOverCard(); openRank(LB.runs[LB.runs.length - 1]);
   };
@@ -3056,7 +3057,7 @@ function lbOverCard() { // the result card: this ride's races, with their places
   for (const r of runs) { const row = document.createElement('div'); row.className = 'or-row'; const a = document.createElement('span'); a.textContent = lbLabel(r); const b = document.createElement('b'); b.textContent = lbTime(r.ms); const c = document.createElement('em'); c.textContent = r.res ? lbRankLine(r, r.res) : r.fail && LB.token ? t('rankFail') : ''; row.append(a, b, c); box.appendChild(row); }
   const go = document.createElement('button'); go.className = 'btn'; go.type = 'button'; go.textContent = LB.token ? t('rank') : t('rankJoinGo'); go.onclick = () => { if (LB.token) openRank(runs[runs.length - 1]); else lbJoin(false); }; box.appendChild(go); show(box); }
 async function openRank(focus) { // the board: today's errand, or one painting this week / all time
-  if (!LB_BASE) return; const box = $('#rank'); const d = daily();
+  if (!LB_BASE) return; LB.token = rawGet('lbToken', null); const box = $('#rank'); const d = daily();
   LB.view = focus ? { board: focus.board, painting: focus.painting, period: 'week' } : LB.view || { board: 'daily', painting: PAINTINGS[d.i].id, period: 'week' };
   const v = LB.view, tabs = $('#rankTabs'); tabs.innerHTML = '';
   const tab = (label, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'rk-tab' + (on ? ' on' : ''); b.textContent = label; b.onclick = fn; tabs.appendChild(b); };
@@ -3067,7 +3068,7 @@ async function openRank(focus) { // the board: today's errand, or one painting t
   const list = $('#rankList'); list.innerHTML = ''; const msg = (m) => { const e = document.createElement('p'); e.className = 'muted rk-msg'; e.textContent = m; list.appendChild(e); };
   const foot = $('#rankFoot'); foot.innerHTML = '';
   if (LB.token) { const me = document.createElement('span'); me.className = 'rk-mine'; me.textContent = lbName(); const rn = document.createElement('button'); rn.type = 'button'; rn.className = 'btn ghost'; rn.textContent = t('rankRename'); rn.onclick = () => lbJoin(true); const lv = document.createElement('button'); lv.type = 'button'; lv.className = 'btn ghost'; lv.textContent = t('rankLeave'); lv.onclick = () => { LB.token = null; store.set('lbToken', null); store.set('lbPending', []); toast(t('rankLeft'), 2600); openRank(); }; foot.append(me, rn, lv); }
-  else if (LB.runs.some((r) => !r.res)) { const j = document.createElement('button'); j.type = 'button'; j.className = 'btn primary'; j.textContent = t('rankJoinGo'); j.onclick = () => lbJoin(false); foot.append(j); }
+  else if (LB.runs.some((r) => !r.res && (r.rid === rideId - 1 || r.rid === rideId))) { const j = document.createElement('button'); j.type = 'button'; j.className = 'btn primary'; j.textContent = t('rankJoinGo'); j.onclick = () => lbJoin(false); foot.append(j); }
   else { const p = document.createElement('p'); p.className = 'muted'; p.textContent = t('rankNoRuns'); foot.append(p); }
   show(box); msg(t('rankLoading')); const want = JSON.stringify(v);
   try { const q = new URLSearchParams({ board: v.board, painting: v.painting, period: v.period, day: v.board === 'daily' ? d.k : dayKey(), limit: 50 });

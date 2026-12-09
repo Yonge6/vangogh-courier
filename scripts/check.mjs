@@ -641,7 +641,7 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!/async function lbSend\(r\) \{\n  LB\.token = rawGet\('lbToken', null\);[^\n]*\n  if \(!LB_BASE \|\| !LB\.token\) return null;/.test(g)) report(`${gameFile}：每次上传成绩前都要从 localStorage 重新读 lbToken（别的标签页可能已经停止上传），没上榜不能联网。`);
   if (!g.includes('lbKeep(r, true);') || !g.includes('lbKeep(r, false);') || !g.includes('setTimeout(lbRetry,')) report(`${gameFile}：没收到服务器确认的成绩要存进 lbPending，下次打开时补传，确认后再删。`);
   const dep = read('deploy/server-deploy.sh') ?? '';
-  if (!/location \^~ \/api\/lb\/ \{ proxy_pass http:\/\/127\.0\.0\.1:8797;/.test(dep)) report('deploy/server-deploy.sh：发布脚本会重写 nginx 配置，必须带上 /api/lb/ 转到 127.0.0.1:8797 的规则，不然上线后排行榜是 404。');
+  if (!/location \^~ \/api\/lb\/ \{ proxy_pass http:\/\/127\.0\.0\.1:8797;[^}]*access_log off;/.test(dep) || dep.indexOf('install.sh') > dep.indexOf('ln -sfn')) report('deploy/server-deploy.sh：发布脚本会重写 nginx 配置，必须带上 /api/lb/ 转到 127.0.0.1:8797 的规则，不然上线后排行榜是 404；这条规则要关掉访问日志（隐私政策承诺不存 IP），服务要在切换网站之前装好。');
   if (!g.includes('setHouseLit(h, true); lbLit(rx, rz);')) report(`${gameFile}：点亮小屋时要调用 lbLit 记下时间和位置，不然排行榜的成绩无法核对。`);
   if (!g.includes('worldT = 0; streak = 0; lbVisit();')) report(`${gameFile}：进入每幅画时要调用 lbVisit 重新开始计时。`);
   for (const k of ['LB_A', 'LB_B']) { const m = g.match(new RegExp(`const ${k} = \\{ zh: \\[([^\\]]*)\\],\\s*en: \\[([^\\]]*)\\]`)); const n = m ? m.slice(1).map((x) => x.split(',').length) : []; if (n[0] !== 24 || n[1] !== 24) report(`${gameFile}：${k} 词表中英文都要正好 24 个词（服务器只认 0–23），现在是 ${n.join('/') || '找不到'}。`); }

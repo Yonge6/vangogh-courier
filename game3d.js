@@ -80,6 +80,7 @@ const T = {
     vortexRide: '坐上星涡起飞！', vortexOut: '飞出星涡', meteorSeen: '快抬头，流星划过啦！飞进星尾许个愿', wishK: '流星许愿', wishes: () => ['愿今晚的每扇窗都亮着', '愿画里的人都做个好梦', '愿星星永远这么近', '愿向日葵明天开得更大', '愿提奥收到我的信'], constK: '星座连成了', const_sunflower: '天上出现了一朵用星星画的向日葵 +120', const_dipper: '连成了北斗七星，就是梵高画在罗纳河上的那把勺子 +120',
     loreKicker: '画里的知识', loreCount: (n, t2) => `已收集 ${n} / ${t2}`, loreGoal: (n) => `找到画里的 ${n} 个小画框`, loreLocked: '还没找到，去画里找找看', loreGo: '继续骑行',
     shopEnter: '下车逛逛', shopBack: '回到街上', shopBackPath: '回到路上', shopOpen: '在新窗口打开', shopEmpty: '这间店铺还空着，等一个好品牌入驻。', shopGallery: '六幅画都挂在这里，点开看每幅画背后的故事。', shopLoading: '正在开门…', shopGet: 'App Store 下载', rentK: '招租中', rentT: '让你的品牌住进画里', rentText: '长街上的门面，骑过这条街的玩家都能看见。', rentTextPath: '画里小路边的一个摊位，骑过这里的玩家都能看见。', rentList: () => ['店招、橱窗和店内页面都能换成你的品牌', '店里可以直接打开你的网页或小程序', '适合新品发布、联名活动和 App 推广'],
+    dailyK: '今日委托', dailyAsk: (name, n, got) => `去《${name}》点亮 ${n} 间小屋 · ${got}/${n}`, dailyDoneLine: '今日委托已完成，明天有新的', dailyDays: (n) => `已连续 ${n} 天`, dailyGoal: (n) => `在这幅画里点亮 ${n} 间小屋`, dailyDone: (n) => n > 1 ? `完成了 · 已连续 ${n} 天 · +300` : '完成了 · +300', colLore: '知识卡', colSecret: '秘密',
     lvK: '六幅画 · 选一幅出发', mapClose: '点任意处收起', mapHouse: '待点亮的小屋', mapLit: '已点亮', mapShop: '店铺', mapYou: '你', mapTip: '点地图放大', hudScore: '得分', hudStar: '星光', hudHouse: '小屋', hudLore: '知识卡', hudSec: '秘密', soundOn: '声音 开', soundOff: '声音 关', lvLore: '知识', lvLocked: '还没解锁', lvHow: '点亮前一幅画的小屋，穿过金色画框就能来到这里', soonCh: '敬请期待', soonMeta: '还在画', soonLine: '新的画还在路上。', fbAsk: '想骑进哪一幅画？有想法或建议，欢迎在下面找我。', fbK: '联系作者',
     goalStar: '循着箭头，收集星光', goalHouse: (n) => `点亮黑窗小屋 · 还剩 ${n} 间`, goalMore: (n) => `再收 ${n} 颗星光，就能点亮一间小屋`, goalPortal: '穿过金色画框，去下一幅画', goalFull: '篮子满了，快去点亮小屋',
     coachMove: '推左边的摇杆，往前骑', coachMoveKey: '按 W 或 ↑ 前进，A / D 转弯', coachStar: '攒够 5 颗星光了，骑到黑窗小屋旁就能点亮', coachFly: '星光也是飞行能量：按住右下按钮飞起来', coachFlyKey: '星光也是飞行能量：按住空格飞起来', coachLore: '附近有一幅小画框，骑过去看看画里的故事', coachShop: '路边的店铺，可以下车进去逛逛', coachStuck: '卡住了？往后拉摇杆倒车，再转弯', coachStuckKey: '卡住了？按 S 或 ↓ 倒车，再转弯',
@@ -124,6 +125,7 @@ const T = {
     vortexRide: 'Riding the star vortex!', vortexOut: 'Out of the vortex', meteorSeen: 'Look up: a shooting star! Fly through its tail to make a wish', wishK: 'A wish on a falling star', wishes: () => ['May every window glow tonight', 'May everyone in the painting sleep well', 'May the stars stay this close', 'May the sunflowers bloom bigger tomorrow', 'May Theo get my letter'], constK: 'Constellation complete', const_sunflower: 'A sunflower drawn in stars appears in the sky +120', const_dipper: 'The Plough, joined: the ladle he painted over the Rhône +120',
     loreKicker: 'Inside the painting', loreCount: (n, t2) => `Collected ${n} / ${t2}`, loreGoal: (n) => `find the ${n} little frames`, loreLocked: 'Not found yet: look inside the painting', loreGo: 'Ride on',
     shopEnter: 'Step inside', shopBack: 'Back to the street', shopBackPath: 'Back to the path', shopOpen: 'Open in a new tab', shopEmpty: 'This shop is still empty, waiting for a good brand to move in.', shopGallery: 'All six paintings hang here. Tap one for the story behind it.', shopLoading: 'Opening the door…', shopGet: 'Get on the App Store', rentK: 'To let', rentT: 'Put your brand inside the painting', rentText: 'A shopfront on the long street, seen by riders passing by.', rentTextPath: 'A stall beside a path in the painting, seen by riders passing by.', rentList: () => ['Your brand on the sign, the window and inside', 'Open your own web page right in the shop', 'Made for launches, collaborations and app promotion'],
+    dailyK: "Today's errand", dailyAsk: (name, n, got) => `Light ${n} cottages in ${name} · ${got}/${n}`, dailyDoneLine: "Today's errand is done. A new one tomorrow", dailyDays: (n) => `${n} days in a row`, dailyGoal: (n) => `Light ${n} cottages in this painting`, dailyDone: (n) => n > 1 ? `Done · ${n} days in a row · +300` : 'Done · +300', colLore: 'Cards', colSecret: 'Secrets',
     lvK: 'Six paintings · pick where to start', mapClose: 'Tap anywhere to close', mapHouse: 'Dark cottage', mapLit: 'Lit', mapShop: 'Shop', mapYou: 'You', mapTip: 'Tap the map to enlarge', hudScore: 'Score', hudStar: 'Starlight', hudHouse: 'Cottages', hudLore: 'Stories', hudSec: 'Secrets', soundOn: 'Sound on', soundOff: 'Sound off', lvLore: 'Stories', lvLocked: 'Locked', lvHow: "Light the previous painting's cottages, then ride through its golden frame", soonCh: 'Coming soon', soonMeta: 'In the works', soonLine: 'New paintings are on the way.', fbAsk: 'Which painting should come next? Ideas and feedback welcome below.', fbK: 'Contact the maker',
     goalStar: 'Follow the arrow to collect starlight', goalHouse: (n) => `Light the dark cottages · ${n} left`, goalMore: (n) => `${n} more starlight${n > 1 ? 's' : ''} to light a cottage`, goalPortal: 'Ride through the golden frame', goalFull: 'Basket full — light a cottage',
     coachMove: 'Push the left stick to ride', coachMoveKey: 'Press W or ↑ to ride, A and D to turn', coachStar: 'Five starlights in your basket — ride up to a dark cottage to light it', coachFly: 'Starlight is also flight energy: hold the bottom-right button to fly', coachFlyKey: 'Starlight is also flight energy: hold Space to fly', coachLore: 'A little frame nearby — ride over for its story', coachShop: 'Shops along the street: stop at a door to step inside', coachStuck: 'Stuck? Pull the stick back to reverse, then turn', coachStuckKey: 'Stuck? Press S or ↓ to reverse, then turn',
@@ -2949,7 +2951,21 @@ function fillPay() {
 $('#payBuy')?.addEventListener('click', () => storeAsk('buy'));
 $('#payRestore')?.addEventListener('click', () => storeAsk('restore'));
 $('#paySkip')?.addEventListener('click', skipPay);
-function refreshMenu() { $('#mBest').textContent = store.get('best', 0); $('#mUnlocked').textContent = store.get('unlocked', []).length; showChallenge(); buildLevels(); }
+function refreshMenu() { $('#mBest').textContent = store.get('best', 0); $('#mUnlocked').textContent = store.get('unlocked', []).length; showChallenge(); buildLevels(); showDaily(); showCollection(); }
+// ---- today's errand: one painting and a number of cottages to light there, the same for everyone on the same day. Progress adds up over the day's rides;
+// finishing it pays 300 once and keeps a run of days going. Nothing is sent anywhere: it lives in this browser.
+const dayKey = (d = new Date()) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+function daily() { const k = dayKey(); let d = store.get('daily', null); if (!d || d.k !== k) { const h = Math.imul(k, 2654435761) >>> 0; d = { k, i: h % NZ, n: 3 + (h >>> 9) % 3, got: 0, done: false }; store.set('daily', d); } return d; }
+const dailyAt = (d) => paid(d.i) ? d.i % FREE_N : d.i; // a painting he cannot enter yet gives way to a free one
+function dailyDays() { const s = store.get('dailyRun', { n: 0, k: 0 }), y = new Date(); y.setDate(y.getDate() - 1); return s.k === dayKey() || s.k === dayKey(y) ? s.n : 0; }
+function dailyHouse() { // a cottage has just been lit
+  const d = daily(); if (d.done || !W || W.i !== dailyAt(d)) return; d.got++;
+  if (d.got >= d.n) { d.done = true; const n = dailyDays() + 1; store.set('dailyRun', { n, k: d.k }); score += 300; bannerLater(t('dailyK'), t('dailyDone')(n)); AU.play('wish'); }
+  store.set('daily', d); }
+function dailyHello(i) { const d = daily(); if (!d.done && i === dailyAt(d)) bannerLater(t('dailyK'), t('dailyGoal')(d.n - d.got)); }
+function showDaily() { const b = $('#daily'); if (!b) return; const d = daily(), days = dailyDays(); $('#dailyK').textContent = t('dailyK'); $('#dailyT').textContent = d.done ? t('dailyDoneLine') : t('dailyAsk')(PAINTINGS[dailyAt(d)].title[lang], d.n, d.got); const dd = $('#dailyDays'); dd.textContent = days > 1 ? t('dailyDays')(days) : ''; dd.classList.toggle('hidden', days < 2); b.classList.toggle('done', d.done); b.disabled = d.done; show(b); }
+$('#daily')?.addEventListener('click', () => { const d = daily(); if (state === 'menu' && !d.done) startGame(dailyAt(d)); });
+function showCollection() { const e = $('#mCol'); if (!e) return; const lg = loreGot(); let n = 0, tt = 0; for (const p of PAINTINGS) { tt += (p.lore || []).length; n += Math.min((lg[p.id] || []).length, (p.lore || []).length); } const st = Object.values(SECRETS).reduce((a, l) => a + l.length, 0), sg = secretsGot().length; e.textContent = ` · ${t('colLore')} ${n}/${tt} · ${t('colSecret')} ${Math.min(sg, st)}/${st}`; }
 function buildLevels() {
   const box = $('#levels'); if (!box) return; box.innerHTML = ''; const un = store.get('unlocked', []);
   PAINTINGS.forEach((p, i) => {
@@ -3091,7 +3107,7 @@ async function startGame(from = 0) {
   AU.init();
   hide(el.menu); hide(el.over); hide(el.pause); hide(el.how); hide(el.gallery);
   if (W && W.won) W.won.ride = null;
-  score = 0; gifts = 0; delivered = 0; housesLit = 0; worldsCrossed = 0; newlyUnlocked = []; night = 1; worldIdx = from; streak = 0; worldT = 0; rideId++; coach.reset(from);
+  score = 0; gifts = 0; delivered = 0; housesLit = 0; worldsCrossed = 0; newlyUnlocked = []; night = 1; worldIdx = from; streak = 0; worldT = 0; rideId++; coach.reset(from); dailyHello(from);
   P.carry = 0; P.energy = .6; P.cap = 12; resetWalk(); setTimeout(loadWalker, 5000);
   loadWorld(from); // a fresh world each ride: townsfolk, constellation and gifts all start over (collected cards and secrets are kept)
   swingT = -2.4;
@@ -3602,7 +3618,7 @@ function gameplay(dt) {
     if (d < 13 && P.y - height(rx, rz) < 20) {
       if (P.carry >= HOUSE_STARS) {
         const n = HOUSE_STARS; P.carry -= n; streak++;
-        const pts = Math.round(n * 20 * (1 + (streak - 1) * .25)); score += pts; delivered += n; housesLit++;
+        const pts = Math.round(n * 20 * (1 + (streak - 1) * .25)); score += pts; delivered += n; housesLit++; dailyHouse();
         setHouseLit(h, true); AU.play('deliver', Math.min(streak, 7));
         toast(`${t('lit')} +${pts}${streak > 1 ? ` · ${t('streak')} ×${streak}` : ''}`, 1500);
         if (!PAINT.complete && W.houses.every((hh) => hh.lit)) completeWorld();
@@ -4058,4 +4074,4 @@ async function boot() {
   Promise.all(paintImgs.map((r) => r.p)).then(() => buildGallery());
 }
 boot().catch((err) => { console.error(err); try { fatal(err); } catch (e) { /* the 2D link is now showing */ } });
-window.__swc = { THREE, AU, paintable, renderer, scene, P, post, PAINT, input, pct: () => paintPct(), get time() { return worldT; }, camera, completeWorld, finishRide, get state() { return state; }, get W() { return W; }, get rider() { return rider; }, get gal() { return GAL; }, get walker() { return walker; }, poseWalker, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; }, get audio() { return { ctx: AU.ac && AU.ac.state, on: AU.on, silentTrack: unmute.el ? !unmute.el.paused : null }; } };
+window.__swc = { THREE, AU, dailyHouse, daily, paintable, renderer, scene, P, post, PAINT, input, pct: () => paintPct(), get time() { return worldT; }, camera, completeWorld, finishRide, get state() { return state; }, get W() { return W; }, get rider() { return rider; }, get gal() { return GAL; }, get walker() { return walker; }, poseWalker, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; }, get audio() { return { ctx: AU.ac && AU.ac.state, on: AU.on, silentTrack: unmute.el ? !unmute.el.paused : null }; } };

@@ -588,6 +588,13 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   for (const [needle, why] of [['song(p) {', '每幅画自己的曲调（AU.song）'], ['createConvolver()', '厅堂混响'], ["this.wind = loop('bandpass'", '风声和路面声'], ['this.on && playing', '环境声要跟着静音开关和暂停']]) if (!g.includes(needle)) report(`${gameFile}：声音里缺少${why}（找不到 ${needle}）。`);
 }
 
+// 今日委托：只存在本机；奖励每天只发一次；进不去的画要换成免费的那幅。
+{
+  const g = read(gameFile) ?? '', html = read(htmlFile) ?? '';
+  for (const [needle, why] of [['housesLit++; dailyHouse();', '点亮小屋时要推进今日委托'], ['const dailyAt = (d) => paid(d.i) ? d.i % FREE_N : d.i;', '今日委托指向付费画时要换成免费的画'], ['if (d.done || !W || W.i !== dailyAt(d)) return;', '今日委托完成后不能重复发奖'], ['showDaily(); showCollection();', '回到主菜单要刷新今日委托和收藏进度']]) if (!g.includes(needle)) report(`${gameFile}：${why}（找不到 ${needle}）。`);
+  for (const id of ['daily', 'dailyK', 'dailyT', 'dailyDays', 'mCol']) if (!html.includes(`id="${id}"`)) report(`${htmlFile}：缺少 #${id}，主菜单的今日委托和收藏进度会显示不出来。`);
+}
+
 for (const problem of problems) console.error(problem);
 if (problems.size) process.exitCode = 1;
 else console.log('check ok');

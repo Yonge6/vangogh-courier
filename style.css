@@ -721,3 +721,9 @@ html:lang(en) .lv-full { font: 600 8.5px/1 var(--label); text-transform: upperca
   body:has(.coach.on) .toast { margin-top: 58px; }
   .banner.show ~ .coach { opacity: 0; } /* the banner has the same place: the coach line waits its turn */
 }
+/* Today's errand on the menu: a quiet gilt line that starts the day's painting */
+.daily { margin-top: 14px; max-width: min(90vw, 520px); display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 12px; padding: 9px 18px 10px; font: 300 13px/1.5 var(--sans); letter-spacing: .08em; color: #fff6dc; background: rgba(5, 8, 22, .42); border: 0; border-top: 1px solid var(--gold-soft); border-bottom: 1px solid var(--gold-soft); cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: background .25s; }
+.daily:hover:not(:disabled) { background: rgba(240, 212, 138, .14); }
+.daily-k { font: 500 10px var(--label); letter-spacing: .34em; color: var(--gold); text-transform: uppercase; }
+.daily-d { font: 500 10px var(--label); letter-spacing: .2em; color: var(--gold); }
+.daily.done { cursor: default; opacity: .78; }

@@ -20,8 +20,8 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts/fonts.css?v=123">
-<link rel="stylesheet" href="style.css?v=123">
+<link rel="stylesheet" href="fonts/fonts.css?v=124">
+<link rel="stylesheet" href="style.css?v=124">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
@@ -83,7 +83,7 @@
 
 <!-- Loading -->
 <div id="loading" class="screen"><div class="loader"><div class="spin"></div><div data-i="loading">正在调色…</div><p class="fatal hidden" id="fatal">这台设备的浏览器打不开 3D 画面，换个浏览器试试。<br>This browser cannot show the 3D scene. Please try another browser.</p></div></div>
-<script src="loader.js?v=123"></script>
+<script src="loader.js?v=124"></script>
 
 <!-- Menu -->
 <div id="menu" class="screen hidden">
@@ -104,10 +104,12 @@
     </div>
     <p class="tagline" data-i="tagline">骑着自行车，走进梵高的画</p>
     <div class="chal hidden" id="chal"><span class="chal-ic"></span><span id="chalText"></span></div>
-    <button class="btn primary cta" id="btnStart" data-i="start">进入画中</button>
-    <button class="btn gal-link" id="btnGalleryWalk" type="button" data-i="galleryWalk">走进画廊</button>
+    <div class="menu-actions">
+      <button class="btn primary cta" id="btnStart" data-i="start">进入画中</button>
+      <button class="btn gal-link" id="btnGalleryWalk" type="button" data-i="galleryWalk">走进画廊</button>
+    </div>
     <div class="best"><span data-i="best">最高分</span> <b id="mBest">0</b> · <span data-i="galleryCount">已入画</span> <b id="mUnlocked">0</b>/6<span id="mCol"></span></div>
-    <button class="daily hidden" id="daily" type="button"><span class="daily-k" id="dailyK"></span><span class="daily-t" id="dailyT"></span><span class="daily-d hidden" id="dailyDays"></span></button>
+    <button class="daily hidden" id="daily" type="button"><span class="daily-art" aria-hidden="true"></span><span class="daily-k" id="dailyK"></span><span class="daily-t" id="dailyT"></span><span class="daily-d hidden" id="dailyDays"></span></button>
   </div>
   <div class="menu-levels">
     <div class="levels-k" data-i="lvK">六幅画 · 选择从哪一幅出发</div>
@@ -141,12 +143,13 @@
 <!-- Leaderboard -->
 <div id="rank" class="screen modal hidden">
   <div class="card wide rank-card">
+    <div class="rank-art" aria-hidden="true"></div>
     <button class="card-back" type="button" data-close aria-label="返回"><span data-i="back">返回</span></button>
     <h2 data-i="rank">排行榜</h2>
     <div class="rk-tabs" id="rankTabs"></div>
     <p class="muted" id="rankHint"></p>
     <div class="rk-period" id="rankPeriod"></div>
-    <div class="rk-list" id="rankList"></div>
+    <div class="rk-list" id="rankList" aria-live="polite"></div>
     <div class="rk-foot" id="rankFoot"></div>
   </div>
 </div>
@@ -157,7 +160,7 @@
     <h2 data-i="rankJoinT">起个名字上榜</h2>
     <div class="jn-name" id="joinName"></div>
     <div class="jn-pick"><select id="joinA" aria-label="形容词"></select><select id="joinB" aria-label="名词"></select><button class="btn ghost" type="button" id="joinShuffle" data-i="rankShuffle">换一个</button></div>
-    <p class="muted" data-i="rankJoinNote">会上传这个名字、用时和画里点亮小屋的位置。不上榜就不会上传成绩。</p>
+    <p class="muted" data-i="rankJoinNote">上榜后会自动上传化名、随机标识、日期、画作、用时和画内点灯记录。榜上公开化名和成绩，可随时停止上传。</p>
     <button class="btn primary" type="button" id="joinGo" data-i="rankJoinGo">上榜</button>
     <button class="btn ghost" type="button" id="joinLater" data-i="rankJoinLater">先不了</button>
   </div>
@@ -275,8 +278,8 @@
   </div>
 </div>
 
-<script src="paintings.js?v=123"></script>
-<script src="shops.js?v=123"></script>
-<script type="module" src="game3d.js?v=123"></script>
+<script src="paintings.js?v=124"></script>
+<script src="shops.js?v=124"></script>
+<script type="module" src="game3d.js?v=124"></script>
 </body>
 </html>

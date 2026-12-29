@@ -80,8 +80,8 @@ const T = {
     vortexRide: '坐上星涡起飞！', vortexOut: '飞出星涡', meteorSeen: '快抬头，流星划过啦！飞进星尾许个愿', wishK: '流星许愿', wishes: () => ['愿今晚的每扇窗都亮着', '愿画里的人都做个好梦', '愿星星永远这么近', '愿向日葵明天开得更大', '愿提奥收到我的信'], constK: '星座连成了', const_sunflower: '天上出现了一朵用星星画的向日葵 +120', const_dipper: '连成了北斗七星，就是梵高画在罗纳河上的那把勺子 +120',
     loreKicker: '画里的知识', loreCount: (n, t2) => `已收集 ${n} / ${t2}`, loreGoal: (n) => `找到画里的 ${n} 个小画框`, loreLocked: '还没找到，去画里找找看', loreGo: '继续骑行',
     shopEnter: '下车逛逛', shopBack: '回到街上', shopBackPath: '回到路上', shopOpen: '在新窗口打开', shopEmpty: '这间店铺还空着，等一个好品牌入驻。', shopGallery: '六幅画都挂在这里，点开看每幅画背后的故事。', shopLoading: '正在开门…', shopGet: 'App Store 下载', rentK: '招租中', rentT: '让你的品牌住进画里', rentText: '长街上的门面，骑过这条街的玩家都能看见。', rentTextPath: '画里小路边的一个摊位，骑过这里的玩家都能看见。', rentList: () => ['店招、橱窗和店内页面都能换成你的品牌', '店里可以直接打开你的网页或小程序', '适合新品发布、联名活动和 App 推广'],
-    rank: '排行榜', rankDaily: '今日委托', rankWeek: '本周', rankAll: '总榜', rankEmpty: '还没有人上榜，第一个就是你', rankOff: '暂时连不上排行榜，稍后再试', rankLoading: '正在读取…', rankMe: '你',
-    rankJoinT: '起个名字上榜', rankJoinNote: '会上传这个名字、用时和画里点亮小屋的位置。不上榜就不会上传成绩。', rankJoinGo: '上榜', rankJoinLater: '先不了', rankShuffle: '换一个', rankRename: '改名', rankLeave: '停止上传', rankLeft: '已停止，以后的成绩不会再上传',
+    rankRetry: '重新加载', rankInvalid: '用时或路线未通过校验，本次不计排名', rank: '排行榜', rankDaily: '今日委托', rankWeek: '本周', rankAll: '总榜', rankEmpty: '还没有人上榜，第一个就是你', rankOff: '暂时连不上排行榜，稍后再试', rankLoading: '正在读取…', rankMe: '你',
+    rankJoinT: '起个名字上榜', rankJoinNote: '上榜后会自动上传化名、随机标识、日期、画作、用时和画内点灯记录。榜上公开化名和成绩，可随时停止上传。', rankJoinGo: '上榜', rankJoinLater: '先不了', rankShuffle: '换一个', rankRename: '改名', rankLeave: '停止上传', rankLeft: '已停止，以后的成绩不会再上传',
     rankTime: (s) => `用时 ${s}`, rankGot: (r, n) => `第 ${r} 名 · 共 ${n} 人`, rankWeekGot: (r, n) => `本周第 ${r} 名 · 共 ${n} 人`, rankPending: '结束骑行后可以上榜看名次', rankNoRuns: '点亮一整幅画，或完成今日委托，就能上榜',
     rankRuns: '这次的成绩', rankDailyOf: (name, n) => `《${name}》点亮 ${n} 间`, rankWhole: (name) => `《${name}》整幅画`, rankHint: '比谁更快点亮整幅画', rankDailyHint: (name, n) => `今天比谁更快在《${name}》点亮 ${n} 间小屋`, rankFail: '这次成绩没能上传，稍后再试',
     dailyK: '今日委托', dailyAsk: (name, n, got) => `去《${name}》点亮 ${n} 间小屋 · ${got}/${n}`, dailyDoneLine: '今日委托已完成，明天有新的', dailyDays: (n) => `已连续 ${n} 天`, dailyGoal: (n) => `在这幅画里点亮 ${n} 间小屋`, dailyBack: '上次没记上的 300 分，补给你', dailyDone: (n) => n > 1 ? `完成了 · 已连续 ${n} 天 · +300` : '完成了 · +300', colLore: '知识卡', colSecret: '秘密',
@@ -129,8 +129,8 @@ const T = {
     vortexRide: 'Riding the star vortex!', vortexOut: 'Out of the vortex', meteorSeen: 'Look up: a shooting star! Fly through its tail to make a wish', wishK: 'A wish on a falling star', wishes: () => ['May every window glow tonight', 'May everyone in the painting sleep well', 'May the stars stay this close', 'May the sunflowers bloom bigger tomorrow', 'May Theo get my letter'], constK: 'Constellation complete', const_sunflower: 'A sunflower drawn in stars appears in the sky +120', const_dipper: 'The Plough, joined: the ladle he painted over the Rhône +120',
     loreKicker: 'Inside the painting', loreCount: (n, t2) => `Collected ${n} / ${t2}`, loreGoal: (n) => `find the ${n} little frames`, loreLocked: 'Not found yet: look inside the painting', loreGo: 'Ride on',
     shopEnter: 'Step inside', shopBack: 'Back to the street', shopBackPath: 'Back to the path', shopOpen: 'Open in a new tab', shopEmpty: 'This shop is still empty, waiting for a good brand to move in.', shopGallery: 'All six paintings hang here. Tap one for the story behind it.', shopLoading: 'Opening the door…', shopGet: 'Get on the App Store', rentK: 'To let', rentT: 'Put your brand inside the painting', rentText: 'A shopfront on the long street, seen by riders passing by.', rentTextPath: 'A stall beside a path in the painting, seen by riders passing by.', rentList: () => ['Your brand on the sign, the window and inside', 'Open your own web page right in the shop', 'Made for launches, collaborations and app promotion'],
-    rank: 'Leaderboard', rankDaily: "Today's errand", rankWeek: 'This week', rankAll: 'All time', rankEmpty: 'Nobody here yet. Be the first', rankOff: 'Cannot reach the leaderboard right now. Try again later', rankLoading: 'Loading…', rankMe: 'You',
-    rankJoinT: 'Pick a name', rankJoinNote: 'Joining sends this name, your time and where in the painting you lit each cottage. If you do not join, no results are sent.', rankJoinGo: 'Join', rankJoinLater: 'Not now', rankShuffle: 'Another', rankRename: 'Rename', rankLeave: 'Stop sending', rankLeft: 'Your next times will not be sent',
+    rankRetry: 'Try again', rankInvalid: 'Time or route not eligible for ranking', rank: 'Leaderboard', rankDaily: "Today's errand", rankWeek: 'This week', rankAll: 'All time', rankEmpty: 'Nobody here yet. Be the first', rankOff: 'Cannot reach the leaderboard right now. Try again later', rankLoading: 'Loading…', rankMe: 'You',
+    rankJoinT: 'Pick a name', rankJoinNote: 'Joining shares your alias, random ID, date, painting, time and in-game cottage events automatically. Your alias and results are public. You can stop sharing anytime.', rankJoinGo: 'Join', rankJoinLater: 'Not now', rankShuffle: 'Another', rankRename: 'Rename', rankLeave: 'Stop sending', rankLeft: 'Your next times will not be sent',
     rankTime: (s) => `Time ${s}`, rankGot: (r, n) => `No. ${r} of ${n}`, rankWeekGot: (r, n) => `No. ${r} of ${n} this week`, rankPending: 'End the ride to join the leaderboard', rankNoRuns: 'Light a whole painting or finish today\'s errand to get on the board',
     rankRuns: 'This ride', rankDailyOf: (name, n) => `${n} cottages in ${name}`, rankWhole: (name) => `All of ${name}`, rankHint: 'Who lights the whole painting fastest', rankDailyHint: (name, n) => `Today: who lights ${n} cottages in ${name} fastest`, rankFail: 'This time could not be sent. Try again later',
     dailyK: "Today's errand", dailyAsk: (name, n, got) => `Light ${n} cottages in ${name} · ${got}/${n}`, dailyDoneLine: "Today's errand is done. A new one tomorrow", dailyDays: (n) => `${n} days in a row`, dailyGoal: (n) => `Light ${n} cottages in this painting`, dailyBack: 'The 300 that was not counted last time is yours', dailyDone: (n) => n > 1 ? `Done · ${n} days in a row · +300` : 'Done · +300', colLore: 'Cards', colSecret: 'Secrets',
@@ -2991,7 +2991,13 @@ function dailyHouse() { // a cottage has just been lit
 function dailyOwed() { if (rawGet('dailyOwe', 0)) { score += 300; dailyMine = rideId; bannerLater(t('dailyK'), t('dailyBack')); } }
 function dailyBank() { if (dailyMine === rideId && rawGet('dailyOwe', 0)) store.set('dailyOwe', 0); dailyMine = -1; }
 function dailyHello(i) { const d = daily(); if (!d.done && i === dailyAt(d)) bannerLater(t('dailyK'), t('dailyGoal')(d.n - d.got)); }
-function showDaily() { const b = $('#daily'); if (!b) return; const d = daily(), days = dailyDays(); $('#dailyK').textContent = t('dailyK'); $('#dailyT').textContent = d.done ? t('dailyDoneLine') : t('dailyAsk')(PAINTINGS[dailyAt(d)].title[lang], d.n, d.got); const dd = $('#dailyDays'); dd.textContent = days > 1 ? t('dailyDays')(days) : ''; dd.classList.toggle('hidden', days < 2); b.classList.toggle('done', d.done); b.disabled = d.done; show(b); }
+function showDaily() { const b = $('#daily'); if (!b) return; const d = dailyFresh(), days = dailyDays();
+  b.dataset.day = String(d.k);
+  const art = PAINTINGS[dailyAt(d)].id;
+  b.dataset.art = art;
+  b.style.setProperty('--painting', 'url("assets/paintings/' + art + '.jpg")');
+  b.style.setProperty('--progress', Math.min(100, d.got / d.n * 100) + '%');
+   $('#dailyK').textContent = t('dailyK'); $('#dailyT').textContent = d.done ? t('dailyDoneLine') : t('dailyAsk')(PAINTINGS[dailyAt(d)].title[lang], d.n, d.got); const dd = $('#dailyDays'); dd.textContent = days > 1 ? t('dailyDays')(days) : ''; dd.classList.toggle('hidden', days < 2); b.classList.toggle('done', d.done); b.disabled = d.done; show(b); }
 $('#daily')?.addEventListener('click', () => { const d = daily(); if (state === 'menu' && !d.done) startGame(dailyAt(d)); });
 function showCollection() { const e = $('#mCol'); if (!e) return; const lg = loreGot(); let n = 0, tt = 0; for (const p of PAINTINGS) { tt += (p.lore || []).length; n += Math.min((lg[p.id] || []).length, (p.lore || []).length); } const st = Object.values(SECRETS).reduce((a, l) => a + l.length, 0), sg = secretsGot().length; e.textContent = ` · ${t('colLore')} ${n}/${tt} · ${t('colSecret')} ${Math.min(sg, st)}/${st}`; }
 
@@ -3003,9 +3009,15 @@ const LB_A = { zh: ['金色的', '蓝色的', '安静的', '旋转的', '闪光�
 const LB_B = { zh: ['向日葵', '星星', '乌鸦', '杏花', '柏树', '月亮', '信使', '画家', '邮差', '小船', '灯笼', '麦穗', '鸢尾', '咖啡', '风车', '云雀', '萤火虫', '画框', '画笔', '自行车', '小屋', '夜莺', '橄榄树', '旅人'],
   en: ['Sunflower', 'Star', 'Crow', 'Almond', 'Cypress', 'Moon', 'Courier', 'Painter', 'Postman', 'Boat', 'Lantern', 'Wheat', 'Iris', 'Café', 'Windmill', 'Lark', 'Firefly', 'Frame', 'Brush', 'Bicycle', 'Cottage', 'Nightingale', 'Olive', 'Traveller'] };
 const LB_BASE = window.swirlstarApiBase || (/^(star\.wonderelian\.com|localhost|127\.0\.0\.1)$/.test(location.hostname) ? '/api/lb/' : null);
+function rankTimeout() {
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(8000);
+}
 const LB = { token: rawGet('lbToken', null), name: store.get('lbName', null), tag: store.get('lbTag', null), visit: null, runs: [], last: null, view: null };
 const lbName = (nm = LB.name, tag = LB.tag) => nm ? (lang === 'zh' ? LB_A.zh[nm[0]] + LB_B.zh[nm[1]] : `${LB_A.en[nm[0]]} ${LB_B.en[nm[1]]}`) + (tag ? ` #${tag}` : '') : '';
-const lbTime = (ms) => { const s = ms / 1000, m = Math.floor(s / 60); return `${m}:${(s - m * 60).toFixed(1).padStart(4, '0')}`; };
+const lbTime = (ms) => {
+  const ticks = Math.round(ms / 100);
+  return Math.floor(ticks / 600) + ':' + ((ticks % 600) / 10).toFixed(1).padStart(4, '0');
+};
 const lbRandName = () => [(Math.random() * 24) | 0, (Math.random() * 24) | 0];
 function lbVisit() { LB.visit = { rid: rideId, i: W.i, ok: worldIdx >= 0 && worldIdx < NZ, ev: [] }; } // called as each painting is entered
 function lbLit(x, z) { // a cottage has just been lit at (x, z)
@@ -3019,21 +3031,33 @@ function lbLit(x, z) { // a cottage has just been lit at (x, z)
 const lbLabel = (r) => { const p = PAINTINGS.find((q) => q.id === r.painting); return r.board === 'daily' ? t('rankDailyOf')(p.title[lang], r.n) : t('rankWhole')(p.title[lang]); };
 function lbDone(r) {
   r.ms = r.events[r.events.length - 1][0]; r.rid = rideId; LB.runs.push(r);
-  if (LB.token) lbSend(r).then((res) => { if (res && state === 'play') bannerLater(t('rank'), `${lbLabel(r)} · ${t('rankTime')(lbTime(r.ms))} · ${lbRankLine(r, res)}`); });
+  if (LB.token) lbSend(r).then((res) => { if (state === 'over' && r.rid === rideId - 1) lbOverCard(); if (res && state === 'play' && rideId === r.rid) bannerLater(t('rank'), `${lbLabel(r)} · ${t('rankTime')(lbTime(r.ms))} · ${lbRankLine(r, res)}`); });
   else bannerLater(t('rank'), `${lbLabel(r)} · ${t('rankTime')(lbTime(r.ms))} · ${t('rankPending')}`);
 }
 const lbFresh = (k) => { const d = new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100), n = new Date(); n.setHours(0, 0, 0, 0); return Math.abs(Math.round((d - n) / 864e5)) <= 1; }; // the server takes a result only within a day of its date
-function lbKeep(r, on) { // results waiting for the server survive a reload or a lost connection; sent again at the next start (only while the player is in, only for a week)
+function lbKeep(r, on) { // results waiting for the server survive a reload or a lost connection; sent again at the next start (only while the player is in, within the server's accepted day range)
   const k = (x) => `${x.board}|${x.painting}|${x.day}|${x.ms}`, q = rawGet('lbPending', []).filter((x) => k(x) !== k(r) && lbFresh(x.day));
-  if (on) q.push({ board: r.board, painting: r.painting, day: r.day, n: r.n, ms: r.ms, events: r.events }); store.set('lbPending', q.slice(-10)); }
+  if (on && lbFresh(r.day)) q.push({ board: r.board, painting: r.painting, day: r.day, n: r.n, ms: r.ms, events: r.events }); store.set('lbPending', q.slice(-10)); }
 async function lbRetry() { if (!LB_BASE || !rawGet('lbToken', null)) return; for (const r of rawGet('lbPending', []).filter((x) => lbFresh(x.day))) { if (!LB.runs.some((x) => x.board === r.board && x.painting === r.painting && x.day === r.day && x.ms === r.ms)) await lbSend({ ...r, rid: -1 }); } }
 const lbRankLine = (r, res) => r.board === 'paint' && res.week ? (res.week.rank ? t('rankWeekGot')(res.week.rank, res.week.total) : '') : res.rank ? t('rankGot')(res.rank, res.total) : '';
 async function lbSend(r) {
   LB.token = rawGet('lbToken', null); // another tab may have stopped sending
   if (!LB_BASE || !LB.token) return null;
+  const sendingAs = LB.token;
+  if (r.invalid) return null;
   lbKeep(r, true);
-  try { const q = await fetch(LB_BASE + 'run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ v: 1, token: LB.token, name: LB.name, board: r.board, painting: r.painting, day: r.day, n: r.n, ms: r.ms, events: r.events }) });
-    const j = await q.json().catch(() => null); if (!q.ok || !j || !j.ok) { r.fail = true; return null; }
+  try { const q = await fetch(LB_BASE + 'run', { signal: rankTimeout(), method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ v: 1, token: LB.token, name: LB.name, board: r.board, painting: r.painting, day: r.day, n: r.n, ms: r.ms, events: r.events }) });
+    const j = await q.json().catch(() => null);
+    if (sendingAs !== rawGet('lbToken', null)) return null;
+    if (!q.ok || !j || !j.ok) {
+      r.fail = true;
+      // A rejected route cannot become valid by retrying. Keep timeouts, 429 and 5xx.
+      if (q.status === 400 || q.status === 422) {
+        r.invalid = true;
+        lbKeep(r, false);
+      }
+      return null;
+    }
     r.res = j; r.fail = false; LB.last = r; lbKeep(r, false); if (j.tag && j.tag !== LB.tag) { LB.tag = j.tag; store.set('lbTag', j.tag); } return j;
   } catch (e) { r.fail = true; return null; } }
 function lbJoin(rename) { // the name card: a name made of two words from the paintings, chosen from lists, so no one can be named anything unkind
@@ -3044,41 +3068,70 @@ function lbJoin(rename) { // the name card: a name made of two words from the pa
   $('#joinShuffle').onclick = () => { nm = lbRandName(); draw(); };
   $('#joinLater').onclick = () => hide(box);
   $('#joinGo').onclick = async () => {
-    if (!LB.token) { const b = new Uint8Array(16); crypto.getRandomValues(b); LB.token = [...b].map((x) => x.toString(16).padStart(2, '0')).join(''); store.set('lbToken', LB.token); }
+    if (!LB.token) {
+      try {
+        const b = crypto.getRandomValues(new Uint8Array(16));
+        const token = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+        store.set('lbToken', token);
+        if (rawGet('lbToken', null) !== token) throw new Error('storage unavailable');
+        LB.token = token;
+      } catch {
+        $('#joinName').textContent = t('rankFail');
+        return;
+      }
+    }
     LB.name = nm; store.set('lbName', nm); hide(box);
-    const send = LB.runs.filter((r) => !r.res && (r.rid === rideId - 1 || r.rid === rideId)); for (const r of send) await lbSend(r); // only the rides on this result page: ones skipped earlier stay unsent
+    const send = LB.runs.filter((r) => !r.res && !r.invalid && (r.rid === rideId - 1 || r.rid === rideId)); for (const r of send) await lbSend(r); // only the rides on this result page: ones skipped earlier stay unsent
     if (rename && !send.length && LB.last) await lbSend(LB.last); // a new name shows once something is sent under it
-    if (state === 'over') lbOverCard(); openRank(LB.runs[LB.runs.length - 1]);
+    if (state === 'over') lbOverCard();
+    if (LB.token && (state === 'over' || (state === 'menu' && !$('#rank').classList.contains('hidden')))) openRank(LB.runs[LB.runs.length - 1]);
   };
   show(box); }
 function lbOverCard() { // the result card: this ride's races, with their places once sent
   const box = $('#oRank'); if (!box) return; const runs = LB.runs.filter((r) => r.rid === rideId - 1 || r.rid === rideId); if (!LB_BASE || !runs.length) { hide(box); return; }
   box.innerHTML = ''; const k = document.createElement('div'); k.className = 'or-k'; k.textContent = t('rankRuns'); box.appendChild(k);
-  for (const r of runs) { const row = document.createElement('div'); row.className = 'or-row'; const a = document.createElement('span'); a.textContent = lbLabel(r); const b = document.createElement('b'); b.textContent = lbTime(r.ms); const c = document.createElement('em'); c.textContent = r.res ? lbRankLine(r, r.res) : r.fail && LB.token ? t('rankFail') : ''; row.append(a, b, c); box.appendChild(row); }
-  const go = document.createElement('button'); go.className = 'btn'; go.type = 'button'; go.textContent = LB.token ? t('rank') : t('rankJoinGo'); go.onclick = () => { if (LB.token) openRank(runs[runs.length - 1]); else lbJoin(false); }; box.appendChild(go); show(box); }
+  for (const r of runs) { const row = document.createElement('div'); row.className = 'or-row'; const a = document.createElement('span'); a.textContent = lbLabel(r); const b = document.createElement('b'); b.textContent = lbTime(r.ms); const c = document.createElement('em'); c.textContent = r.res ? lbRankLine(r, r.res) : r.invalid ? t('rankInvalid') : r.fail && LB.token ? t('rankFail') : ''; row.append(a, b, c); box.appendChild(row); }
+  const canJoin = () => !LB.token && runs.some(r => !r.res && !r.invalid);
+  const go = document.createElement('button'); go.className = 'btn'; go.type = 'button'; go.textContent = canJoin() ? t('rankJoinGo') : t('rank'); go.onclick = () => { if (!canJoin()) openRank(runs[runs.length - 1]); else lbJoin(false); }; box.appendChild(go); show(box); }
 async function openRank(focus) { // the board: today's errand, or one painting this week / all time
   if (!LB_BASE) return; LB.token = rawGet('lbToken', null); const box = $('#rank'); const d = daily();
   LB.view = focus ? { board: focus.board, painting: focus.painting, period: 'week' } : LB.view || { board: 'daily', painting: PAINTINGS[d.i].id, period: 'week' };
+  if (LB.view.board === 'daily') LB.view.painting = PAINTINGS[d.i].id;
+  box.dataset.art = LB.view.painting;
+  box.style.setProperty('--painting', 'url("assets/paintings/' + LB.view.painting + '.jpg")');
   const v = LB.view, tabs = $('#rankTabs'); tabs.innerHTML = '';
-  const tab = (label, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'rk-tab' + (on ? ' on' : ''); b.textContent = label; b.onclick = fn; tabs.appendChild(b); };
+  const tab = (label, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'rk-tab' + (on ? ' on' : ''); b.textContent = label; b.setAttribute('aria-pressed', String(on)); b.onclick = fn; tabs.appendChild(b); };
   tab(t('rankDaily'), v.board === 'daily', () => { LB.view = { board: 'daily', painting: PAINTINGS[d.i].id, period: 'week' }; openRank(); });
   PAINTINGS.forEach((p) => tab(p.title[lang], v.board === 'paint' && v.painting === p.id, () => { LB.view = { board: 'paint', painting: p.id, period: v.period }; openRank(); }));
   const per = $('#rankPeriod'); per.innerHTML = ''; if (v.board === 'paint') for (const k of ['week', 'all']) { const b = document.createElement('button'); b.type = 'button'; b.className = 'rk-per' + (v.period === k ? ' on' : ''); b.textContent = t(k === 'week' ? 'rankWeek' : 'rankAll'); b.onclick = () => { LB.view = { ...v, period: k }; openRank(); }; per.appendChild(b); }
   const pd = PAINTINGS.find((q) => q.id === v.painting); $('#rankHint').textContent = v.board === 'daily' ? t('rankDailyHint')(pd.title[lang], d.n) : t('rankHint');
-  const list = $('#rankList'); list.innerHTML = ''; const msg = (m) => { const e = document.createElement('p'); e.className = 'muted rk-msg'; e.textContent = m; list.appendChild(e); };
+  const list = $('#rankList'); list.innerHTML = ''; list.scrollTop = 0; const msg = (m) => { const e = document.createElement('p'); e.className = 'muted rk-msg'; e.textContent = m; list.appendChild(e); };
   const foot = $('#rankFoot'); foot.innerHTML = '';
-  if (LB.token) { const me = document.createElement('span'); me.className = 'rk-mine'; me.textContent = lbName(); const rn = document.createElement('button'); rn.type = 'button'; rn.className = 'btn ghost'; rn.textContent = t('rankRename'); rn.onclick = () => lbJoin(true); const lv = document.createElement('button'); lv.type = 'button'; lv.className = 'btn ghost'; lv.textContent = t('rankLeave'); lv.onclick = () => { LB.token = null; store.set('lbToken', null); store.set('lbPending', []); toast(t('rankLeft'), 2600); openRank(); }; foot.append(me, rn, lv); }
-  else if (LB.runs.some((r) => !r.res && (r.rid === rideId - 1 || r.rid === rideId))) { const j = document.createElement('button'); j.type = 'button'; j.className = 'btn primary'; j.textContent = t('rankJoinGo'); j.onclick = () => lbJoin(false); foot.append(j); }
+  if (LB.token) { const me = document.createElement('span'); me.className = 'rk-mine'; me.textContent = lbName(); const rn = document.createElement('button'); rn.type = 'button'; rn.className = 'btn ghost'; rn.textContent = t('rankRename'); rn.onclick = () => lbJoin(true); const lv = document.createElement('button'); lv.type = 'button'; lv.className = 'btn ghost'; lv.textContent = t('rankLeave'); lv.onclick = () => { LB.token = LB.last = LB.tag = LB.name = null; store.set('lbTag', null); store.set('lbName', null); store.set('lbToken', null); store.set('lbPending', []); if (state === 'over') lbOverCard(); toast(t('rankLeft'), 2600); openRank(); }; foot.append(me, rn, lv); }
+  else if (LB.runs.some((r) => !r.res && !r.invalid && (r.rid === rideId - 1 || r.rid === rideId))) { const j = document.createElement('button'); j.type = 'button'; j.className = 'btn primary'; j.textContent = t('rankJoinGo'); j.onclick = () => lbJoin(false); foot.append(j); }
   else { const p = document.createElement('p'); p.className = 'muted'; p.textContent = t('rankNoRuns'); foot.append(p); }
-  show(box); msg(t('rankLoading')); const want = JSON.stringify(v);
+  show(box); msg(t('rankLoading')); const want = LB.sequence = (LB.sequence || 0) + 1;
   try { const q = new URLSearchParams({ board: v.board, painting: v.painting, period: v.period, day: v.board === 'daily' ? d.k : dayKey(), limit: 50 });
-    const res = await fetch(LB_BASE + 'top?' + q, { headers: LB.token ? { 'X-LB-Token': LB.token } : {} }); const j = await res.json(); if (JSON.stringify(LB.view) !== want) return; list.innerHTML = '';
+    const res = await fetch(LB_BASE + 'top?' + q, { signal: rankTimeout(), headers: LB.token ? { 'X-LB-Token': LB.token } : {} }); const j = await res.json(); if (LB.sequence !== want) return; list.innerHTML = '';
     if (!res.ok || !j.ok) throw new Error('board'); if (!j.rows.length) { msg(t('rankEmpty')); return; }
     const row = (r, mine) => { const e = document.createElement('div'); e.className = 'rk-row' + (mine ? ' me' : ''); const a = document.createElement('span'); a.className = 'rk-n'; a.textContent = r.rank; const b = document.createElement('span'); b.className = 'rk-name'; b.textContent = lbName(r.name, r.tag) + (mine ? ` · ${t('rankMe')}` : ''); const c = document.createElement('b'); c.textContent = lbTime(r.ms); e.append(a, b, c); list.appendChild(e); };
     for (const r of j.rows) row(r, j.me && r.player_id === j.me.player_id); if (j.me && !j.rows.some((r) => r.player_id === j.me.player_id)) { const g = document.createElement('div'); g.className = 'rk-gap'; g.textContent = '⋯'; list.appendChild(g); row(j.me, true); }
-  } catch (e) { if (JSON.stringify(LB.view) === want) { list.innerHTML = ''; msg(t('rankOff')); } } }
+  } catch (e) { if (LB.sequence === want) { list.innerHTML = ''; msg(t('rankOff'));
+    const retry = document.createElement('button');
+    retry.className = 'btn rk-retry';
+    retry.textContent = t('rankRetry');
+    retry.onclick = () => openRank();
+    list.appendChild(retry); } } }
 $('#btnRank')?.addEventListener('click', () => openRank());
 setTimeout(lbRetry, 4000);
+// Refresh a menu left open overnight. Do not join a new race or interrupt a ride.
+function refreshDay() {
+  if (document.hidden || state !== 'menu' || $('#daily')?.dataset.day === String(dayKey())) return;
+  showDaily();
+  if (LB.view?.board === 'daily' && !$('#rank').classList.contains('hidden')) openRank();
+}
+document.addEventListener('visibilitychange', refreshDay);
+setInterval(refreshDay, 30000);
 if (!LB_BASE) hide($('#btnRank'));
 function buildLevels() {
   const box = $('#levels'); if (!box) return; box.innerHTML = ''; const un = store.get('unlocked', []);

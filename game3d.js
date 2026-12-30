@@ -4409,11 +4409,12 @@ async function boot() {
   applyLang(); refreshSound(); paintImgs[0].load(); // only what the menu shows is fetched first: figures, carriage and the other paintings follow once it is up
   buildSharedTextures(); initPaint(); initLight(); initPost(); initBurst(); initFlyers(); // everything that needs no picture is made while the pictures are still on their way, and each sheet is worked up as it lands
   { // the loading line fills as the painted textures arrive; a slow connection gets time to finish rather than a half-painted world
-    const work = (rec, build) => rec.p.then(() => build(rec)), parts = [work(atlas, buildAtlasTextures), work(atlas2, buildAtlasTextures), work(sprImg, buildPaintedAssets), work(spr2Img, buildPaintedAssets), paintImgs[0].p], bar = document.querySelector('#loading .spin'); let got = 0;
+    let closed = false; const work = (rec, build) => rec.p.then(() => { if (!closed) build(rec); }); // a sheet that lands after the menu is left out for good: the maps are laid out with the sheets we have, and must come out the same all session
+    const sheets = [work(atlas, buildAtlasTextures), work(atlas2, buildAtlasTextures), work(sprImg, buildPaintedAssets), work(spr2Img, buildPaintedAssets)], parts = [...sheets, paintImgs[0].p], bar = document.querySelector('#loading .spin'); let got = 0;
     let last = performance.now(); const t0 = last;
     parts.forEach((q) => q.then(() => { got++; last = performance.now(); if (bar) bar.style.setProperty('--p', (got / parts.length * 100).toFixed(0) + '%'); }));
     let iv; const stalled = new Promise((r) => { iv = setInterval(() => { const now = performance.now(); if (now - last > 7000 || now - t0 > 25000) r(); }, 250); }); // one request that never answers must not hold the menu back
-    await Promise.race([Promise.all(parts.slice(0, 4)), stalled]); clearInterval(iv);
+    await Promise.race([Promise.all(sheets), stalled]); closed = true; clearInterval(iv);
     bootDeadline = t0 + 25000;
   }
   await Promise.race([paintImgs[0].p, new Promise((r) => setTimeout(r, clamp(bootDeadline - performance.now(), 0, 4000)))]);

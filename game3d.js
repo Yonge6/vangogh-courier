@@ -3044,8 +3044,8 @@ async function lbSend(r) {
   LB.token = rawGet('lbToken', null); // another tab may have stopped sending
   if (!LB_BASE || !LB.token) return null;
   const sendingAs = LB.token;
-  if (r.invalid) return null;
-  lbKeep(r, true);
+  if (r.invalid || r.sending) return null; // already on its way: whichever button was tapped, one result is sent once
+  r.sending = true; lbKeep(r, true);
   try { const q = await fetch(LB_BASE + 'run', { signal: rankTimeout(), method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ v: 1, token: LB.token, name: LB.name, board: r.board, painting: r.painting, day: r.day, n: r.n, ms: r.ms, events: r.events }) });
     const j = await q.json().catch(() => null);
     if (sendingAs !== rawGet('lbToken', null)) return null;
@@ -3059,7 +3059,7 @@ async function lbSend(r) {
       return null;
     }
     r.res = j; r.fail = false; LB.last = r; lbKeep(r, false); if (j.tag && j.tag !== LB.tag) { LB.tag = j.tag; store.set('lbTag', j.tag); } return j;
-  } catch (e) { r.fail = true; return null; } }
+  } catch (e) { r.fail = true; return null; } finally { r.sending = false; } }
 function lbJoin(rename) { // the name card: a name made of two words from the paintings, chosen from lists, so no one can be named anything unkind
   let nm = LB.name ? LB.name.slice() : lbRandName(); const box = $('#join');
   const draw = () => { $('#joinName').textContent = lbName(nm, LB.tag); $('#joinA').value = nm[0]; $('#joinB').value = nm[1]; };
@@ -3081,10 +3081,11 @@ function lbJoin(rename) { // the name card: a name made of two words from the pa
       }
     }
     LB.name = nm; store.set('lbName', nm); hide(box); if (state === 'over') lbOverCard(); // joined: the offer goes at once, so a second tap while the result is on its way cannot send it twice
+    const board = $('#rank'), wasOpen = !board.classList.contains('hidden'); if (wasOpen) openRank(); const seq = LB.sequence;
     const send = LB.runs.filter((r) => !r.res && !r.invalid && (r.rid === rideId - 1 || r.rid === rideId)); for (const r of send) await lbSend(r); // only the rides on this result page: ones skipped earlier stay unsent
     if (rename && !send.length && LB.last) await lbSend(LB.last); // a new name shows once something is sent under it
     if (state === 'over') lbOverCard();
-    if (LB.token && (state === 'over' || (state === 'menu' && !$('#rank').classList.contains('hidden')))) openRank(LB.runs[LB.runs.length - 1]);
+    if (LB.token && LB.sequence === seq && (wasOpen ? !board.classList.contains('hidden') : state === 'over')) openRank(LB.runs[LB.runs.length - 1]); // unless the player has closed or turned the board meanwhile
   };
   show(box); }
 function lbOverCard() { // the result card: this ride's races first, with the way onto the board, then their places once sent

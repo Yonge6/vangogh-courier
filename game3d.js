@@ -438,9 +438,9 @@ function atlasTile(im, qx, qy) {
 // painted house fronts (3x2 sheet) and painted plants (3x2 sheet on magenta, keyed out here)
 const facImg = loadImg('assets/tex/facades.jpg'), sprImg = loadImg('assets/tex/sprites.jpg'), spr2Img = loadImg('assets/tex/sprites2.jpg');
 const SPR = {}; // name -> { u0, v0, u1, v1, asp } in texture space
-function buildPaintedAssets() {
+function buildPaintedAssets(only) { // only: the sheet that has just arrived
   try {
-    if (facImg.ok) { const tx = new THREE.Texture(facImg.img); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.needsUpdate = true; TX.facades = tx; }
+    if (only === facImg && facImg.ok) { const tx = new THREE.Texture(facImg.img); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.needsUpdate = true; TX.facades = tx; }
     const sheet = (rec, names, key) => { if (!rec.ok) return;
       const im = rec.img, Wd = im.naturalWidth, Hd = im.naturalHeight, cv = mkCanvas(Wd, Hd), c = cv.getContext('2d'); c.drawImage(im, 0, 0);
       const id = c.getImageData(0, 0, Wd, Hd), d = id.data;
@@ -458,8 +458,8 @@ function buildPaintedAssets() {
         SPR[name] = { tex: tx, u0: (cx + x0) / Wd, u1: (cx + x1) / Wd, v0: 1 - (cy + y1) / Hd, v1: 1 - (cy + y0) / Hd, asp: (x1 - x0) / Math.max(1, y1 - y0) };
       });
     };
-    sheet(sprImg, ['cypress', 'olive', 'lavender', 'rose', 'sunflower', 'hay'], 'sprites');
-    sheet(spr2Img, ['wheat', 'sheaf', 'almondtree', 'blossom', 'boat', 'reeds'], 'sprites2');
+    if (only === sprImg) sheet(sprImg, ['cypress', 'olive', 'lavender', 'rose', 'sunflower', 'hay'], 'sprites');
+    if (only === spr2Img) sheet(spr2Img, ['wheat', 'sheaf', 'almondtree', 'blossom', 'boat', 'reeds'], 'sprites2');
   } catch (e) { /* fall back to the modelled stand-ins */ }
 }
 // two crossed upright cards showing one painted plant, standing on the ground
@@ -485,10 +485,10 @@ function spriteField(G, name, h, list, tint = '#ffffff', single = false) { // li
   G.add(im);
 }
 const atlas2 = loadImg('assets/tex/impasto2.jpg');
-function buildAtlasTextures() {
+function buildAtlasTextures(only) {
   try {
-    if (atlas.ok) { [TX.stone, TX.stoneN] = atlasTile(atlas.img, 0, 0); [TX.rooftile, TX.rooftileN] = atlasTile(atlas.img, 1, 0); [TX.cobble, TX.cobbleN] = atlasTile(atlas.img, 0, 1); [TX.grass, TX.grassN] = atlasTile(atlas.img, 1, 1); }
-    if (atlas2.ok) { [TX.plaster2, TX.plaster2N] = atlasTile(atlas2.img, 0, 0); [TX.wood, TX.woodN] = atlasTile(atlas2.img, 1, 0); [TX.louvre, TX.louvreN] = atlasTile(atlas2.img, 0, 1); [TX.stripe, TX.stripeN] = atlasTile(atlas2.img, 1, 1); }
+    if (only === atlas && atlas.ok) { [TX.stone, TX.stoneN] = atlasTile(atlas.img, 0, 0); [TX.rooftile, TX.rooftileN] = atlasTile(atlas.img, 1, 0); [TX.cobble, TX.cobbleN] = atlasTile(atlas.img, 0, 1); [TX.grass, TX.grassN] = atlasTile(atlas.img, 1, 1); }
+    if (only === atlas2 && atlas2.ok) { [TX.plaster2, TX.plaster2N] = atlasTile(atlas2.img, 0, 0); [TX.wood, TX.woodN] = atlasTile(atlas2.img, 1, 0); [TX.louvre, TX.louvreN] = atlasTile(atlas2.img, 0, 1); [TX.stripe, TX.stripeN] = atlasTile(atlas2.img, 1, 1); }
   } catch (e) { /* keep the procedural stand-ins */ }
 }
 function buildSharedTextures() {
@@ -4408,15 +4408,15 @@ function loop() {
 let bootDeadline = 0;
 async function boot() {
   applyLang(); refreshSound(); paintImgs[0].load(); // only what the menu shows is fetched first: figures, carriage and the other paintings follow once it is up
+  buildSharedTextures(); initPaint(); initLight(); initPost(); initBurst(); initFlyers(); // everything that needs no picture is made while the pictures are still on their way, and each sheet is worked up as it lands
   { // the loading line fills as the painted textures arrive; a slow connection gets time to finish rather than a half-painted world
-    const parts = [atlas.p, atlas2.p, facImg.p, sprImg.p, spr2Img.p, paintImgs[0].p], bar = document.querySelector('#loading .spin'); let got = 0;
+    const work = (rec, build) => rec.p.then(() => build(rec)), parts = [work(atlas, buildAtlasTextures), work(atlas2, buildAtlasTextures), work(facImg, buildPaintedAssets), work(sprImg, buildPaintedAssets), work(spr2Img, buildPaintedAssets), paintImgs[0].p], bar = document.querySelector('#loading .spin'); let got = 0;
     let last = performance.now(); const t0 = last;
     parts.forEach((q) => q.then(() => { got++; last = performance.now(); if (bar) bar.style.setProperty('--p', (got / parts.length * 100).toFixed(0) + '%'); }));
     let iv; const stalled = new Promise((r) => { iv = setInterval(() => { const now = performance.now(); if (now - last > 7000 || now - t0 > 25000) r(); }, 250); }); // one request that never answers must not hold the menu back
     await Promise.race([Promise.all(parts.slice(0, 5)), stalled]); clearInterval(iv);
     bootDeadline = t0 + 25000;
   }
-  buildSharedTextures(); buildAtlasTextures(); buildPaintedAssets(); initPaint(); initLight(); initPost(); initBurst(); initFlyers();
   await Promise.race([paintImgs[0].p, new Promise((r) => setTimeout(r, clamp(bootDeadline - performance.now(), 0, 4000)))]);
   loadWorld(0);
   state = 'menu'; buildLevels(); hide(el.loading); show(el.menu); fitMenu();

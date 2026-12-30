@@ -539,6 +539,11 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
     const b = g.slice(g.indexOf('async function boot() {')), before = b.slice(0, b.indexOf("state = 'menu';"));
     for (const call of ['loadNpcModels(', 'loadCarriage(', 'loadWalker(']) if (before.includes(call)) report(`${gameFile}：boot() 里 ${call}) 不能放在菜单出来之前，会拖慢首次打开，请移到 state = 'menu' 之后`);
     if (!g.includes("if (state === 'loading' && i) return BLANK;") || !g.includes('rec.load = () => {')) report(`${gameFile}：第一幅以外的画要等菜单出来再下载（paintSrc 里的 BLANK、rec.load）`);
+    const page = read('index.html') ?? '', pre = [...page.matchAll(/<link rel="preload" href="([^"]+)" as="image">/g)].map((m) => m[1]).sort(), rev = (g.match(/p\.id === 'starry' \? '([^']*)'/) || [])[1] ?? '';
+    const need = ['facades', 'impasto', 'impasto2', 'sprites', 'sprites2'].map((n) => `assets/tex/${n}.jpg`).concat(`assets/paintings/starry.jpg${rev}`).sort();
+    if (pre.join() !== need.join()) report(`index.html 提前下载的图片要和 game3d.js 用的地址一字不差，否则会下载两遍或白等：应为 ${need.join('、')}`);
+    const v = (page.match(/<script type="module" src="(game3d\.js\?v=\d+)"/) || [])[1]; if (!page.includes(`<link rel="modulepreload" href="${v}">`) || !page.includes('<link rel="modulepreload" href="vendor/three.module.min.js">')) report('index.html：modulepreload 的 game3d.js 版本号要和正文里的一致，three.module.min.js 也要提前下载');
+    if (before.indexOf('buildSharedTextures()') < 0 || before.indexOf('buildSharedTextures()') > before.indexOf('await ')) report(`${gameFile}：不依赖图片的准备工作（buildSharedTextures 等）要放在等图片之前，别让手机白等`);
     const kb = ['facades', 'impasto', 'impasto2', 'sprites', 'sprites2'].reduce((a, n) => a + readFileSync(`assets/tex/${n}.jpg`).length, 0) / 1024;
     if (kb > 1900) report(`assets/tex 五张贴图共 ${Math.round(kb)}KB，超过 1900KB：请用质量 80 左右重新压缩，首次打开会变慢`);
   }

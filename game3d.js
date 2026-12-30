@@ -262,6 +262,18 @@ const VISTA = {
   starry: { range: ['#1f3f92', '#2f57aa', '#4470bd'], field: ['#1f4468', '#2a5a70', '#366a74', '#234a78', '#3f7a78'], tree: ['#123250', '#1b4456', '#0f2644'], line: '#0c1a4a', roof: '#33406e', wall: '#4a62a0' },
   cafe: { range: ['#1f3486', '#2c4698', '#3d5aa8'], field: ['#26407e', '#31508a', '#3b5c86', '#2a3a72', '#46608c'], tree: ['#14264e', '#1c335a', '#101e44'], line: '#0c1640', roof: '#3a3868', wall: '#4a5a98' }
 };
+// Disposing a WebGL texture doesn't release its canvas backing store. Only
+// register canvases made for this world, never shared atlas images or clones.
+function worldTexture(texture) {
+  texture.addEventListener('dispose', releaseCanvas);
+  return texture;
+}
+function releaseCanvas(event) {
+  const texture = event.target;
+  texture.removeEventListener('dispose', releaseCanvas);
+  texture.image.width = texture.image.height = 1;
+}
+
 function vistaTexture(id, fog, seed, night) {
   const V = VISTA[id], keep = rs; rs = seed; const Wd = isMobile ? 3072 : 4096, Ht = isMobile ? 300 : 400, cv = mkCanvas(Wd, Ht), c = cv.getContext('2d'), k = Ht / 400; c.lineCap = 'round';
   const haze = '#' + fog.getHexString(), mix2 = (hex, f) => { const a = hexRgb(hex), b = hexRgb(haze); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * f).toString(16).padStart(2, '0')).join(''); };
@@ -281,7 +293,7 @@ function vistaTexture(id, fog, seed, night) {
       else for (let g = 0, gx = x; g < 5; g++, gx += rr(12, 20) * z) for (let q = 0; q < 8; q++) brush(c, gx + rr(-7, 7) * z, y - rr(1, 15) * z, rr(0, 3.1), 8 * z, 5 * z, jitter(mix2(pick(V.tree), hz), 30)); }
   });
   { const g = c.createLinearGradient(0, 330 * k, 0, Ht); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, haze); c.fillStyle = g; c.fillRect(0, 330 * k, Wd, Ht); }
-  rs = keep; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = THREE.RepeatWrapping; tx.repeat.set(2, 1); tx.anisotropy = 8; return tx;
+  rs = keep; const tx = worldTexture(new THREE.CanvasTexture(cv)); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = THREE.RepeatWrapping; tx.repeat.set(2, 1); tx.anisotropy = 8; return tx;
 }
 const GROUND_TONES = { // what the brush was dipped in, over each ground's own colour: a light, a middle and a complementary shadow
   wheat: [[1.28, 1.12, .62], [1.02, .92, .72], [.72, .8, .62]], sunflowers: [[1.36, 1.2, .56], [.96, 1.02, .74], [.66, .86, .86]], almond: [[1.2, 1.14, .82], [.92, 1.02, .94], [.68, .9, 1.06]],
@@ -1895,8 +1907,8 @@ function buildSky(i, air = scene.fog.color) { // air: the colour of the horizon 
     const tmp = mkCanvas(band, ch), tc = tmp.getContext('2d');
     tc.drawImage(im, im.naturalWidth * fx0 + sw * (cw - band) / cw, im.naturalHeight * fy0, sw * band / cw, sh, 0, 0, band, ch);
     tc.globalCompositeOperation = 'destination-in'; const gr = tc.createLinearGradient(0, 0, band, 0); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); tc.fillStyle = gr; tc.fillRect(0, 0, band, ch);
-    c.drawImage(tmp, 0, 0);
-    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+    c.drawImage(tmp, 0, 0); tmp.width = tmp.height = 1;
+    const tx = worldTexture(new THREE.CanvasTexture(cv)); tx.colorSpace = THREE.SRGBColorSpace;
     tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.MirroredRepeatWrapping;
     const aspect = cv.width / cv.height, circ = TAU * R, panelW = H * aspect;
     const rep = Math.max(2, Math.round(circ / panelW));
@@ -1905,7 +1917,7 @@ function buildSky(i, air = scene.fog.color) { // air: the colour of the horizon 
     const wh = p.id === 'starry' ? whirlUniforms((x, y) => [x < .86 ? x / .86 : (x - .86) / .86, 1 - y / (fy1 - fy0)], (.86 * 1100) / ((fy1 - fy0) * 871), (fy1 - fy0) * 871) : null; // the band shows 86% of the width, its last 14% faded onto the left edge
     mat = skyAlive(new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, fog: false, depthWrite: false }), wh);
   } else {
-    const tx = texFrom(proceduralSkyCanvas(p, 500 + i * 13)); tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.MirroredRepeatWrapping; tx.repeat.set(3, 1);
+    const tx = worldTexture(texFrom(proceduralSkyCanvas(p, 500 + i * 13))); tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.MirroredRepeatWrapping; tx.repeat.set(3, 1);
     mat = skyAlive(new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, fog: false, depthWrite: false }));
   }
   const sky = new THREE.Mesh(geo, mat); sky.position.y = -40; sky.renderOrder = -10;
@@ -1924,7 +1936,7 @@ function buildSky(i, air = scene.fog.color) { // air: the colour of the horizon 
   if (p.sky && rec.ok) {
     const im = rec.img, zc = mkCanvas(1024, 1024), zx = zc.getContext('2d'), sx0 = im.naturalWidth * .4, sw2 = im.naturalWidth * .56, sh2 = im.naturalHeight * .42;
     zx.drawImage(im, sx0, 0, sw2, sh2, 0, 0, 1024, 1024);
-    const zt = new THREE.CanvasTexture(zc); zt.colorSpace = THREE.SRGBColorSpace; zt.anisotropy = 4;
+    const zt = worldTexture(new THREE.CanvasTexture(zc)); zt.colorSpace = THREE.SRGBColorSpace; zt.anisotropy = 4;
     const cg = new THREE.SphereGeometry(R * .985, 64, 12, 0, TAU, 0, Math.PI / 2 - .55), cp = cg.attributes.position, cu = cg.attributes.uv, al = new Float32Array(cp.count);
     for (let k = 0; k < cp.count; k++) { const x = cp.getX(k), y = cp.getY(k), z = cp.getZ(k), el = Math.asin(clamp(y / (R * .985), -1, 1)); cu.setXY(k, x / (R * 1.7) + .5, z / (R * 1.7) + .5); al[k] = smooth(.6, .82, el); }
     cg.setAttribute('alpha', new THREE.BufferAttribute(al, 1));
@@ -1950,9 +1962,23 @@ function hangPicture(w, i, put) { const rec = paintImgs[i], go = () => { const t
 
 // ------------------------------------------------------------------ world builder
 function disposeGroup(obj) {
-  obj.traverse((o) => { if (o.isLight && o.dispose) o.dispose(); // frees the moon's large shadow map
- if (o.userData.kit) { if (o.isSkinnedMesh) o.skeleton?.dispose(); return; } // a townsperson cloned from a shared model: only his own bone texture is his to free
- if (o.geometry) o.geometry.dispose(); if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { for (const k in m) { const v = m[k]; if (v && v.isTexture && !Object.values(TX).includes(v)) v.dispose(); } m.dispose(); }); } });
+  const shared = new Set(Object.values(TX)), resources = new Set();
+  obj.traverse((o) => {
+    if (o.userData.kit) { if (o.isSkinnedMesh) o.skeleton?.dispose(); return; }
+    // Instanced attributes belong to the mesh, not its geometry.
+    if (o.isInstancedMesh || o.isLight) o.dispose?.();
+    if (o.geometry) resources.add(o.geometry);
+    if (!o.material) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (m === faceMat || resources.has(m)) continue;
+      for (const key in m) {
+        const t = m[key];
+        if (t?.isTexture && !shared.has(t)) resources.add(t);
+      }
+      resources.add(m);
+    }
+  });
+  for (const resource of resources) resource.dispose();
 }
 
 function buildWorld(idx, night) {
@@ -2002,7 +2028,7 @@ function buildWorld(idx, night) {
     cols[k * 3] = c.r * shade * 1.25; cols[k * 3 + 1] = c.g * shade * 1.25; cols[k * 3 + 2] = c.b * shade * 1.25;
   }
   tg.setAttribute('color', new THREE.BufferAttribute(cols, 3)); tg.computeVertexNormals();
-  const gtex = paintedGrass ? TX.grass.clone() : texFrom(groundCanvas(st.ground.concat(st.grass.slice(0, 2)), 77 + i, st.night ? .9 : .5), 1); gtex.needsUpdate = true; gtex.repeat.set(paintedGrass ? 34 : 9, paintedGrass ? 34 : 9); gtex.anisotropy = 8;
+  const gtex = paintedGrass ? TX.grass.clone() : worldTexture(texFrom(groundCanvas(st.ground.concat(st.grass.slice(0, 2)), 77 + i, st.night ? .9 : .5), 1)); gtex.needsUpdate = true; gtex.repeat.set(paintedGrass ? 34 : 9, paintedGrass ? 34 : 9); gtex.anisotropy = 8;
   const gmat = new THREE.MeshLambertMaterial({ map: gtex, vertexColors: true });
   if (paintedGrass && TX.grassN) { const gn = TX.grassN.clone(); gn.needsUpdate = true; gn.repeat.copy(gtex.repeat); gmat.normalMap = gn; gmat.normalScale = new THREE.Vector2(1.3, 1.3); }
   brushed(gmat, GROUND_TONES[p.id], 7, paintedGrass ? .55 : 1, paintedGrass ? 0 : 3.4);
@@ -2202,7 +2228,7 @@ function buildWorld(idx, night) {
   }
   // ---- a town on the horizon: rooftops, a spire or two and dark cypresses all round the rim; at night their windows are lit
   {
-    const night = st.night, W2 = 4096, H2 = 256, cv = mkCanvas(W2, H2), lv = mkCanvas(W2, H2), c = cv.getContext('2d'), l = lv.getContext('2d'), keep = rs; rs = 7311 + idx * 17;
+    const night = st.night, W2 = 4096, H2 = 256, cv = mkCanvas(W2, H2), lv = night ? mkCanvas(W2, H2) : null, c = cv.getContext('2d'), l = lv?.getContext('2d'), keep = rs; rs = 7311 + idx * 17;
     const wall = night ? ['#26306a', '#2d3778', '#343a80', '#222a5e'] : ['#8a93b8', '#9aa0c0', '#a99eb4', '#8f9ab6'], roof = night ? ['#2a2050', '#31265c', '#1f1a44'] : ['#b88c7a', '#a87e76', '#c09a84'], dark = night ? '#101634' : '#5e6a8e';
     for (let x0 = 0; x0 < W2;) { // clusters of houses with gaps of open country between
       const run = rr(260, 700), gap = rr(120, 420);
@@ -2214,10 +2240,10 @@ function buildWorld(idx, night) {
       for (let k = 0; k < 4; k++) { const cx2 = x0 + run + rr(10, gap - 10), ch = rr(50, 110); c.fillStyle = dark; c.beginPath(); c.ellipse(cx2, H2 - 18 - ch / 2, rr(6, 10), ch / 2, 0, 0, TAU); c.fill(); } // cypresses in the gaps
       x0 += run + gap; }
     c.fillStyle = dark; c.fillRect(0, H2 - 20, W2, 20); rs = keep;
-    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4;
+    const tex = worldTexture(new THREE.CanvasTexture(cv)); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4;
     const R = WORLD_R + 30, Hh = 64, geo = new THREE.CylinderGeometry(R, R, Hh, 96, 1, true);
     const sky = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .4, side: THREE.BackSide, fog: false, depthWrite: true, color: night ? '#c8d0ff' : '#eef0ff', opacity: night ? .92 : .78 })); sky.position.y = 22 + Hh / 2 - 8; sky.userData.noPaint = true; sky.renderOrder = -1; G.add(sky); // above the rim of hills; the fog is painted into its colours rather than laid over
-    if (night) { const lt = new THREE.CanvasTexture(lv); lt.colorSpace = THREE.SRGBColorSpace; lt.wrapS = THREE.RepeatWrapping; const lights = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: lt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide, fog: false, opacity: .85 })); lights.position.copy(sky.position); lights.scale.setScalar(.998); lights.userData.noPaint = true; G.add(lights); }
+    if (night) { const lt = worldTexture(new THREE.CanvasTexture(lv)); lt.colorSpace = THREE.SRGBColorSpace; lt.wrapS = THREE.RepeatWrapping; const lights = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: lt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide, fog: false, opacity: .85 })); lights.position.copy(sky.position); lights.scale.setScalar(.998); lights.userData.noPaint = true; G.add(lights); }
   }
   // ---- big sky stars (halo sprites) for night paintings
   if (st.night) {
@@ -2296,7 +2322,7 @@ function buildWorld(idx, night) {
     const fw = 14, fh = 10;
     const frameMat = new THREE.MeshLambertMaterial({ map: TX.gold, emissive: '#5a3a00' });
     for (const [bx, by, bw, bh] of [[0, fh + .9, fw + 3.6, 1.8], [0, -.9, fw + 3.6, 1.8], [-(fw / 2 + .9), fh / 2, 1.8, fh + 3.6], [(fw / 2 + .9), fh / 2, 1.8, fh + 3.6]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 1.4), frameMat); b.position.set(bx, by, 0); g.add(b); }
-    const pm = new THREE.MeshBasicMaterial({ map: rec.ok ? null : texFrom(proceduralSkyCanvas(PAINTINGS[nextI], 99)), side: THREE.DoubleSide, fog: false });
+    const pm = new THREE.MeshBasicMaterial({ map: rec.ok ? null : worldTexture(texFrom(proceduralSkyCanvas(PAINTINGS[nextI], 99))), side: THREE.DoubleSide, fog: false });
     hangPicture(w, nextI, (tx) => { pm.map?.dispose(); pm.map = tx; pm.needsUpdate = true; });
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), pm); pic.position.y = fh / 2; g.add(pic);
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glowW, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .6 })); glow.scale.set(40, 30, 1); glow.position.y = fh / 2; g.add(glow);
@@ -2859,7 +2885,7 @@ function placePlayerStart() {
 
 function loadWorld(idx) {
   if (paid(idx)) { idx -= ((idx % NZ) + NZ) % NZ; worldIdx = idx; } // last guard: a painting of the full version never loads without it; the ride goes on from the free start
-  if (W) { scene.remove(W.group); disposeGroup(W.group); }
+  if (W) { scene.remove(W.group); disposeGroup(W.group); renderer.renderLists.dispose(); }
   toastNext = null; liveSigns.clear(); resetWalk(); hide($('#goList')); if (TALK.n) endTalk(); TALK.near = null; hide($('#talkPrompt'));
   shopNear = null; setShopPrompt(null); $('#banner').classList.remove('show'); closeLore(); coach.hide(); hc.goal = null;
   buildWorld(idx); resetPaint(state !== 'play'); if (state === 'play') paintAt(0, 0, 13);
@@ -3456,19 +3482,30 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { pau
 // the keepsake: a framed look back over the valley as you left it
 let cardFile = null;
 function makeCard(s) {
-  cardFile = null; const img = $('#oCard'), save = $('#oSave');
+  const id = rideId, img = $('#oCard'), save = $('#oSave');
+  cardFile = null;
+  hide(img); hide(save);
+  img.removeAttribute('src'); save.removeAttribute('href');
+  // A return to the menu in this frame cancels the extra render and JPEG.
+  requestAnimationFrame(() => {
+    if (id === rideId && state === 'over') drawCard(s, img, save);
+  });
+}
+function drawCard(s, img, save) {
+  const keepP = camera.position.clone(), keepQ = camera.quaternion.clone();
+  let cv;
   try {
-    const keepP = camera.position.clone(), keepQ = camera.quaternion.clone();
     const d = Math.hypot(P.x, P.z), ux = d > 20 ? P.x / d : Math.sin(P.yaw + Math.PI), uz = d > 20 ? P.z / d : Math.cos(P.yaw + Math.PI), cr = Math.min(d + 62, 300);
     camera.position.set(ux * cr, 0, uz * cr); camera.position.y = Math.max(height(camera.position.x, camera.position.z), P.y) + 34; camera.lookAt(0, 20, 0);
     renderFrame();
-    const src = renderer.domElement, Wc = 900, Hc = 1120, cv = mkCanvas(Wc, Hc), c = cv.getContext('2d');
+    const src = renderer.domElement, Wc = 900, Hc = 1120;
+    cv = mkCanvas(Wc, Hc);
+    const c = cv.getContext('2d');
     const bg = c.createLinearGradient(0, 0, 0, Hc); bg.addColorStop(0, '#0a0e22'); bg.addColorStop(1, '#050816'); c.fillStyle = bg; c.fillRect(0, 0, Wc, Hc);
     const ix = 70, iy = 80, iw = 760, ih = 570, ar = iw / ih, sa = src.width / src.height;
     const sw = sa > ar ? src.height * ar : src.width, sh = sa > ar ? src.height : src.width / ar;
     c.drawImage(src, (src.width - sw) / 2, (src.height - sh) * .42, sw, sh, ix, iy, iw, ih);
     c.strokeStyle = 'rgba(240,212,138,.75)'; c.lineWidth = 1.5; c.strokeRect(ix - 14.5, iy - 14.5, iw + 29, ih + 29); // one gold hairline, like the game's panels
-    camera.position.copy(keepP); camera.quaternion.copy(keepQ);
     const p = PAINTINGS[W.i]; c.textAlign = 'center';
     const spaced = (txt, x, y, sp) => { if ('letterSpacing' in c) { c.letterSpacing = sp + 'px'; c.fillText(txt, x + sp / 2, y); c.letterSpacing = '0px'; } else c.fillText(txt, x, y); };
     c.fillStyle = '#ffffff'; c.font = `${lang === 'zh' ? 300 : 500} 56px ${lang === 'zh' ? '"Noto Sans SC", "PingFang SC"' : '"Playfair Display", Georgia'}, sans-serif`; spaced(p.title[lang], Wc / 2, 778, lang === 'zh' ? 18 : 1);
@@ -3479,8 +3516,16 @@ function makeCard(s) {
     c.fillStyle = '#f0d48a'; c.font = 'italic 500 28px "Playfair Display", Georgia, serif'; c.fillText('Swirlstar Courier', Wc / 2 + 110, 1020);
     c.fillStyle = 'rgba(244,239,226,.5)'; c.font = '500 18px Manrope, "Helvetica Neue", Arial, sans-serif'; spaced(location.host + location.pathname.replace(/\/$/, ''), Wc / 2, 1064, 3);
     const url = cv.toDataURL('image/jpeg', .88); img.src = url; save.href = url; show(img); show(save);
-    cv.toBlob((b) => { if (b) try { cardFile = new File([b], 'swirlstar-courier.jpg', { type: 'image/jpeg' }); } catch (e) {} }, 'image/jpeg', .88);
+    // Reuse the encoded picture instead of scheduling another JPEG per ride.
+    if (navigator.canShare && url.startsWith('data:image/jpeg;base64,')) {
+      const bytes = Uint8Array.from(atob(url.split(',')[1]), ch => ch.charCodeAt(0));
+      cardFile = new File([bytes], 'swirlstar-courier.jpg', { type: 'image/jpeg' });
+    }
   } catch (e) { hide(img); hide(save); }
+  finally {
+    camera.position.copy(keepP); camera.quaternion.copy(keepQ);
+    if (cv) cv.width = cv.height = 1;
+  }
 }
 // ------------------------------------------------------------------ shops: get off the bicycle and step inside
 const SHOP_CONTACT_EMAIL = 'elian986888@gmail.com';

@@ -532,6 +532,13 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
       if (b.length > 900000) report(`${file} 有 ${(b.length / 1024).toFixed(0)}KB，NPC 模型同屏几十个，单个要控制在 900KB 以内（低模约 6000 面、贴图 1024）。`);
     } catch (e) { report(`读不了 ${file}：${e.message}`); }
   }
+  { // 首次打开：菜单出来之前只许下载菜单要用的东西（贴图五张 + 第一幅画），其他都等菜单出来后再下
+    const b = g.slice(g.indexOf('async function boot() {')), before = b.slice(0, b.indexOf("state = 'menu';"));
+    for (const call of ['loadNpcModels(', 'loadCarriage(', 'loadWalker(']) if (before.includes(call)) report(`${gameFile}：boot() 里 ${call}) 不能放在菜单出来之前，会拖慢首次打开，请移到 state = 'menu' 之后`);
+    if (!g.includes("if (state === 'loading' && i) return BLANK;") || !g.includes('rec.load = () => {')) report(`${gameFile}：第一幅以外的画要等菜单出来再下载（paintSrc 里的 BLANK、rec.load）`);
+    const kb = ['facades', 'impasto', 'impasto2', 'sprites', 'sprites2'].reduce((a, n) => a + readFileSync(`assets/tex/${n}.jpg`).length, 0) / 1024;
+    if (kb > 1900) report(`assets/tex 五张贴图共 ${Math.round(kb)}KB，超过 1900KB：请用质量 80 左右重新压缩，首次打开会变慢`);
+  }
   if (!g.includes("console.warn('townsfolk model not loaded, keeping the hand-built figure:'") || !existsSync('vendor/SkeletonUtils.js')) report(`${gameFile}：NPC 模型读不到时要退回手搭小人（loadNpcModels 里逐个 try/catch），vendor/SkeletonUtils.js 要在。`);
 }
 

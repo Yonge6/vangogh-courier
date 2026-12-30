@@ -503,6 +503,8 @@ function buildSharedTextures() {
   TX.beam = texFrom((() => { const cv = mkCanvas(64, 256), c = cv.getContext('2d'); const g = c.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, 'rgba(255,220,120,0)'); g.addColorStop(.5, 'rgba(255,236,170,1)'); g.addColorStop(1, 'rgba(255,220,120,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 256); const g2 = c.createLinearGradient(0, 0, 0, 256); g2.addColorStop(0, 'rgba(0,0,0,1)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); c.globalCompositeOperation = 'destination-out'; c.fillStyle = g2; c.fillRect(0, 0, 64, 256); return cv; })());
   TX.stroke = texFrom(singleStroke(['#ffffff', '#f0f0f0', '#dddddd']));
   TX.paint = paintTile(512, 820, 911);
+  TX.gleam = texFrom((() => { rs = 313; const cv = mkCanvas(128, 512), c = cv.getContext('2d'); c.lineCap = 'round'; // lamplight on moving water: short level strokes, close and bright under the lamp, scattering as they come nearer
+    for (let k = 0; k < 150; k++) { const f = rnd(), y = 10 + f * 492, sp2 = 10 + f * 34; c.globalAlpha = (1 - f * .72) * rr(.5, 1); brush(c, 64 + rr(-sp2, sp2), y, rr(-.07, .07), rr(14, 40), rr(3.5, 8), pick(['#ffd564', '#ffe9a0', '#f6b03a', '#fff6d0'])); } return cv; })());
   TX.lamp = texFrom((() => { const cv = mkCanvas(64, 64), c = cv.getContext('2d'), g = c.createRadialGradient(32, 38, 3, 32, 34, 40); g.addColorStop(0, '#fffbe0'); g.addColorStop(.35, '#ffd874'); g.addColorStop(1, '#c86a14'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); c.fillStyle = '#17182c'; c.fillRect(0, 0, 64, 7); c.fillRect(0, 57, 64, 7); c.fillRect(0, 0, 6, 64); c.fillRect(58, 0, 6, 64); c.fillRect(30, 0, 4, 64); return cv; })()); // a street lamp's pane
   TX.detail = texFrom(strokeTile(['#e4e4e4', '#ffffff', '#cfcfcf', '#f4f4f4', '#bdbdbd'], 900, 256, -.3, .6, [16, 36], [5, 10], 77), 1);
   TX.wall = texFrom(strokeTile(['#e2d2a4', '#d6c290', '#efe0b8', '#c9b27c'], 500, 256, -Math.PI / 2, .3, [10, 22], [4, 7], 11), 1);
@@ -536,7 +538,10 @@ const paintImgs = PAINTINGS.map((p) => {
   rec.p = new Promise((res) => { rec.img.onload = () => { rec.ok = rec.done = true; res(true); }; rec.img.onerror = () => { rec.done = true; res(false); try { if (state === 'menu') buildLevels(); } catch (e) {} }; });
   // Refresh the first painting for browsers that cached a missing image in v119.
   const revision = p.id === 'starry' ? '?v=120' : '';
+  let asked = false;
+  rec.load = () => { if (asked) return rec.p; asked = true;
   rec.img.src = `assets/paintings/${p.id}.jpg${revision}`;
+  return rec.p; };
   return rec;
 });
 
@@ -545,7 +550,7 @@ const STYLE = {
   starry: { night: true, fog: '#24407a', fogNear: 120, fogFar: 760, hemi: ['#8fb0ff', '#2a4a78', .55], sun: ['#c4d8ff', 3.4, [0.55, .7, 0.4]], hills: 16, ground: ['#1f3a4d', '#28505c', '#33656a', '#173040', '#3f7a74'], grass: ['#6aa59a', '#2f6b66', '#89c2a8', '#1f4d4a'], feature: 'village', houses: 10, crows: false },
   wheat: { night: false, fog: '#5d82b8', fogNear: 140, fogFar: 820, hemi: ['#d0e0ff', '#8a7030', 1.7], sun: ['#fff0c8', 1.4, [0.6, 1, 0.2]], hills: 12, ground: ['#c99a30', '#d9a62e', '#e8c04a', '#b9822a'], grass: ['#f2d468', '#e0b445', '#c98d22', '#f7e07a'], feature: 'wheat', houses: 10, crows: true },
   sunflowers: { night: false, fog: '#bfe0d0', fogNear: 160, fogFar: 900, hemi: ['#fff6d0', '#6a8a30', 1.8], sun: ['#fff4c0', 1.5, [0.3, 1, -0.4]], hills: 14, ground: ['#6d8f2a', '#86a634', '#5a7a22', '#a2b843'], grass: ['#c8d24a', '#8fb03a', '#5f7d22', '#e0d65a'], feature: 'sunflower', houses: 10, crows: false },
-  rhone: { night: true, fog: '#1a2c62', fogNear: 110, fogFar: 700, hemi: ['#9fb4ff', '#3a4070', 1.9], sun: ['#ffe2a0', .9, [-0.5, 1, 0.2]], hills: 9, ground: ['#2f5268', '#3f6a78', '#6e7a5e', '#27435f'], grass: ['#5f8f96', '#3f6a86', '#d9b04a', '#2f5268'], feature: 'river', houses: 10, crows: false },
+  rhone: { night: true, fog: '#1a2c62', fogNear: 110, fogFar: 700, hemi: ['#a9c0ff', '#46527c', 2.35], sun: ['#ffe2a0', 1.15, [-0.5, 1, 0.2]], hills: 9, ground: ['#2f5268', '#3f6a78', '#6e7a5e', '#27435f'], grass: ['#5f8f96', '#3f6a86', '#d9b04a', '#2f5268'], feature: 'river', houses: 10, crows: false },
   cafe: { night: true, fog: '#22307a', fogNear: 110, fogFar: 700, hemi: ['#b0c0ff', '#4a4a70', 1.9], sun: ['#ffe7a8', 1.0, [0.2, 1, 0.5]], hills: 6, ground: ['#4a5a9a', '#5b6cae', '#3b4a86', '#7a74a8'], grass: ['#8a96d0', '#5b6cae', '#e0b44a', '#3b4a86'], feature: 'cafe', houses: 10, crows: false },
   almond: { night: false, fog: '#9dd3cf', fogNear: 150, fogFar: 880, hemi: ['#f0fff8', '#6a9a80', 1.8], sun: ['#ffffff', 1.3, [0.3, 1, 0.3]], hills: 13, ground: ['#7fb59a', '#93c4a2', '#6aa088', '#a8d1aa'], grass: ['#d8f0d0', '#a8d1aa', '#5d8f78', '#ffffff'], feature: 'almond', houses: 10, crows: false }
 };
@@ -1152,7 +1157,15 @@ function updateTalkPrompt() { // who is close enough to talk to (on foot only)
 }
 $('#talkPrompt')?.addEventListener('click', () => startTalk(TALK.near));
 $('#talk')?.addEventListener('click', nextTalk);
+// The people of a painting. Their models may still be on their way when the painting opens: whoever was built by hand meanwhile is then exchanged for the sculpted figure, standing in the same place
+// (the same random sequence is run again), so nothing has to wait for the download and the painting is laid out the same either way.
 function buildTownsfolk(w, G, V) {
+  const seed = rs, at = w.anim.length; let F = new THREE.Group(); G.add(F); peopleTown(w, F, V); if (Object.keys(npcKit).length) return;
+  const mine = w.anim.slice(at), wants = () => w.folk.reduce((a, n) => a + (n.want ? 1 : 0), 0), had = wants(); F.visible = false; const shown = setTimeout(() => { F.visible = true; }, 6000);
+  loadNpcModels().then(() => { clearTimeout(shown); F.visible = true; if (W !== w || !Object.keys(npcKit).length || TALK.n || wants() !== had) return; // never in the middle of a conversation, nor once one of them has been given a light
+    G.remove(F); disposeGroup(F); w.anim = w.anim.filter((f) => !mine.includes(f)); TALK.near = null; const keep = rs; rs = seed; F = new THREE.Group(); G.add(F); peopleTown(w, F, V); rs = keep; });
+}
+function peopleTown(w, G, V) {
   const mat = paintable(Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true }), { userData: { rim: true } }));
   const folk = [], blobGeo = new THREE.CircleGeometry(.66, 18), blobMat = new THREE.MeshBasicMaterial({ map: softShade(), transparent: true, opacity: .6, depthWrite: false }); blobMat.userData.noLit = true;
   const make = (kind, child) => { const keep = rs; rs = (keep ^ 0x5bd1e995) >>> 0; const n = make0(kind, child); rs = keep; rnd(); return n; }; // each person is made on a side stream: the painting's own random sequence moves on by one step whether he is sculpted or hand-built
@@ -1568,9 +1581,9 @@ function buildCountryWonders(w, G, st, C, farms) {
   } else if (pid === 'almond') {
     { // a great almond branch across the sky, as close as the branches in the painting: fly along it to its tip
       const [x, z] = away(sqA + 2.0, 110), y = gy(x, z), dir = sqA + 2.0 + Math.PI, ux = Math.cos(dir), uz = Math.sin(dir);
-      const pts = [[0, -2, 0], [2, 12, 1], [8, 28, -2], [20, 42, 3], [34, 50, -1], [48, 53, 2], [60, 49, 0]].map(([f, h2, s2]) => new THREE.Vector3(x + ux * f - uz * s2, y + h2, z + uz * f + ux * s2));
+      const pts = [[0, -2, 0], [1.5, 11, .4], [6.5, 26, -.6], [18, 40, .9], [33, 49, -.8], [48, 52, 1.4], [60, 49, 0]].map(([f, h2, s2]) => new THREE.Vector3(x + ux * f - uz * s2, y + h2, z + uz * f + ux * s2));
       const curve = new THREE.CatmullRomCurve3(pts), tube = new THREE.TubeGeometry(curve, 40, 1.6, 8);
-      { const p2 = tube.attributes.position, c3 = new THREE.Vector3(); for (let k = 0; k < p2.count; k++) { const t2 = Math.floor(k / 9) / 40, cp = curve.getPoint(t2); c3.fromBufferAttribute(p2, k).sub(cp).multiplyScalar(1.3 - t2 * 1.05).add(cp); p2.setXYZ(k, c3.x, c3.y, c3.z); } tube.computeVertexNormals(); }
+      { const p2 = tube.attributes.position, c3 = new THREE.Vector3(); for (let k = 0; k < p2.count; k++) { const t2 = Math.floor(k / 9) / 40, cp = curve.getPoint(t2); c3.fromBufferAttribute(p2, k).sub(cp).multiplyScalar(1.75 - 1.5 * Math.pow(t2, .7)).add(cp); p2.setXYZ(k, c3.x, c3.y, c3.z); } tube.computeVertexNormals(); }
       const twigs = []; for (let k = 0; k < 9; k++) { const t2 = .25 + k * .08, cp = curve.getPoint(t2), a = rr(0, TAU), L = rr(5, 10), e = cp.clone().add(new THREE.Vector3(Math.cos(a) * L * .7, rr(1, 4), Math.sin(a) * L * .7)); twigs.push([new THREE.TubeGeometry(new THREE.LineCurve3(cp, e), 2, .32, 5), null, hex3('#7a8a6a')]); }
       { const uv = tube.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * 9, uv.getY(k) * 2); }
       G.add(new THREE.Mesh(mergeGeos([[tube, null, [2.1, 2.2, 1.9]], ...twigs.map((q) => [q[0], null, [1.8, 1.9, 1.6]])]), paintable(Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true, map: TX.bark || null, emissive: '#1c2a2c' }), { userData: { rim: true } }))));
@@ -1873,7 +1886,7 @@ function proceduralSkyCanvas0(p, seed) {
   return cv;
 }
 function buildSky(i) {
-  const p = PAINTINGS[i], rec = paintImgs[i];
+  const p = PAINTINGS[i], rec = paintImgs[i]; rec.load();
   const R = 1500, H = 1500;
   const geo = new THREE.SphereGeometry(R, 72, 30, 0, TAU, 0, Math.PI / 2 + .2);
   { const gp = geo.attributes.position, gu = geo.attributes.uv; for (let k = 0; k < gp.count; k++) gu.setY(k, (Math.asin(clamp(gp.getY(k) / R, -1, 1)) + .19) / .92); } // the painted band runs from below the horizon up; past its top edge it mirrors, so the whorls carry on to the zenith
@@ -1994,7 +2007,7 @@ function buildWorld(idx, night) {
     const wg = new THREE.PlaneGeometry(1000, 30, 200, 1); wg.rotateX(-Math.PI / 2);
     const wp = wg.attributes.position; for (let k = 0; k < wp.count; k++) { const x = wp.getX(k); wp.setZ(k, wp.getZ(k) + riverZ(x)); wp.setY(k, -1.4); }
     const wt = TX.water.clone(); wt.needsUpdate = true; wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(40, 1.5);
-    const water = new THREE.Mesh(wg, new THREE.MeshBasicMaterial({ map: wt, color: '#9ab0ff' })); G.add(water);
+    const water = new THREE.Mesh(wg, brushed(new THREE.MeshBasicMaterial({ map: wt, color: '#a4c0ff' }), [[1.5, 1.4, .95], [.95, 1.05, 1.1], [.6, .8, 1.15]], 6, .9)); G.add(water);
     w.anim.push((dt) => { wt.offset.x += dt * 0.02; });
   }
 
@@ -2112,7 +2125,7 @@ function buildWorld(idx, night) {
     const lamp = new THREE.Mesh(new THREE.CylinderGeometry(.34, .24, .74, 4, 1), headM); lamp.position.set(x, y + 5.3, z); const hood = new THREE.Mesh(new THREE.ConeGeometry(.46, .34, 4), pole.material); hood.position.set(x, y + 5.84, z); G.add(hood);
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glowY, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55 })); glow.scale.set(4, 4, 1); glow.position.copy(lamp.position);
     G.add(pole, lamp, glow); w.lights.push({ x, z, r: 11, I: .9 });
-    if (refl) { const s2 = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 16), new THREE.MeshBasicMaterial({ map: TX.beam, color: new THREE.Color(1.4, 1, .4), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); s2.rotation.x = -Math.PI / 2; s2.position.set(x, -1.3, refl); s2.userData.noPaint = true; G.add(s2); }
+    if (refl) { const s2 = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 17), new THREE.MeshBasicMaterial({ map: TX.gleam, color: new THREE.Color(1.7, 1.2, .46), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); s2.rotation.x = -Math.PI / 2; s2.position.set(x, -1.3, refl); s2.userData.noPaint = true; G.add(s2); }
   };
   if (st.feature === 'river') {
     addCypresses(6, 160, 300); addFarVillage(30);
@@ -3283,7 +3296,8 @@ const LOCK_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" st
   box.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { box.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 })();
 const fallbackSrc = {};
-function paintSrc(i) { // the real painting once loaded, otherwise the game's own painterly stand-in
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+function paintSrc(i) { if (state === 'loading' && i) return BLANK; /* the cards are laid out again as the menu opens: until then no painting but the first competes for the line */ paintImgs[i].load(); // the real painting once loaded, otherwise the game's own painterly stand-in
   if (paintImgs[i].ok || !paintImgs[i].done) return paintImgs[i].img.src;
   if (!fallbackSrc[i]) { const c = mkCanvas(320, 240); c.getContext('2d').drawImage(proceduralSkyCanvas(PAINTINGS[i], 3 + i), 0, 0, 320, 240); fallbackSrc[i] = c.toDataURL('image/jpeg', .8); }
   return fallbackSrc[i];
@@ -4371,7 +4385,7 @@ function loop() {
 // ------------------------------------------------------------------ boot
 let bootDeadline = 0;
 async function boot() {
-  applyLang(); refreshSound(); loadNpcModels(); loadCarriage(); // the townsfolk and the carriage start downloading alongside everything else
+  applyLang(); refreshSound(); paintImgs[0].load(); // only what the menu shows is fetched first: figures, carriage and the other paintings follow once it is up
   { // the loading line fills as the painted textures arrive; a slow connection gets time to finish rather than a half-painted world
     const parts = [atlas.p, atlas2.p, facImg.p, sprImg.p, spr2Img.p, paintImgs[0].p], bar = document.querySelector('#loading .spin'); let got = 0;
     let last = performance.now(); const t0 = last;
@@ -4382,12 +4396,11 @@ async function boot() {
   }
   buildSharedTextures(); buildAtlasTextures(); buildPaintedAssets(); initPaint(); initLight(); initPost(); initBurst(); initFlyers();
   await Promise.race([paintImgs[0].p, new Promise((r) => setTimeout(r, clamp(bootDeadline - performance.now(), 0, 4000)))]);
-  await Promise.race([loadNpcModels(), new Promise((r) => setTimeout(r, 6000))]); // (the carriage is bigger: it joins the street when it arrives, without holding the menu back) // the townsfolk models are small; if they are slow the hand-built people stand in for this painting
   loadWorld(0);
-  state = 'menu'; hide(el.loading); show(el.menu); fitMenu();
+  state = 'menu'; buildLevels(); hide(el.loading); show(el.menu); fitMenu();
   clock.getDelta(); loop();
   // preload remaining paintings quietly
-  Promise.all(paintImgs.map((r) => r.p)).then(() => buildGallery());
+  const figures = loadNpcModels(); figures.then(() => { loadCarriage(); return Promise.all(paintImgs.map((r) => r.load())); }).then(() => buildGallery());
 }
 boot().catch((err) => { console.error(err); try { fatal(err); } catch (e) { /* the 2D link is now showing */ } });
 window.__swc = { THREE, AU, dailyHouse, daily, LB, lbDone, lbLit, paintable, renderer, scene, P, post, PAINT, input, pct: () => paintPct(), get time() { return worldT; }, camera, completeWorld, finishRide, get state() { return state; }, get W() { return W; }, get rider() { return rider; }, get gal() { return GAL; }, get walker() { return walker; }, poseWalker, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; }, get audio() { return { ctx: AU.ac && AU.ac.state, on: AU.on, silentTrack: unmute.el ? !unmute.el.paused : null }; } };

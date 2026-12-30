@@ -1,0 +1,34 @@
+{
+  "identifier" : "A05D01C5-72A8-4DAE-9A13-5B160FA2BE16",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : false,
+      "internalID" : "B7F42548-384D-4D5C-8D71-B499A3D3BD48",
+      "localizations" : [
+        {
+          "description" : "Unlock all current and future paintings.",
+          "displayName" : "Full Version",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "一次买断，解锁其余画作及日后新增的画作。",
+          "displayName" : "完整版",
+          "locale" : "zh_CN"
+        }
+      ],
+      "productID" : "com.wonderelian.swirlstarcourier.fullversion",
+      "referenceName" : "Full Version",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : []
+  },
+  "subscriptionGroups" : [],
+  "version" : { "major" : 3, "minor" : 0 }
+}

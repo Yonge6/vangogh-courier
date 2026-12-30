@@ -1,0 +1,12 @@
+{
+  "name": "swirlstar-courier-wechat",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "build:105": "bash prepare-105.sh",
+    "test": "node --test leaderboard.test.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

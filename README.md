@@ -8,6 +8,14 @@ Cycle into the paintings of Van Gogh. Ride as Vincent, easel on his back, throug
 
 **Play:** https://yonge6.github.io/vangogh-courier/
 
+## 多端开发
+
+请用 `git clone https://github.com/Yonge6/vangogh-courier.git` 完整克隆，保留构建所需的历史提交。
+
+- **H5** 在仓库根目录开发，入口为 `index.html` 和 `game3d.js`。运行 `node scripts/check.mjs` 检查。
+- **[iOS 封装](app/README.md)** 用 Xcode 打开 `app/VanGoghCourier.xcodeproj`。1.2（Build 13）固定使用含内购入口的 H5 v117，不随根目录 H5 自动更新。
+- **[微信小游戏](minigame/README.md)** 进入 `minigame`，运行 `npm ci && npm test && npm run build`，用微信开发者工具导入 `.build`。复现 1.0.5 候选版用 `npm run build:105`。
+
 ## 玩法 How to play
 - 左手拖动摇杆骑行：上推加速，下拉刹车、倒车；电脑用 WASD 或方向键。
 - 右下按钮点一下跳起，按住就能飞；电脑用空格。

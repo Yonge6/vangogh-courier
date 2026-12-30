@@ -1,0 +1,246 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 56;
+    objects = {
+
+/* Begin PBXBuildFile section */
+        A10000000000000000000001 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001; };
+        A10000000000000000000002 /* GameAssets.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002; };
+        A10000000000000000000003 /* GameViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003; };
+        A10000000000000000000004 /* GameBridge.js in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004; };
+        A10000000000000000000005 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000005; };
+        A10000000000000000000006 /* GameSmokeTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000006; };
+        A10000000000000000000011 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000011; };
+        A10000000000000000000012 /* FullVersionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012; };
+        A10000000000000000000014 /* FullVersionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014; };
+        A10000000000000000000015 /* FullVersion.storekit in Test Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+        B10000000000000000000001 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+        B10000000000000000000002 /* GameAssets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameAssets.swift; sourceTree = "<group>"; };
+        B10000000000000000000003 /* GameViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewController.swift; sourceTree = "<group>"; };
+        B10000000000000000000004 /* GameBridge.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = GameBridge.js; sourceTree = "<group>"; };
+        B10000000000000000000005 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+        B10000000000000000000006 /* GameSmokeTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSmokeTest.swift; sourceTree = "<group>"; };
+        B10000000000000000000007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+        B10000000000000000000008 /* VanGoghCourier.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = VanGoghCourier.xcconfig; sourceTree = "<group>"; };
+        B10000000000000000000009 /* VanGoghCourier.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VanGoghCourier.app; sourceTree = BUILT_PRODUCTS_DIR; };
+        B10000000000000000000010 /* copy-web-game.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "copy-web-game.sh"; sourceTree = "<group>"; };
+        B10000000000000000000011 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+        B10000000000000000000012 /* FullVersionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullVersionStore.swift; sourceTree = "<group>"; };
+        B10000000000000000000013 /* FullVersion.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = FullVersion.storekit; sourceTree = "<group>"; };
+        B10000000000000000000014 /* FullVersionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/FullVersionTests.swift; sourceTree = "<group>"; };
+        B10000000000000000000015 /* VanGoghCourierTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VanGoghCourierTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+        C10000000000000000000001 = {
+            isa = PBXGroup;
+            children = (C10000000000000000000002, B10000000000000000000008, B10000000000000000000010, B10000000000000000000013, B10000000000000000000014, C10000000000000000000003,);
+            sourceTree = "<group>";
+        };
+        C10000000000000000000002 /* VanGoghCourier */ = {
+            isa = PBXGroup;
+            children = (
+                B10000000000000000000001, B10000000000000000000002, B10000000000000000000003,
+                B10000000000000000000004, B10000000000000000000005, B10000000000000000000006, B10000000000000000000007, B10000000000000000000011, B10000000000000000000012,
+            );
+            path = VanGoghCourier;
+            sourceTree = "<group>";
+        };
+        C10000000000000000000003 /* Products */ = {
+            isa = PBXGroup;
+            children = (B10000000000000000000009, B10000000000000000000015,);
+            name = Products;
+            sourceTree = "<group>";
+        };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+        D10000000000000000000001 /* VanGoghCourier */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = E10000000000000000000002;
+            buildPhases = (F10000000000000000000001, F10000000000000000000002, F10000000000000000000003,);
+            buildRules = ();
+            dependencies = ();
+            name = VanGoghCourier;
+            productName = VanGoghCourier;
+            productReference = B10000000000000000000009;
+            productType = "com.apple.product-type.application";
+        };
+        D10000000000000000000003 /* VanGoghCourierTests */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = E10000000000000000000007;
+            buildPhases = (F10000000000000000000004, F10000000000000000000005,);
+            buildRules = ();
+            dependencies = (D10000000000000000000004,);
+            name = VanGoghCourierTests;
+            productName = VanGoghCourierTests;
+            productReference = B10000000000000000000015;
+            productType = "com.apple.product-type.bundle.unit-test";
+        };
+/* End PBXNativeTarget section */
+
+        D10000000000000000000004 /* Test host dependency */ = {
+            isa = PBXTargetDependency;
+            target = D10000000000000000000001;
+            targetProxy = D10000000000000000000005;
+        };
+        D10000000000000000000005 /* Test host proxy */ = {
+            isa = PBXContainerItemProxy;
+            containerPortal = D10000000000000000000002;
+            proxyType = 1;
+            remoteGlobalIDString = D10000000000000000000001;
+            remoteInfo = VanGoghCourier;
+        };
+
+/* Begin PBXProject section */
+        D10000000000000000000002 /* Project object */ = {
+            isa = PBXProject;
+            attributes = {
+                LastUpgradeCheck = 2700;
+                TargetAttributes = {
+                    D10000000000000000000003 = { TestTargetID = D10000000000000000000001; };
+                };
+            };
+            buildConfigurationList = E10000000000000000000001;
+            compatibilityVersion = "Xcode 14.0";
+            developmentRegion = zh-Hans;
+            hasScannedForEncodings = 0;
+            knownRegions = (zh-Hans, en, Base,);
+            mainGroup = C10000000000000000000001;
+            productRefGroup = C10000000000000000000003;
+            projectDirPath = "";
+            projectRoot = "";
+            targets = (D10000000000000000000001, D10000000000000000000003,);
+        };
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+        F10000000000000000000001 /* Sources */ = {
+            isa = PBXSourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (A10000000000000000000001, A10000000000000000000002, A10000000000000000000003, A10000000000000000000006, A10000000000000000000012,);
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+        F10000000000000000000004 /* Test Sources */ = {
+            isa = PBXSourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (A10000000000000000000014,);
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXResourcesBuildPhase section */
+        F10000000000000000000002 /* Resources */ = {
+            isa = PBXResourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (A10000000000000000000004, A10000000000000000000005, A10000000000000000000011,);
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+        F10000000000000000000005 /* Test Resources */ = {
+            isa = PBXResourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (A10000000000000000000015,);
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+        F10000000000000000000003 /* Copy game */ = {
+            isa = PBXShellScriptBuildPhase;
+            alwaysOutOfDate = 1;
+            buildActionMask = 2147483647;
+            files = ();
+            inputPaths = (
+                "$(SRCROOT)/copy-web-game.sh",
+            );
+            name = "Copy game";
+            outputPaths = ("$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/WebGame",);
+            runOnlyForDeploymentPostprocessing = 0;
+            shellPath = /bin/sh;
+            shellScript = "sh \"$SRCROOT/copy-web-game.sh\"\n";
+        };
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+        E10000000000000000000003 /* Debug project */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CLANG_ENABLE_MODULES = YES;
+                DEBUG_INFORMATION_FORMAT = dwarf;
+                ENABLE_TESTABILITY = YES;
+                ENABLE_USER_SCRIPT_SANDBOXING = NO;
+                ONLY_ACTIVE_ARCH = YES;
+                SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+                SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+            };
+            name = Debug;
+        };
+        E10000000000000000000004 /* Release project */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CLANG_ENABLE_MODULES = YES;
+                DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+                ENABLE_USER_SCRIPT_SANDBOXING = NO;
+                SWIFT_COMPILATION_MODE = wholemodule;
+                SWIFT_OPTIMIZATION_LEVEL = "-O";
+            };
+            name = Release;
+        };
+        E10000000000000000000005 /* Debug target */ = {
+            isa = XCBuildConfiguration;
+            baseConfigurationReference = B10000000000000000000008;
+            buildSettings = {};
+            name = Debug;
+        };
+        E10000000000000000000006 /* Release target */ = {
+            isa = XCBuildConfiguration;
+            baseConfigurationReference = B10000000000000000000008;
+            buildSettings = {};
+            name = Release;
+        };
+        E10000000000000000000008 /* Debug tests */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                BUNDLE_LOADER = "$(TEST_HOST)";
+                GENERATE_INFOPLIST_FILE = YES;
+                IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+                PRODUCT_BUNDLE_IDENTIFIER = com.wonderelian.swirlstarcourier.tests;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SDKROOT = iphoneos;
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+                TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VanGoghCourier.app/VanGoghCourier";
+            };
+            name = Debug;
+        };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+        E10000000000000000000001 /* Project configurations */ = {
+            isa = XCConfigurationList;
+            buildConfigurations = (E10000000000000000000003, E10000000000000000000004,);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        E10000000000000000000002 /* Target configurations */ = {
+            isa = XCConfigurationList;
+            buildConfigurations = (E10000000000000000000005, E10000000000000000000006,);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        E10000000000000000000007 /* Test configurations */ = {
+            isa = XCConfigurationList;
+            buildConfigurations = (E10000000000000000000008,);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Debug;
+        };
+/* End XCConfigurationList section */
+    };
+    rootObject = D10000000000000000000002;
+}

@@ -1125,7 +1125,7 @@ function createGameUI({ THREE, renderer, canvas, document, platform, runtime }) 
       button($('finGo'), value('finGo'), area.left + 18, y, w, 40, has($('finGo'), 'primary') ? 'gilt' : true); y += 50;
       const stay = visible($('finStay')), half = stay ? (w - 8) / 2 : w;
       if (stay) button($('finStay'), value('finStay'), area.left + 18, y, half, 36, true);
-      button($('finEnd'), value('finEnd'), area.left + 18 + (stay ? half + 8 : 0), y, half, 36, true);
+      button($('finEnd'), localized('结束骑行', 'Finish the ride'), area.left + 18 + (stay ? half + 8 : 0), y, half, 36, true);
       return;
     }
     if (type === 'bigMap') { mapOverlay(node); return; }
@@ -1301,7 +1301,7 @@ function createGameUI({ THREE, renderer, canvas, document, platform, runtime }) 
     } else if (visible($('galBack'))) {
       walkGallery();
       wasRiding = false;
-    } else {
+    } else if (!has(document.body, 'finale')) { // after the closing card he rides on in the same painting: no second introduction
       wasRiding = false;
     }
     flashAt = now;

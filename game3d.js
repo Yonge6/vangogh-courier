@@ -1228,7 +1228,7 @@ function peopleTown(w, G, V) {
     if (n.wv > 0) { const e = n.wv * n.wv * (3 - 2 * n.wv), j = n.arms[1].j; j.rotation.x = -.35 * e; j.rotation.z = Math.sin(tm * 6.5 + n.ph) * .55 * e; } // the hand does the waving
   };
   w.anim.push((dt, tm) => {
-    const playing = state === 'play', FX = V.fountain ? V.fountain[0] : 20, FZ = V.fountain ? V.fountain[1] : 18, KR = V.kidR ?? 5.4;
+    const playing = state === 'play' && G.visible, FX = V.fountain ? V.fountain[0] : 20, FZ = V.fountain ? V.fountain[1] : 18, KR = V.kidR ?? 5.4;
     for (const n of folk) {
       const gp = n.g.position, dx = P.x - gp.x, dz = P.z - gp.z, d2 = dx * dx + dz * dz, near = d2 < 120 && P.y - gp.y < 9, k3 = clamp(dt * 3, 0, 1);
       n.cool -= dt; n.hop = Math.max(0, n.hop - dt * 2.6); const hopY = Math.sin(n.hop * Math.PI) * .9;
@@ -3070,7 +3070,7 @@ let dailyMine = -1; // the ride that is carrying an unbanked 300
 function dailyDays() { const s = rawGet('dailyRun', store.get('dailyRun', { n: 0, k: 0 })), y = new Date(); y.setDate(y.getDate() - 1); return s.k === dayKey() || s.k === dayKey(y) ? s.n : 0; }
 function dailyHouse() { // a cottage has just been lit
   const d = dailyFresh(); if (d.done || !W || W.i !== dailyAt(d)) { store.set('daily', d); return; } d.got++;
-  if (d.got >= d.n) { wantFinale('daily'); d.done = true; const n = dailyDays() + 1; store.set('dailyRun', { n, k: d.k }); store.set('dailyOwe', 1); dailyMine = rideId; score += 300; bannerLater(t('dailyK'), t('dailyDone')(n)); AU.play('wish'); }
+  if (d.got >= d.n) { wantFinale('daily', true); d.done = true; const n = dailyDays() + 1; store.set('dailyRun', { n, k: d.k }); store.set('dailyOwe', 1); dailyMine = rideId; score += 300; bannerLater(t('dailyK'), t('dailyDone')(n)); AU.play('wish'); }
   store.set('daily', d); }
 // the 300 is only safe once the ride's score is counted at its end. Until then it is owed (kept apart from the day's errand, so midnight does not lose it):
 // a ride lost before its end (a reload, a closed App) leaves it owed and the next ride starts with it; only the ride carrying it can bank it.
@@ -3168,15 +3168,16 @@ function lbJoin(rename) { // the name card: a name made of two words from the pa
     }
     LB.name = nm; store.set('lbName', nm); hide(box); lbOverCard(); // joined: the offer goes at once, so a second tap while the result is on its way cannot send it twice
     const board = $('#rank'), wasOpen = !board.classList.contains('hidden'); if (wasOpen) openRank(); const seq = LB.sequence;
-    const send = LB.runs.filter((r) => !r.res && !r.invalid && (r.rid === rideId - 1 || r.rid === rideId)); for (const r of send) await lbSend(r); // only the rides on this result page: ones skipped earlier stay unsent
+    const send = lbShown().filter((r) => !r.res && !r.invalid); for (const r of send) await lbSend(r); // only the results the card on screen lists: ones skipped earlier stay unsent
     if (rename && !send.length && LB.last) await lbSend(LB.last); // a new name shows once something is sent under it
     lbOverCard();
     if (LB.token && LB.sequence === seq && (wasOpen ? !board.classList.contains('hidden') : state === 'over' || state === 'finale')) openRank(LB.runs[LB.runs.length - 1]); // unless the player has closed or turned the board meanwhile
   };
   show(box); }
+function lbShown() { return LB.runs.filter((r) => state === 'finale' ? r.rid === rideId && r.painting === W.p.id : r.rid === rideId - 1 || r.rid === rideId); } // the results the closing card (this painting) or the result card (this ride) puts on screen: exactly these are sent on joining
 function lbOverCard() { // the result card: this ride's races first, with the way onto the board, then their places once sent
   const fin = state === 'finale'; if (!fin && state !== 'over') return; const box = $(fin ? '#finRank' : '#oRank'), again = $(fin ? '#finGo' : '#btnAgain'); if (!box) return; // the closing card and the result card share it
-  const runs = LB.runs.filter((r) => fin ? r.rid === rideId && r.painting === W.p.id : r.rid === rideId - 1 || r.rid === rideId);
+  const runs = lbShown();
   again.classList.add('primary'); if (!LB_BASE || !runs.length) { hide(box); return; }
   const make = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
   const canJoin = !LB.token && runs.some((r) => !r.res && !r.invalid);
@@ -3387,7 +3388,7 @@ function resetWorldItems() {
   W.portal.open = false; W.portal.g.visible = false; W.portal.g.scale.setScalar(.01);
 }
 function pauseGame() { if (state !== 'play') return; state = 'paused'; fillPause(); show(el.pause); }
-function fillPause() { if (!W || !$('#pauseK')) return; $('#pauseK').textContent = `${t('night')(night)} · ${W.p.title[lang]}`; $('#pScore').textContent = Math.floor(score); $('#pLit').textContent = `${W.houses.filter((h) => h.lit).length}/${W.houses.length}`; const [n, tot] = loreCount(W.p.id); $('#pLore').textContent = `${n}/${tot}`; const [sn, st] = secretsHere(W.p.id); $('#pSec').textContent = `${sn}/${st}`; } // the pause card says where he is and how the ride stands
+function fillPause() { if (!W || !$('#pauseK')) return; $('#pauseK').textContent = `${t('night')(night)} · ${W.p.title[lang]}`; $('#pScore').textContent = Math.floor(score); $('#pLit').textContent = `${W.houses.filter((h) => h.lit).length}/${W.houses.length}`; const [n, tot] = loreCount(W.p.id); $('#pLore').textContent = `${n}/${tot}`; const [sn, st] = secretsHere(W.p.id); if ($('#pSec')) $('#pSec').textContent = `${sn}/${st}`; } // the pause card says where he is and how the ride stands
 function resumeGame() { if (state !== 'paused') return; state = 'play'; hide(el.pause); hide(el.how); clock.getDelta(); }
 function finishRide() {
   endFinale(); state = 'over'; dailyBank(); rideId++; hide(el.pause); playUI.forEach(hide); el.toast.classList.remove('show'); coach.hide(); // a hint from the ride does not follow him to the result card
@@ -3412,7 +3413,7 @@ $('#btnPause').addEventListener('click', pauseGame);
 $('#btnResume').addEventListener('click', resumeGame);
 $('#btnFinish').addEventListener('click', finishRide);
 $('#btnOverMenu').addEventListener('click', toMenu);
-$('#finGo').addEventListener('click', () => leaveFinale(FIN.kind === 'paint')); $('#finStay').addEventListener('click', () => leaveFinale(false)); $('#finEnd').addEventListener('click', finishRide); renderer.domElement.addEventListener('pointerdown', skipFinale);
+$('#finGo')?.addEventListener('click', () => leaveFinale(FIN.kind === 'paint')); $('#finStay')?.addEventListener('click', () => leaveFinale(false)); $('#finEnd')?.addEventListener('click', finishRide); window.addEventListener('pointerdown', skipFinale); // (on the window: the Mini Game sends its touches to the page, not to the canvas)
 $('#btnShare').addEventListener('click', () => shareChallenge(Math.floor(score)));
 $('#btnPauseShare').addEventListener('click', () => shareChallenge(Math.floor(score)));
 async function shareChallenge(s) {
@@ -3910,14 +3911,14 @@ const flyers = [];
 // ------------------------------------------------------------------ the closing shot: when a painting is wholly lit (or the day's errand is done) the camera leaves him and rises
 // until the whole picture is in view, each lit cottage answers in turn, and a small card says how it went and where to go next.
 const FIN = { want: '', wait: 0, kind: '', t: 0, dur: 0, shown: false, got: 0 };
-function wantFinale(kind) { if (state !== 'play') return; if (kind === 'paint') FIN.ms = worldT * 1000; if (FIN.want === 'paint' && FIN.rid === rideId && FIN.w === W) return; FIN.want = kind; FIN.wait = 1.5; FIN.rid = rideId; FIN.w = W; }
+function wantFinale(kind, paid) { if (state !== 'play' || !$('#fin')) return; /* (an older cached page has no closing card: the ride simply goes on) */ if (paid) FIN.paid = true; if (kind === 'paint') FIN.ms = worldT * 1000; if (FIN.want === 'paint' && FIN.rid === rideId && FIN.w === W) return; FIN.want = kind; FIN.wait = 1.5; FIN.rid = rideId; FIN.w = W; }
 function finaleStep(dt) { // asked every frame of the ride: starts once the last cottage has had its moment, and never in the middle of a talk, a whirl or the map
   if (!FIN.want) return; if (FIN.rid !== rideId || FIN.w !== W) { FIN.want = ''; return; }
   FIN.wait -= dt; if (FIN.wait <= 0 && !TALK.n && !(W.won && W.won.ride) && !bigMap.open) startFinale(FIN.want);
 }
 function startFinale(kind) {
   state = 'finale'; FIN.want = ''; FIN.kind = kind; FIN.t = 0; FIN.shown = false; FIN.rung = 0;
-  FIN.dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? .1 : kind === 'paint' ? 6.4 : 4.4;
+  FIN.dur = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? .1 : kind === 'paint' ? 6.4 : 4.4;
   P.speed = 0; P.flying = false; input.act = false; input.steer = 0; input.throttle = 0; joyId = null; joyRest(); btnAct.classList.remove('on');
   playUI.forEach(hide); hide($('#goList')); el.toast.classList.remove('show'); $('#banner').classList.remove('show'); bannerQ.length = 0; toastNext = null; coach.hide(); closeLore(); document.body.classList.add('finale');
   const hs = W.houses.filter((h) => h.lit); let cx = 0, cz = 0; for (const h of hs) { cx += h.x / hs.length; cz += h.z / hs.length; }
@@ -3934,23 +3935,23 @@ function finaleCamera(dt) {
   camLook.set(lerp(FIN.look.x, FIN.c[0], es), lerp(FIN.look.y, FIN.c[1] + FIN.R * .16, es), lerp(FIN.look.z, FIN.c[2], es)); camera.lookAt(camLook); if (window.innerWidth > window.innerHeight) camera.rotateY(-.17 * es); else camera.rotateX(-.13 * es); // the picture keeps clear of the card
   const f = window.innerHeight > window.innerWidth ? 76 : 56; if (Math.abs(camera.fov - f) > .05) { camera.fov = lerp(camera.fov, f, clamp(dt * 1.5, 0, 1)); camera.updateProjectionMatrix(); }
   W.sky.position.x = camera.position.x; W.sky.position.z = camera.position.z;
-  const step = Math.min(.34, (FIN.dur - 1.6) / Math.max(1, FIN.hs.length)); // the lights answer one after another, nearest first
+  const step = FIN.dur < 1 ? 99 : Math.min(.34, (FIN.dur - 1.6) / Math.max(1, FIN.hs.length)); // the lights answer one after another, nearest first
   while (FIN.rung < FIN.hs.length && FIN.t > .9 + FIN.rung * step) { const h = FIN.hs[FIN.rung]; h.beacon.forEach((b) => { b.visible = true; b.material.opacity = .85; }); h.glow.material.opacity = .6; burst(h.x, height(h.x, h.z) + 9, h.z, '#ffe27a', 12); AU.play('orb', FIN.rung); FIN.rung++; }
   if (!FIN.shown && FIN.t > FIN.dur - .7) finaleCard();
 }
 function finaleCard() {
-  FIN.shown = true; const paint = FIN.kind === 'paint', d = daily(), next = PAINTINGS[(worldIdx + 1) % NZ];
+  FIN.shown = true; const paint = FIN.kind === 'paint', next = PAINTINGS[(worldIdx + 1) % NZ];
   $('#finK').textContent = W.p.title[lang]; $('#finT').textContent = t(paint ? 'finPaint' : 'finDaily');
-  $('#finS').textContent = paint ? t('finPaintS')(W.houses.length, lbTime(Math.round(FIN.ms)), FIN.got) : t('finDailyS')(Math.max(1, dailyDays()), !!d.done && dailyMine === rideId);
+  $('#finS').textContent = paint ? t('finPaintS')(W.houses.length, lbTime(Math.round(FIN.ms)), FIN.got) : t('finDailyS')(Math.max(1, dailyDays()), !!FIN.paid); FIN.paid = false; // the 300 is announced once, by the cottage that earned it
   $('#finGo').textContent = paint ? t('finNext')(next.title[lang]) : t('finOn'); $('#finStay').textContent = t('finStay'); $('#finStay').classList.toggle('hidden', !paint); $('#finEnd').textContent = t('finEnd');
   lbOverCard(); show($('#fin')); $('#fin .fin-card').scrollTop = 0;
 }
-function endFinale() { FIN.want = ''; hide($('#fin')); document.body.classList.remove('finale'); if (!FIN.hs) return; FIN.hs.forEach((h) => { h.beacon.forEach((b) => { b.visible = !h.lit; b.material.opacity = .4; }); h.glow.material.opacity = h.lit ? .16 : 0; }); FIN.hs = null; }
+function endFinale() { FIN.want = ''; FIN.w = null; FIN.paid = false; hide($('#fin')); document.body.classList.remove('finale'); if (!FIN.hs) return; FIN.hs.forEach((h) => { h.beacon.forEach((b) => { b.visible = !h.lit; b.material.opacity = .4; }); h.glow.material.opacity = h.lit ? .16 : 0; }); FIN.hs = null; }
 function leaveFinale(go) { // back to the ride where he stopped, or straight on through the golden frame
   if (state !== 'finale') return; endFinale(); state = 'play'; clock.getDelta(); playUI.forEach(show); joyRest(); updateHUD(true);
   if (go) { enterPortal(); return; } flashEl(); swingT = 9; camPos.set(P.x - Math.sin(P.yaw) * 7, P.y + 3, P.z - Math.cos(P.yaw) * 7); camLook.set(P.x, P.y + 3, P.z);
 }
-function skipFinale() { if (state === 'finale' && FIN.t < FIN.dur) FIN.t = FIN.dur; } // a tap on the picture goes straight to the end of the shot
+function skipFinale() { if (state === 'finale' && !FIN.shown && FIN.t < FIN.dur) FIN.t = FIN.dur; } // a tap on the picture goes straight to the end of the shot
 function openPortal() {
   const po = W.portal; po.open = true; po.g.visible = true; AU.play('open');
   const rid = rideId, wi = W;

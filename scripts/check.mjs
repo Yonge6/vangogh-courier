@@ -658,7 +658,13 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!g.includes("go = make('button', canJoin ? 'btn primary' : 'btn'") || !g.includes("again.classList.toggle('primary', !canJoin)")) report(`${gameFile}：结果页可以上榜时，「上榜」要是唯一的金色主按钮，「再骑一次」退为普通按钮。`);
   if (!g.includes('hide(box); lbOverCard(); // joined') || !g.includes('if (canJoin && !LB.token) lbJoin(false)')) report(`${gameFile}：点了「上榜」后要立刻收起上榜按钮，点击时再查一次 LB.token，不然成绩还在路上时再点会重复提交。`);
   // 点亮整幅画、完成委托都要自动收尾：漏掉任何一处，玩家就看不到成绩和上榜入口。
-  for (const [needle, why] of [["t('alive')); wantFinale('paint');", '点亮整幅画（completeWorld）'], ["if (d.got >= d.n) { wantFinale('daily');", '完成今日委托（dailyHouse）'], ["wantFinale(r.board === 'paint' ? 'paint' : 'daily');", '跑出一条榜单成绩（lbDone）'], ['gameplay(dt); finaleStep(dt);', '每帧检查是否开始收尾'], ['endFinale(); state = \'over\';', '结束骑行时收起收尾卡']]) if (!g.includes(needle)) report(`${gameFile}：结尾演出缺了一环：${why}。`);
+  for (const [needle, why] of [["t('alive')); wantFinale('paint');", '点亮整幅画（completeWorld）'], ["if (d.got >= d.n) { wantFinale('daily', true);", '完成今日委托（dailyHouse）'], ["wantFinale(r.board === 'paint' ? 'paint' : 'daily');", '跑出一条榜单成绩（lbDone）'], ['gameplay(dt); finaleStep(dt);', '每帧检查是否开始收尾'], ['endFinale(); state = \'over\';', '结束骑行时收起收尾卡']]) if (!g.includes(needle)) report(`${gameFile}：结尾演出缺了一环：${why}。`);
+  if (/(?<![.\w])matchMedia\(/.test(g)) report(`${gameFile}：要写 window.matchMedia?.(...)，小游戏里没有全局的 matchMedia，直接调用会中断游戏。`);
+  if (!g.includes('const send = lbShown().filter(') || !g.includes('const runs = lbShown();')) report(`${gameFile}：点「上榜」只能上传卡片上列出的成绩，显示和上传都要用 lbShown()。`);
+  if (!g.includes("!!FIN.paid); FIN.paid = false;")) report(`${gameFile}：结尾卡片的「+300 分」只能在真正发奖的那一次显示（FIN.paid），不要用 dailyMine 推断。`);
+  if (/\$\('#(fin|finGo|finStay|finEnd)'\)\.addEventListener/.test(g)) report(`${gameFile}：#fin 系列按钮要用 ?.addEventListener，旧页面缓存里没有这张卡，直接绑定会进不了菜单。`);
+  if (!g.includes("window.addEventListener('pointerdown', skipFinale)")) report(`${gameFile}：点画面跳过结尾要绑在 window 上，小游戏的触摸不会发给画布。`);
+  if (!g.includes("const playing = state === 'play' && G.visible, FX")) report(`${gameFile}：居民还没显示时不能和玩家互动，不然星光会被看不见的人拿走。`);
   if (!(read('minigame/ui.js') ?? '').includes("type === 'fin'")) report('minigame/ui.js：小游戏的界面是画出来的，网页新增的卡片（#fin）也要在 drawModal 里画，否则小游戏会卡在没有按钮的画面。');
   { // 同一条成绩还在路上时，再怎么点都只发一次
     const code = g.match(/^async function lbSend\(r\) \{[\s\S]*?^function lbJoin/m)?.[0].replace(/function lbJoin$/, '');

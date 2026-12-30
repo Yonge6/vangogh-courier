@@ -929,6 +929,7 @@ body:not(.chal-on) #hud .stat.score { display: none; }
 .keys #btnAct .a2 { letter-spacing: 0; }
 #hud, #energy, #joyBase, #joyHint, #btnAct, #btnWalk { transition: opacity .6s; }
 .intro-on #hud, .intro-on #energy, .intro-on #joyBase, .intro-on #joyHint, .intro-on #btnAct, .intro-on #btnWalk, .intro-on .toast, .intro-on .coach, .intro-on .lore-toast { opacity: 0 !important; }
+.intro-on #btnAct, .intro-on #btnWalk, .intro-on #hud { pointer-events: none; } .intro-on #hud * { pointer-events: none; }
 @media (max-width: 640px) {
   #hud .stat b { font-size: 23px; } #hud .hud-right { gap: 16px; } #hud .goal-line { font-size: 14.5px; letter-spacing: .03em; } #hud .compass .cdist { font-size: 23px; }
 }

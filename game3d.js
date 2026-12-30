@@ -229,7 +229,7 @@ function brushed(mat, tones, size = 7, power = 1, soft = 0) {
   const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey ? mat.customProgramCacheKey() : ''; const T3 = tones.map((q) => new THREE.Vector3(...q));
   mat.onBeforeCompile = (sh, r) => { prev?.(sh, r); sh.uniforms.tPaint = { value: TX.paint }; sh.uniforms.uTone = { value: T3 };
     sh.fragmentShader = 'uniform sampler2D tPaint; uniform vec3 uTone[3];\n' + sh.fragmentShader.replace('#include <map_fragment>', `
-      { vec2 wp = vWp.xz; float dist = length(vViewPosition), near = 1.0 - smoothstep(18.0, 95.0, dist);
+      { vec2 wp = vWp.xz; float dist = distance(cameraPosition, vWp), near = 1.0 - smoothstep(18.0, 95.0, dist);
         ${soft ? `vec4 far = texture2D(map, vMapUv), blur = texture2D(map, vMapUv, ${soft.toFixed(1)}); diffuseColor *= mix(far, blur, near * 0.9);` : 'diffuseColor *= texture2D(map, vMapUv);'}
         vec2 q = wp / ${size.toFixed(2)};
         vec2 a = texture2D(tPaint, vec2(q.x * 0.94 + q.y * 0.34, -q.x * 0.34 + q.y * 0.94)).rg, b = texture2D(tPaint, vec2(q.x * 0.42 - q.y * 0.91, q.x * 0.91 + q.y * 0.42) * 1.17 + 0.37).rg;
@@ -3646,7 +3646,7 @@ let bannerT = 0, bannerUntil = 0;
 const bannerQ = [];
 function bannerLater(kicker, text) { bannerQ.push([rideId, kicker, text]); } // shown by update() once the banner on screen has finished
 function bannerPump() { if (toastNext && !bannerQ.length && performance.now() > bannerUntil) { const [r, m, d, at] = toastNext; toastNext = null; if (r === rideId && performance.now() - at < 5500) toast(m, d); }
-  while (bannerQ.length && bannerQ[0][0] !== rideId) bannerQ.shift(); if (bannerQ.length && state === 'play' && performance.now() > bannerUntil) { const [, k, x] = bannerQ.shift(); banner(k, x); } }
+  while (bannerQ.length && bannerQ[0][0] !== rideId) bannerQ.shift(); if (bannerQ.length && state === 'play' && performance.now() > bannerUntil && !document.body.classList.contains('intro-on')) { const [, k, x] = bannerQ.shift(); banner(k, x); } }
 function banner(kicker, text) { bannerUntil = performance.now() + 4800; $('#bannerK').textContent = kicker; $('#bannerT').textContent = text; const b = $('#banner'); b.classList.remove('show', 'hidden'); void b.offsetWidth; b.classList.add('show'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('show'), 4600); }
 function updateWonders(dt, tm) {
   const won = W.won; if (!won) return; const playing = state === 'play';

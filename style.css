@@ -956,5 +956,5 @@ html:lang(en) .fin-card h2 { font: 500 29px/1.2 var(--display); letter-spacing: 
 .finale::before { top: 0; } .finale::after { bottom: 0; }
 @keyframes finBar { from { height: 0; } }
 @media (orientation: landscape) and (min-width: 900px) { .fin { justify-content: flex-end; align-items: center; padding: 0 5vw; background: linear-gradient(90deg, rgba(4, 6, 18, 0) 55%, rgba(4, 6, 18, .5)); } }
-@media (max-height: 520px) and (orientation: landscape) { .fin { justify-content: flex-end; align-items: center; padding: 8px calc(16px + var(--safe-r)) 8px 16px; } .fin-card { width: 340px; padding: 14px 16px; gap: 7px; } .fin-card h2 { font-size: 22px; } }
+@media (max-height: 520px) and (orientation: landscape) { .fin { justify-content: flex-end; align-items: center; padding: 6px calc(14px + var(--safe-r)) 6px 16px; } .fin-card { width: 350px; max-height: calc(var(--app-h, 100vh) - 12px); padding: 10px 14px; gap: 6px; } .fin-card h2 { font-size: 20px; } .fin-k { font-size: 12px; } .fin-card p { margin: 0; font-size: 13px; line-height: 1.4; } .fin-card .btn { min-height: 40px; padding-block: 8px; } .fin-card .lb-over, .fin-card #finRank { padding-block: 8px; gap: 5px; } }
 @media (prefers-reduced-motion: reduce) { .fin-card, .finale::before, .finale::after { animation: none; } }

@@ -532,6 +532,9 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
       if (b.length > 900000) report(`${file} 有 ${(b.length / 1024).toFixed(0)}KB，NPC 模型同屏几十个，单个要控制在 900KB 以内（低模约 6000 面、贴图 1024）。`);
     } catch (e) { report(`读不了 ${file}：${e.message}`); }
   }
+  { // 画笔材质也用在不受光的水面上：那种材质没有 vViewPosition，写了整片水就画不出来
+    const b = g.slice(g.indexOf('function brushed('), g.indexOf('const VISTA = {')); if (/vViewPosition|vNormal\b/.test(b)) report(`${gameFile}：brushed() 里不能用 vViewPosition/vNormal，请用 cameraPosition 和 vWp 算距离`);
+  }
   { // 首次打开：菜单出来之前只许下载菜单要用的东西（贴图五张 + 第一幅画），其他都等菜单出来后再下
     const b = g.slice(g.indexOf('async function boot() {')), before = b.slice(0, b.indexOf("state = 'menu';"));
     for (const call of ['loadNpcModels(', 'loadCarriage(', 'loadWalker(']) if (before.includes(call)) report(`${gameFile}：boot() 里 ${call}) 不能放在菜单出来之前，会拖慢首次打开，请移到 state = 'menu' 之后`);

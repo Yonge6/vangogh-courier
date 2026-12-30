@@ -537,6 +537,7 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   }
   { // 原画晚到：进画后才下载完，也要把真正的天空、画框里的画、背上的画换上
     if (!g.includes("paintImgs[i].p.then((ok) => { if (ok && W === w) skyArrives(w); });") || (g.match(/hangPicture\(/g) || []).length < 3) report(`${gameFile}：原画在进画之后才到时，要用 skyArrives / hangPicture 换上，不能整趟都用备用画面`);
+    const bs = g.slice(g.indexOf('function buildSky('), g.indexOf('function disposeGroup(')); if ((bs.match(/scene\.fog/g) || []).length > 2 || !bs.includes('buildSky(w.i, w.fogC)')) report(`${gameFile}：buildSky / skyArrives 里不能直接读 scene.fog（人在画室时它是空的），请用传进来的 air、w.fogC`);
     const wd = {}; try { new Function('window', read('paintings.js') ?? '')(wd); } catch { /* 前面已报 */ } const low = (g.match(/const SKY_LOW = \{([^}]*)\}/) || [])[1] ?? '';
     for (const p of wd.PAINTINGS || []) if (p.sky && !new RegExp(`\\b${p.id}: '#[0-9a-f]{6}'`).test(low)) report(`${gameFile} 的 SKY_LOW 缺少 ${p.id}：请填这幅画天空底边的平均颜色`);
   }

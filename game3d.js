@@ -1879,7 +1879,7 @@ function proceduralSkyCanvas0(p, seed) {
   for (const v of vort) for (let k = 0; k < 3; k++) { const rad = v.r * (.35 + k * .22), m = Math.round(rad * .55); for (let j = 0; j < m; j++) { const a0 = j / m * TAU; const jc = jitter(pick(p.pal.accent), 20); for (const ox of [0, -w, w]) brush(c, v.x + ox + Math.cos(a0) * rad, v.y + Math.sin(a0) * rad * .7, a0 + Math.PI / 2, rr(12, 22), rr(3, 5), jc); } }
   return cv;
 }
-function buildSky(i) {
+function buildSky(i, air = scene.fog.color) { // air: the colour of the horizon haze; pass it when the world is not on screen (in the atelier scene.fog is empty)
   const p = PAINTINGS[i], rec = paintImgs[i]; rec.load();
   const R = 1500, H = 1500;
   const geo = new THREE.SphereGeometry(R, 72, 30, 0, TAU, 0, Math.PI / 2 + .2);
@@ -1917,7 +1917,7 @@ function buildSky(i) {
   hg.addColorStop(0, 'rgba(255,255,255,0)'); hg.addColorStop(.55, 'rgba(255,255,255,.55)'); hg.addColorStop(.8, 'rgba(255,255,255,.95)'); hg.addColorStop(1, 'rgba(255,255,255,1)');
   hc2.fillStyle = hg; hc2.fillRect(0, 0, 4, 128);
   const hzt = new THREE.CanvasTexture(hz);
-  const haze = new THREE.Mesh(new THREE.CylinderGeometry(R * .62, R * .62, 220, 48, 1, true), new THREE.MeshBasicMaterial({ map: hzt, color: scene.fog.color, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+  const haze = new THREE.Mesh(new THREE.CylinderGeometry(R * .62, R * .62, 220, 48, 1, true), new THREE.MeshBasicMaterial({ map: hzt, color: air, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false }));
   haze.position.y = 40; haze.renderOrder = -6;
   // the zenith: a cap of the painting's own open sky (no cypress, no hills), laid over the top of the dome and faded in
   let zen = null;
@@ -1933,13 +1933,13 @@ function buildSky(i) {
     zm.customProgramCacheKey = () => 'skyZenith';
     zen = new THREE.Mesh(cg, zm); zen.position.y = -40; zen.renderOrder = -9;
   }
-  const g = new THREE.Group(); g.add(sky, cap, haze); if (zen) g.add(zen); g.userData.haze = haze.material; g.userData.cap = cap.material; g.userData.capC = capCol.clone(); return g;
+  const g = new THREE.Group(); g.add(sky, cap, haze); if (zen) g.add(zen); g.userData.parts = { sky, cap, haze, zen }; g.userData.haze = haze.material; g.userData.cap = cap.material; g.userData.capC = capCol.clone(); return g;
 }
 
 // He may ride in before the painting itself has come down the line: he starts under a stand-in sky, and the real one comes through it as soon as it is here
 function skyArrives(w) {
   setRiderCanvas(w.i); if (!w.p.sky) return;
-  const keep = rs, fresh = buildSky(w.i), old = w.sky.children[0]; rs = keep; const [dome, cap, haze, zen] = fresh.children, come = zen ? [dome, zen] : [dome];
+  const keep = rs, fresh = buildSky(w.i, w.fogC), old = w.sky.userData.parts.sky; rs = keep; const { sky: dome, cap, haze, zen } = fresh.userData.parts, come = zen ? [dome, zen] : [dome];
   for (const m of [cap, haze]) { fresh.remove(m); disposeGroup(m); }
   come.forEach((m) => { m.material.transparent = true; m.material.opacity = 0; m.userData.noPaint = true; w.sky.add(m); }); dome.renderOrder = -9.5; let t = 0;
   const step = (dt) => { t = Math.min(1, t + dt / 1.2); come.forEach((m) => { m.material.opacity = t * t * (3 - 2 * t); }); if (t >= 1) { w.sky.remove(old); disposeGroup(old); w.anim = w.anim.filter((f) => f !== step); } };

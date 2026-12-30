@@ -661,9 +661,11 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   for (const [needle, why] of [["t('alive')); wantFinale('paint');", '点亮整幅画（completeWorld）'], ["if (d.got >= d.n) { wantFinale('daily', true);", '完成今日委托（dailyHouse）'], ["wantFinale(r.board === 'paint' ? 'paint' : 'daily');", '跑出一条榜单成绩（lbDone）'], ['gameplay(dt); finaleStep(dt);', '每帧检查是否开始收尾'], ['endFinale(); state = \'over\';', '结束骑行时收起收尾卡']]) if (!g.includes(needle)) report(`${gameFile}：结尾演出缺了一环：${why}。`);
   if (/(?<![.\w])matchMedia\(/.test(g)) report(`${gameFile}：要写 window.matchMedia?.(...)，小游戏里没有全局的 matchMedia，直接调用会中断游戏。`);
   if (!g.includes('const send = lbShown().filter(') || !g.includes('const runs = lbShown();')) report(`${gameFile}：点「上榜」只能上传卡片上列出的成绩，显示和上传都要用 lbShown()。`);
-  if (!g.includes("!!FIN.paid); FIN.paid = false;")) report(`${gameFile}：结尾卡片的「+300 分」只能在真正发奖的那一次显示（FIN.paid），不要用 dailyMine 推断。`);
+  if (!g.includes(": FIN.paid ? t('finDailyS')(Math.max(1, dailyDays()), true)")) report(`${gameFile}：结尾卡片的「+300 分」只能在真正发奖的那一次显示（FIN.paid），不要用 dailyMine 推断。`);
   if (/\$\('#(fin|finGo|finStay|finEnd)'\)\.addEventListener/.test(g)) report(`${gameFile}：#fin 系列按钮要用 ?.addEventListener，旧页面缓存里没有这张卡，直接绑定会进不了菜单。`);
   if (!g.includes("window.addEventListener('pointerdown', skipFinale)")) report(`${gameFile}：点画面跳过结尾要绑在 window 上，小游戏的触摸不会发给画布。`);
+  for (const [needle, why] of [["live = playing && met && n.g.visible", '居民看不见、或刚生成还没站到自己位置时，不能收星光或打招呼'], ["!n.g.visible || !n.g.parent?.visible) continue; const d2", '看不见的居民不能出现「对话」按钮'], ["if (state === 'finale') { updatePaint(dt);", '结尾镜头期间主角要停在原地，不能继续飞'], ["finaleFit();\n}", '结尾镜头要按屏幕比例拉远，装下所有点亮的小屋'], ["FIN.seen === LB.visit) return false;", '同一次进画只弹一次委托完成卡']]) if (!g.includes(needle)) report(`${gameFile}：${why}（找不到 ${needle.slice(0, 40)}）。`);
+  if (!(read('minigame/ui.js') ?? '').includes('k = Math.min(1, area.height / need)')) report('minigame/ui.js：结尾卡片在矮屏上要整体缩小，保证按钮不超出屏幕。');
   if (!g.includes("const playing = state === 'play' && G.visible, FX")) report(`${gameFile}：居民还没显示时不能和玩家互动，不然星光会被看不见的人拿走。`);
   if (!(read('minigame/ui.js') ?? '').includes("type === 'fin'")) report('minigame/ui.js：小游戏的界面是画出来的，网页新增的卡片（#fin）也要在 drawModal 里画，否则小游戏会卡在没有按钮的画面。');
   { // 同一条成绩还在路上时，再怎么点都只发一次

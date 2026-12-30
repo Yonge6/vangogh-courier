@@ -80,7 +80,7 @@ const T = {
     vortexRide: '坐上星涡起飞！', vortexOut: '飞出星涡', meteorSeen: '快抬头，流星划过啦！飞进星尾许个愿', wishK: '流星许愿', wishes: () => ['愿今晚的每扇窗都亮着', '愿画里的人都做个好梦', '愿星星永远这么近', '愿向日葵明天开得更大', '愿提奥收到我的信'], constK: '星座连成了', const_sunflower: '天上出现了一朵用星星画的向日葵 +120', const_dipper: '连成了北斗七星，就是梵高画在罗纳河上的那把勺子 +120',
     loreKicker: '画里的知识', loreCount: (n, t2) => `已收集 ${n} / ${t2}`, loreGoal: (n) => `找到画里的 ${n} 个小画框`, loreLocked: '还没找到，去画里找找看', loreGo: '继续骑行',
     shopEnter: '下车逛逛', shopBack: '回到街上', shopBackPath: '回到路上', shopOpen: '在新窗口打开', shopEmpty: '这间店铺还空着，等一个好品牌入驻。', shopGallery: '六幅画都挂在这里，点开看每幅画背后的故事。', shopLoading: '正在开门…', shopGet: 'App Store 下载', rentK: '招租中', rentT: '让你的品牌住进画里', rentText: '长街上的门面，骑过这条街的玩家都能看见。', rentTextPath: '画里小路边的一个摊位，骑过这里的玩家都能看见。', rentList: () => ['店招、橱窗和店内页面都能换成你的品牌', '店里可以直接打开你的网页或小程序', '适合新品发布、联名活动和 App 推广'],
-    finPaint: '整幅画都亮了', finDaily: '今日委托完成', finPaintS: (n, tm, b) => `${n} 间小屋全部点亮 · 用时 ${tm} · +${b} 分`, finDailyS: (n, paid) => (paid ? '+300 分 · ' : '') + `连续 ${n} 天`, finNext: (x) => `去下一幅《${x}》`, finOn: '继续骑', finStay: '再逛逛', finEnd: '结束，领画卡', rankJoinBig: '上榜，看看第几名', rankSee: '看排行榜', rankRetry: '重新加载', rankInvalid: '用时或路线未通过校验，本次不计排名', rank: '排行榜', rankDaily: '今日委托', rankWeek: '本周', rankAll: '总榜', rankEmpty: '还没有人上榜，第一个就是你', rankOff: '暂时连不上排行榜，稍后再试', rankLoading: '正在读取…', rankMe: '你',
+    finPaint: '整幅画都亮了', finDaily: '今日委托完成', finRun: (n) => `${n} 间小屋点亮了`, finPaintS: (n, tm, b) => `${n} 间小屋全部点亮 · 用时 ${tm} · +${b} 分`, finDailyS: (n, paid) => (paid ? '+300 分 · ' : '') + `连续 ${n} 天`, finNext: (x) => `去下一幅《${x}》`, finOn: '继续骑', finStay: '再逛逛', finEnd: '结束，领画卡', rankJoinBig: '上榜，看看第几名', rankSee: '看排行榜', rankRetry: '重新加载', rankInvalid: '用时或路线未通过校验，本次不计排名', rank: '排行榜', rankDaily: '今日委托', rankWeek: '本周', rankAll: '总榜', rankEmpty: '还没有人上榜，第一个就是你', rankOff: '暂时连不上排行榜，稍后再试', rankLoading: '正在读取…', rankMe: '你',
     rankJoinT: '起个名字上榜', rankJoinNote: '上榜后会自动上传化名、随机标识、日期、画作、用时和画内点灯记录。榜上公开化名和成绩，可随时停止上传。', rankJoinGo: '上榜', rankJoinLater: '先不了', rankShuffle: '换一个', rankRename: '改名', rankLeave: '停止上传', rankLeft: '已停止，以后的成绩不会再上传',
     rankTime: (s) => `用时 ${s}`, rankGot: (r, n) => `第 ${r} 名 · 共 ${n} 人`, rankWeekGot: (r, n) => `本周第 ${r} 名 · 共 ${n} 人`, rankPending: '结束骑行后可以上榜看名次', rankNoRuns: '点亮一整幅画，或完成今日委托，就能上榜',
     rankRuns: '这次的成绩', rankDailyOf: (name, n) => `《${name}》点亮 ${n} 间`, rankWhole: (name) => `《${name}》整幅画`, rankHint: '比谁更快点亮整幅画', rankDailyHint: (name, n) => `今天比谁更快在《${name}》点亮 ${n} 间小屋`, rankFail: '这次成绩没能上传，稍后再试',
@@ -129,7 +129,7 @@ const T = {
     vortexRide: 'Riding the star vortex!', vortexOut: 'Out of the vortex', meteorSeen: 'Look up: a shooting star! Fly through its tail to make a wish', wishK: 'A wish on a falling star', wishes: () => ['May every window glow tonight', 'May everyone in the painting sleep well', 'May the stars stay this close', 'May the sunflowers bloom bigger tomorrow', 'May Theo get my letter'], constK: 'Constellation complete', const_sunflower: 'A sunflower drawn in stars appears in the sky +120', const_dipper: 'The Plough, joined: the ladle he painted over the Rhône +120',
     loreKicker: 'Inside the painting', loreCount: (n, t2) => `Collected ${n} / ${t2}`, loreGoal: (n) => `find the ${n} little frames`, loreLocked: 'Not found yet: look inside the painting', loreGo: 'Ride on',
     shopEnter: 'Step inside', shopBack: 'Back to the street', shopBackPath: 'Back to the path', shopOpen: 'Open in a new tab', shopEmpty: 'This shop is still empty, waiting for a good brand to move in.', shopGallery: 'All six paintings hang here. Tap one for the story behind it.', shopLoading: 'Opening the door…', shopGet: 'Get on the App Store', rentK: 'To let', rentT: 'Put your brand inside the painting', rentText: 'A shopfront on the long street, seen by riders passing by.', rentTextPath: 'A stall beside a path in the painting, seen by riders passing by.', rentList: () => ['Your brand on the sign, the window and inside', 'Open your own web page right in the shop', 'Made for launches, collaborations and app promotion'],
-    finPaint: 'The whole painting is lit up', finDaily: 'Today’s errand is done', finPaintS: (n, tm, b) => `All ${n} cottages lit · ${tm} · +${b} pts`, finDailyS: (n, paid) => (paid ? '+300 pts · ' : '') + (n === 1 ? 'day 1' : `${n} days in a row`), finNext: (x) => `On to ${x}`, finOn: 'Keep riding', finStay: 'Stay a while', finEnd: 'Finish, get my card', rankJoinBig: 'See where you rank', rankSee: 'See the leaderboard', rankRetry: 'Try again', rankInvalid: 'Time or route not eligible for ranking', rank: 'Leaderboard', rankDaily: "Today's errand", rankWeek: 'This week', rankAll: 'All time', rankEmpty: 'Nobody here yet. Be the first', rankOff: 'Cannot reach the leaderboard right now. Try again later', rankLoading: 'Loading…', rankMe: 'You',
+    finPaint: 'The whole painting is lit up', finDaily: 'Today’s errand is done', finRun: (n) => `${n} cottages lit`, finPaintS: (n, tm, b) => `All ${n} cottages lit · ${tm} · +${b} pts`, finDailyS: (n, paid) => (paid ? '+300 pts · ' : '') + (n === 1 ? 'day 1' : `${n} days in a row`), finNext: (x) => `On to ${x}`, finOn: 'Keep riding', finStay: 'Stay a while', finEnd: 'Finish, get my card', rankJoinBig: 'See where you rank', rankSee: 'See the leaderboard', rankRetry: 'Try again', rankInvalid: 'Time or route not eligible for ranking', rank: 'Leaderboard', rankDaily: "Today's errand", rankWeek: 'This week', rankAll: 'All time', rankEmpty: 'Nobody here yet. Be the first', rankOff: 'Cannot reach the leaderboard right now. Try again later', rankLoading: 'Loading…', rankMe: 'You',
     rankJoinT: 'Pick a name', rankJoinNote: 'Joining shares your alias, random ID, date, painting, time and in-game cottage events automatically. Your alias and results are public. You can stop sharing anytime.', rankJoinGo: 'Join', rankJoinLater: 'Not now', rankShuffle: 'Another', rankRename: 'Rename', rankLeave: 'Stop sending', rankLeft: 'Your next times will not be sent',
     rankTime: (s) => `Time ${s}`, rankGot: (r, n) => `No. ${r} of ${n}`, rankWeekGot: (r, n) => `No. ${r} of ${n} this week`, rankPending: 'End the ride to join the leaderboard', rankNoRuns: 'Light a whole painting or finish today\'s errand to get on the board',
     rankRuns: 'This ride', rankDailyOf: (name, n) => `${n} cottages in ${name}`, rankWhole: (name) => `All of ${name}`, rankHint: 'Who lights the whole painting fastest', rankDailyHint: (name, n) => `Today: who lights ${n} cottages in ${name} fastest`, rankFail: 'This time could not be sent. Try again later',
@@ -1149,7 +1149,7 @@ function showTalkLine() { $('#talkText').textContent = TALK.lines[TALK.i]; $('#t
 function nextTalk() { if (!TALK.n) return; TALK.i++; if (TALK.i >= TALK.lines.length) endTalk(); else { showTalkLine(); AU.play('orb'); } }
 function endTalk() { if (TALK.n) { TALK.n.talking = false; TALK.n.face = FACE.grin; TALK.n.expr = 1.5; TALK.n.cool = 8; } TALK.n = null; hide($('#talk')); }
 function updateTalkPrompt() { // who is close enough to talk to (on foot only)
-  let best = null; if (state === 'play' && P.walk && !TALK.n && W && W.folk) { let bd = 3.4 * 3.4; for (const n of W.folk) { if (n.mode === 'dance' || n.mode === 'music' || n.mode === 'kid') continue; const d2 = (n.g.position.x - P.x) ** 2 + (n.g.position.z - P.z) ** 2; if (d2 < bd) { bd = d2; best = n; } } }
+  let best = null; if (state === 'play' && P.walk && !TALK.n && W && W.folk) { let bd = 3.4 * 3.4; for (const n of W.folk) { if (n.mode === 'dance' || n.mode === 'music' || n.mode === 'kid' || !n.g.visible || !n.g.parent?.visible) continue; const d2 = (n.g.position.x - P.x) ** 2 + (n.g.position.z - P.z) ** 2; if (d2 < bd) { bd = d2; best = n; } } }
   if (!$('#talkPrompt') || !$('#talk')) return; // an older page without the conversation pieces: no conversations
   if (best !== TALK.near) { TALK.near = best; const b = $('#talkPrompt'); if (best) { b.textContent = t('talkPrompt')(T[lang].talkWho()[best.g.scale.y < NPC_S * .8 ? 'kid' : best.kind]); show(b); } else hide(b); }
   if (TALK.n && (state !== 'play' || !P.walk)) endTalk();
@@ -1227,10 +1227,12 @@ function peopleTown(w, G, V) {
     if (n.mode === 'music') { n.arms[0].j.rotation.x = -1.7; n.arms[1].j.rotation.x = -1.2 + Math.sin(tm * 9) * .3; }
     if (n.wv > 0) { const e = n.wv * n.wv * (3 - 2 * n.wv), j = n.arms[1].j; j.rotation.x = -.35 * e; j.rotation.z = Math.sin(tm * 6.5 + n.ph) * .55 * e; } // the hand does the waving
   };
+  let placed = false;
   w.anim.push((dt, tm) => {
+    const met = placed; placed = true; // on their very first frame the strollers are still at the crossing, not yet on their own lane: nobody meets him then
     const playing = state === 'play' && G.visible, FX = V.fountain ? V.fountain[0] : 20, FZ = V.fountain ? V.fountain[1] : 18, KR = V.kidR ?? 5.4;
     for (const n of folk) {
-      const gp = n.g.position, dx = P.x - gp.x, dz = P.z - gp.z, d2 = dx * dx + dz * dz, near = d2 < 120 && P.y - gp.y < 9, k3 = clamp(dt * 3, 0, 1);
+      const gp = n.g.position, dx = P.x - gp.x, dz = P.z - gp.z, d2 = dx * dx + dz * dz, near = d2 < 120 && P.y - gp.y < 9, k3 = clamp(dt * 3, 0, 1), live = playing && met && n.g.visible; // only someone the player can see greets him or takes a star
       n.cool -= dt; n.hop = Math.max(0, n.hop - dt * 2.6); const hopY = Math.sin(n.hop * Math.PI) * .9;
       { // the face: a held expression if something just happened, otherwise the person's own mood, with blinks
         n.expr = Math.max(0, n.expr - dt); n.blink -= dt; if (n.blink < -.13) n.blink = rr(2, 6);
@@ -1240,11 +1242,11 @@ function peopleTown(w, G, V) {
       if (n.talking) { let a2 = Math.atan2(dx, dz) - n.g.rotation.y; a2 = Math.atan2(Math.sin(a2), Math.cos(a2)); n.g.rotation.y += a2 * clamp(dt * 6, 0, 1); if (n.legs) { n.legs[0].rotation.x = lerp(n.legs[0].rotation.x, 0, k3); n.legs[1].rotation.x = lerp(n.legs[1].rotation.x, 0, k3); }
         n.arms[0].rotation.x = lerp(n.arms[0].rotation.x, -.15, k3); n.arms[1].rotation.x = -.45 + Math.sin(tm * 3.2 + n.ph) * .22; joints(n, tm); continue; } // a word with the painter: stand still, face him, talk with one hand
       // --- with the painter
-      if (playing && near && n.cool <= 0 && n.mode !== 'kid' && n.mode !== 'dance' && n.mode !== 'music' && (n.temper !== 'busy' || n.want || (d2 < 12 && P.speed > 15))) { n.cool = 14 + rr(0, 10);
+      if (live && near && n.cool <= 0 && n.mode !== 'kid' && n.mode !== 'dance' && n.mode !== 'music' && (n.temper !== 'busy' || n.want || (d2 < 12 && P.speed > 15))) { n.cool = 14 + rr(0, 10);
         if (d2 < 12 && P.speed > 15) { n.hop = 1; n.face = FACE.gasp; n.expr = 1.6; bubble(n, pick(t('npcOops')()), 1.4); AU.play('jump'); }           // a near miss: they jump clear
         else if (n.want || n.temper === 'warm') { bubble(n, n.want ? t('npcWish') : pick(t('npcGreet')())); n.greetT = 2.1; n.face = n.want ? FACE.talk : FACE.grin; n.expr = 2.3; }
         else { n.lookT = 1.4; n.face = FACE.smile; n.expr = 1.4; } }                                                                       // most just glance up and carry on
-      if (playing && n.want && d2 < 30 && Math.abs(P.y - gp.y) < 6 && P.carry > 0) { // a gift of starlight: their own little lamp, and a happy jump
+      if (live && n.want && d2 < 30 && Math.abs(P.y - gp.y) < 6 && P.carry > 0) { // a gift of starlight: their own little lamp, and a happy jump
         n.want = false; P.carry--; score += 40; gifts++; n.hop = 1; n.cool = 6; n.face = FACE.laugh; n.expr = 3; n.mood = FACE.content; n.lamp.material.opacity = 1; bubble(n, pick(t('npcThanks')()), 2.6); AU.play('deliver', 3); burst(gp.x, gp.y + 3.4, gp.z, '#ffe27a', 16); updateHUD(); }
       if (n.lamp && !n.want) n.lamp.material.rotation = tm * 1.5;
       // --- with each other, and on their own
@@ -3118,7 +3120,7 @@ const lbLabel = (r) => { const p = PAINTINGS.find((q) => q.id === r.painting); r
 function lbDone(r) {
   r.ms = r.events[r.events.length - 1][0]; r.rid = rideId; LB.runs.push(r);
   if (LB.token) lbSend(r).then((res) => { if (state === 'finale' || (state === 'over' && r.rid === rideId - 1)) lbOverCard(); if (res && state === 'play' && rideId === r.rid && !FIN.want) bannerLater(t('rank'), `${lbLabel(r)} · ${t('rankTime')(lbTime(r.ms))} · ${lbRankLine(r, res)}`); });
-  wantFinale(r.board === 'paint' ? 'paint' : 'daily'); // the closing card shows the time and the way onto the board
+  FIN.ran = r; const told = wantFinale(r.board === 'paint' ? 'paint' : 'daily'); if (!told && !LB.token) bannerLater(t('rankRuns'), `${lbLabel(r)} · ${t('rankTime')(lbTime(r.ms))}`); // the closing card shows the time and the way onto the board
 }
 const lbFresh = (k) => { const d = new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100), n = new Date(); n.setHours(0, 0, 0, 0); return Math.abs(Math.round((d - n) / 864e5)) <= 1; }; // the server takes a result only within a day of its date
 function lbKeep(r, on) { // results waiting for the server survive a reload or a lost connection; sent again at the next start (only while the player is in, within the server's accepted day range)
@@ -3327,7 +3329,7 @@ function playIntro(i) {
   $('#introTitle').textContent = p.title[lang];
   $('#introYear').textContent = `Vincent van Gogh · ${p.year} · ${p.place[lang]}`;
   $('#introGoal').textContent = t('goal')(W.houses.length) + (p.lore ? ' · ' + t('loreGoal')(p.lore.length) : '');
-  el.intro.classList.remove('run'); void el.intro.offsetWidth; el.intro.classList.add('run'); document.body.classList.add('intro-on'); clearTimeout(introT); introT = setTimeout(() => document.body.classList.remove('intro-on'), 2500); // the picture has the screen to itself; the riding controls come in as it leaves
+  el.intro.classList.remove('run'); void el.intro.offsetWidth; el.intro.classList.add('run'); if (performance.now() < toastUntil - 300) toastNext = [rideId, el.toast.textContent, 2400, performance.now()]; /* a message just given (such as a purchase going through) is given again once the title card has gone */ document.body.classList.add('intro-on'); clearTimeout(introT); introT = setTimeout(() => document.body.classList.remove('intro-on'), 2500); // the picture has the screen to itself; the riding controls come in as it leaves
   const un = store.get('unlocked', []); if (!un.includes(p.id)) { un.push(p.id); store.set('unlocked', un); newlyUnlocked.push(p.title[lang]); }
   const rid = rideId, seen = store.get('tipSeen', []); // the painting's own tip waits until he knows the basics: never on a first ride, once per painting, and only after the title card has gone
   if (store.get('rides', 0) > 1 && !seen.includes(p.id)) setTimeout(() => { if (state === 'play' && rid === rideId && W && W.i === i) { toast(p.tip[lang], 3600); seen.push(p.id); store.set('tipSeen', seen); } }, 9000);
@@ -3637,8 +3639,8 @@ function discover(s) {
 let bannerT = 0, bannerUntil = 0;
 const bannerQ = [];
 function bannerLater(kicker, text) { bannerQ.push([rideId, kicker, text]); } // shown by update() once the banner on screen has finished
-function bannerPump() { if (toastNext && !bannerQ.length && performance.now() > bannerUntil) { const [r, m, d, at] = toastNext; toastNext = null; if (r === rideId && performance.now() - at < 5500) toast(m, d); }
-  while (bannerQ.length && bannerQ[0][0] !== rideId) bannerQ.shift(); if (bannerQ.length && state === 'play' && performance.now() > bannerUntil && !document.body.classList.contains('intro-on')) { const [, k, x] = bannerQ.shift(); banner(k, x); } }
+function bannerPump() { if (document.body.classList.contains('intro-on')) return; if (toastNext && !bannerQ.length && performance.now() > bannerUntil) { const [r, m, d, at] = toastNext; toastNext = null; if (r === rideId && performance.now() - at < 5500) toast(m, d); }
+  while (bannerQ.length && bannerQ[0][0] !== rideId) bannerQ.shift(); if (bannerQ.length && state === 'play' && performance.now() > bannerUntil) { const [, k, x] = bannerQ.shift(); banner(k, x); } }
 function banner(kicker, text) { bannerUntil = performance.now() + 4800; $('#bannerK').textContent = kicker; $('#bannerT').textContent = text; const b = $('#banner'); b.classList.remove('show', 'hidden'); void b.offsetWidth; b.classList.add('show'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('show'), 4600); }
 function updateWonders(dt, tm) {
   const won = W.won; if (!won) return; const playing = state === 'play';
@@ -3740,6 +3742,7 @@ function update(dt) {
   if (state === 'gallery') { updateGallery3D(dt); return; }
   if (!W) return;
   W.anim.forEach((f) => f(dt, time));
+  if (state === 'finale') { updatePaint(dt); updateShops(dt); updateRider(dt); updateCamera(dt); clearView(); updateBubbles(dt); updateAmbient(dt); return; } // the closing shot: the world lives on, he keeps his place and his momentum
   const playing = state === 'play' && !transitioning;
   worldT += playing ? dt : 0;
 
@@ -3911,7 +3914,7 @@ const flyers = [];
 // ------------------------------------------------------------------ the closing shot: when a painting is wholly lit (or the day's errand is done) the camera leaves him and rises
 // until the whole picture is in view, each lit cottage answers in turn, and a small card says how it went and where to go next.
 const FIN = { want: '', wait: 0, kind: '', t: 0, dur: 0, shown: false, got: 0 };
-function wantFinale(kind, paid) { if (state !== 'play' || !$('#fin')) return; /* (an older cached page has no closing card: the ride simply goes on) */ if (paid) FIN.paid = true; if (kind === 'paint') FIN.ms = worldT * 1000; if (FIN.want === 'paint' && FIN.rid === rideId && FIN.w === W) return; FIN.want = kind; FIN.wait = 1.5; FIN.rid = rideId; FIN.w = W; }
+function wantFinale(kind, paid) { if (state !== 'play' || !$('#fin')) return; /* (an older cached page has no closing card: the ride simply goes on) */ if (paid) FIN.paid = true; else if (kind === 'daily' && FIN.want !== 'daily' && FIN.seen === LB.visit) return false; /* one card for the errand on each visit: the race that ends later is told in a line */ if (kind === 'paint') FIN.ms = worldT * 1000; if (FIN.want === 'paint' && FIN.rid === rideId && FIN.w === W) return true; FIN.want = kind; FIN.wait = 1.5; FIN.rid = rideId; FIN.w = W; return true; }
 function finaleStep(dt) { // asked every frame of the ride: starts once the last cottage has had its moment, and never in the middle of a talk, a whirl or the map
   if (!FIN.want) return; if (FIN.rid !== rideId || FIN.w !== W) { FIN.want = ''; return; }
   FIN.wait -= dt; if (FIN.wait <= 0 && !TALK.n && !(W.won && W.won.ride) && !bigMap.open) startFinale(FIN.want);
@@ -3919,34 +3922,44 @@ function finaleStep(dt) { // asked every frame of the ride: starts once the last
 function startFinale(kind) {
   state = 'finale'; FIN.want = ''; FIN.kind = kind; FIN.t = 0; FIN.shown = false; FIN.rung = 0;
   FIN.dur = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? .1 : kind === 'paint' ? 6.4 : 4.4;
-  P.speed = 0; P.flying = false; input.act = false; input.steer = 0; input.throttle = 0; joyId = null; joyRest(); btnAct.classList.remove('on');
+  input.act = false; input.steer = 0; input.throttle = 0; joyId = null; joyRest(); btnAct.classList.remove('on'); // he himself is held where he is, in the air too (see update), and rides on from there
   playUI.forEach(hide); hide($('#goList')); el.toast.classList.remove('show'); $('#banner').classList.remove('show'); bannerQ.length = 0; toastNext = null; coach.hide(); closeLore(); document.body.classList.add('finale');
   const hs = W.houses.filter((h) => h.lit); let cx = 0, cz = 0; for (const h of hs) { cx += h.x / hs.length; cz += h.z / hs.length; }
   if (kind !== 'paint') { cx = (cx + P.x) / 2; cz = (cz + P.z) / 2; }
   FIN.hs = hs.slice().sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)); FIN.c = [cx, height(cx, cz), cz];
   FIN.R = clamp(Math.max(...hs.map((h) => Math.hypot(h.x - cx, h.z - cz))), 55, kind === 'paint' ? 190 : 110);
-  FIN.a = Math.hypot(P.x - cx, P.z - cz) > 12 ? Math.atan2(P.x - cx, P.z - cz) : P.yaw + Math.PI; FIN.from = camPos.clone(); FIN.look = camLook.clone();
+  FIN.a = Math.hypot(P.x - cx, P.z - cz) > 12 ? Math.atan2(P.x - cx, P.z - cz) : P.yaw + Math.PI; FIN.from = camPos.clone(); FIN.look = camLook.clone(); finaleFit();
+}
+const finaleFov = () => window.innerHeight > window.innerWidth ? 92 : 56;
+function finaleAim(cam, a, es, up) { // where the lens stands at one moment of the shot (es: how far out, up: how far up) and where it looks
+  const D = Math.min((FIN.R * 1.12 + 26) * FIN.far, WORLD_R - 30), x = FIN.c[0] + Math.sin(a) * D, z = FIN.c[2] + Math.cos(a) * D, y = Math.max(FIN.c[1] + (FIN.R * .5 + 22) * FIN.far, height(x, z) + 16);
+  cam.position.set(lerp(FIN.from.x, x, es * es), lerp(FIN.from.y, y, up), lerp(FIN.from.z, z, es * es)); // up first, then out over the roofs
+  cam.position.y = Math.max(cam.position.y, height(cam.position.x, cam.position.z) + 2.5);
+  FIN.at.set(lerp(FIN.look.x, FIN.c[0], es), lerp(FIN.look.y, FIN.c[1] + FIN.R * .16, es), lerp(FIN.look.z, FIN.c[2], es)); cam.lookAt(FIN.at); if (window.innerWidth > window.innerHeight) cam.rotateY(-.17 * es); else cam.rotateX(-.13 * es); // the picture keeps clear of the card
+}
+function finaleFit() { // far enough back that every cottage he lit is in the frame, whatever the shape of the screen
+  const cam = new THREE.PerspectiveCamera(finaleFov(), window.innerWidth / window.innerHeight, .1, 3000), v = new THREE.Vector3(); FIN.at = new THREE.Vector3();
+  const fits = (sw) => { finaleAim(cam, FIN.a + sw, 1, 1); cam.updateMatrixWorld(); return FIN.hs.every((h) => { v.set(h.x, height(h.x, h.z) + 5, h.z).project(cam); return v.z < 1 && Math.abs(v.x) < .93 && v.y < .8 && v.y > -.93; }); };
+  FIN.swing = .5; for (FIN.far = 1; FIN.far < 4.6; FIN.far += .1) { const sw = [.5, .2, .8, -.2, 1.1, -.5, 1.4, -.8, 1.7, -1.1, -1.4].find(fits); if (sw !== undefined) { FIN.swing = sw; break; } } // the side from which the picture fits closest
 }
 function finaleCamera(dt) {
-  FIN.t += dt; const e = clamp(FIN.t / FIN.dur, 0, 1), es = e * e * (3 - 2 * e), up = 1 - Math.pow(1 - e, 2.4), drift = Math.max(0, FIN.t - FIN.dur) * .022;
-  const a = FIN.a + .5 * es + drift, D = Math.min(FIN.R * 1.12 + 26, WORLD_R - 30), x = FIN.c[0] + Math.sin(a) * D, z = FIN.c[2] + Math.cos(a) * D, y = Math.max(FIN.c[1] + FIN.R * .5 + 22, height(x, z) + 16);
-  camera.position.set(lerp(FIN.from.x, x, es * es), lerp(FIN.from.y, y, up), lerp(FIN.from.z, z, es * es)); // up first, then out over the roofs
-  camera.position.y = Math.max(camera.position.y, height(camera.position.x, camera.position.z) + 2.5);
-  camLook.set(lerp(FIN.look.x, FIN.c[0], es), lerp(FIN.look.y, FIN.c[1] + FIN.R * .16, es), lerp(FIN.look.z, FIN.c[2], es)); camera.lookAt(camLook); if (window.innerWidth > window.innerHeight) camera.rotateY(-.17 * es); else camera.rotateX(-.13 * es); // the picture keeps clear of the card
-  const f = window.innerHeight > window.innerWidth ? 76 : 56; if (Math.abs(camera.fov - f) > .05) { camera.fov = lerp(camera.fov, f, clamp(dt * 1.5, 0, 1)); camera.updateProjectionMatrix(); }
+  FIN.t += dt; const e = clamp(FIN.t / FIN.dur, 0, 1), es = e * e * (3 - 2 * e), up = 1 - Math.pow(1 - e, 2.4), drift = Math.min(.06, Math.max(0, FIN.t - FIN.dur) * .012);
+  finaleAim(camera, FIN.a + FIN.swing * es + drift, es, up); camLook.copy(FIN.at);
+  if (scene.fog) { const k = lerp(1, 1 + (FIN.far - 1) * 1.6, es); scene.fog.near = W.st.fogNear * k; scene.fog.far = W.st.fogFar * k; } // seen from so far up, the air clears: the colours stay as strong as on the ground
+  const f = finaleFov(); if (Math.abs(camera.fov - f) > .05) { camera.fov = lerp(camera.fov, f, clamp(dt * 1.5, 0, 1)); camera.updateProjectionMatrix(); }
   W.sky.position.x = camera.position.x; W.sky.position.z = camera.position.z;
-  const step = FIN.dur < 1 ? 99 : Math.min(.34, (FIN.dur - 1.6) / Math.max(1, FIN.hs.length)); // the lights answer one after another, nearest first
-  while (FIN.rung < FIN.hs.length && FIN.t > .9 + FIN.rung * step) { const h = FIN.hs[FIN.rung]; h.beacon.forEach((b) => { b.visible = true; b.material.opacity = .85; }); h.glow.material.opacity = .6; burst(h.x, height(h.x, h.z) + 9, h.z, '#ffe27a', 12); AU.play('orb', FIN.rung); FIN.rung++; }
+  const step = Math.min(.34, (FIN.dur - 1.6) / Math.max(1, FIN.hs.length)); // the lights answer one after another, nearest first
+  while (FIN.dur > 1 && FIN.rung < FIN.hs.length && FIN.t > .9 + FIN.rung * step) { const h = FIN.hs[FIN.rung]; h.beacon.forEach((b) => { b.visible = true; b.material.opacity = .85; }); h.glow.material.opacity = .6; burst(h.x, height(h.x, h.z) + 9, h.z, '#ffe27a', 12); AU.play('orb', FIN.rung); FIN.rung++; }
   if (!FIN.shown && FIN.t > FIN.dur - .7) finaleCard();
 }
 function finaleCard() {
   FIN.shown = true; const paint = FIN.kind === 'paint', next = PAINTINGS[(worldIdx + 1) % NZ];
-  $('#finK').textContent = W.p.title[lang]; $('#finT').textContent = t(paint ? 'finPaint' : 'finDaily');
-  $('#finS').textContent = paint ? t('finPaintS')(W.houses.length, lbTime(Math.round(FIN.ms)), FIN.got) : t('finDailyS')(Math.max(1, dailyDays()), !!FIN.paid); FIN.paid = false; // the 300 is announced once, by the cottage that earned it
+  $('#finK').textContent = W.p.title[lang]; $('#finT').textContent = paint ? t('finPaint') : FIN.paid ? t('finDaily') : t('finRun')(FIN.ran?.n || daily().n); FIN.seen = LB.visit;
+  $('#finS').textContent = paint ? t('finPaintS')(W.houses.length, lbTime(Math.round(FIN.ms)), FIN.got) : FIN.paid ? t('finDailyS')(Math.max(1, dailyDays()), true) : t('rankTime')(lbTime(FIN.ran?.ms || worldT * 1000)); FIN.paid = false; // the 300 is announced once, by the cottage that earned it
   $('#finGo').textContent = paint ? t('finNext')(next.title[lang]) : t('finOn'); $('#finStay').textContent = t('finStay'); $('#finStay').classList.toggle('hidden', !paint); $('#finEnd').textContent = t('finEnd');
   lbOverCard(); show($('#fin')); $('#fin .fin-card').scrollTop = 0;
 }
-function endFinale() { FIN.want = ''; FIN.w = null; FIN.paid = false; hide($('#fin')); document.body.classList.remove('finale'); if (!FIN.hs) return; FIN.hs.forEach((h) => { h.beacon.forEach((b) => { b.visible = !h.lit; b.material.opacity = .4; }); h.glow.material.opacity = h.lit ? .16 : 0; }); FIN.hs = null; }
+function endFinale() { if (FIN.hs && scene.fog && W) { scene.fog.near = W.st.fogNear; scene.fog.far = W.st.fogFar; } FIN.want = ''; FIN.w = null; FIN.paid = false; hide($('#fin')); document.body.classList.remove('finale'); if (!FIN.hs) return; FIN.hs.forEach((h) => { h.beacon.forEach((b) => { b.visible = !h.lit; b.material.opacity = .4; }); h.glow.material.opacity = h.lit ? .16 : 0; }); FIN.hs = null; }
 function leaveFinale(go) { // back to the ride where he stopped, or straight on through the golden frame
   if (state !== 'finale') return; endFinale(); state = 'play'; clock.getDelta(); playUI.forEach(show); joyRest(); updateHUD(true);
   if (go) { enterPortal(); return; } flashEl(); swingT = 9; camPos.set(P.x - Math.sin(P.yaw) * 7, P.y + 3, P.z - Math.cos(P.yaw) * 7); camLook.set(P.x, P.y + 3, P.z);
@@ -4396,4 +4409,4 @@ async function boot() {
   const figures = loadNpcModels(); figures.then(() => { loadCarriage(); return Promise.all(paintImgs.map((r) => r.load())); }).then(() => buildGallery());
 }
 boot().catch((err) => { console.error(err); try { fatal(err); } catch (e) { /* the 2D link is now showing */ } });
-window.__swc = { THREE, AU, dailyHouse, daily, LB, lbDone, lbLit, paintable, renderer, scene, P, post, PAINT, input, pct: () => paintPct(), get time() { return worldT; }, camera, completeWorld, finishRide, get state() { return state; }, get W() { return W; }, get rider() { return rider; }, get gal() { return GAL; }, get walker() { return walker; }, poseWalker, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; }, get audio() { return { ctx: AU.ac && AU.ac.state, on: AU.on, silentTrack: unmute.el ? !unmute.el.paused : null }; } };
+window.__swc = { THREE, AU, FIN, dailyHouse, daily, LB, lbDone, lbLit, paintable, renderer, scene, P, post, PAINT, input, pct: () => paintPct(), get time() { return worldT; }, camera, completeWorld, finishRide, get state() { return state; }, get W() { return W; }, get rider() { return rider; }, get gal() { return GAL; }, get walker() { return walker; }, poseWalker, startGame, enterPortal, loadWorld: (i) => { worldIdx = i; loadWorld(i); playIntro(W.i); }, get score() { return score; }, get audio() { return { ctx: AU.ac && AU.ac.state, on: AU.on, silentTrack: unmute.el ? !unmute.el.paused : null }; } };

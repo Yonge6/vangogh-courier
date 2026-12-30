@@ -2654,7 +2654,20 @@ function riderIK(r) { // two-bone reach for each leg: the ankle goes over its pe
 }
 
 // ------------------------------------------------------------------ audio (procedural)
+// The band: 26 notes played on real instruments (an upright piano, a violin, cellos and a harp), cut into one file by scripts/audio/band.py. For each: seconds per note, then [its true pitch, where it starts].
+// Recordings: VSCO 2 Community Edition by Versilian Studios, CC0. Until the file has arrived, or if it never does, the synthesised instruments play the same score.
+const BAND = { piano: [3.4, [[41.06, 0.1], [49.0, 3.62], [57.02, 7.14], [65.01, 10.66], [73.04, 14.18], [81.05, 17.7]]], violin: [3.7, [[60.22, 21.22], [64.07, 25.04], [69.02, 28.86], [71.99, 32.68], [76.05, 36.5], [79.03, 40.32], [84.01, 44.14]]], cello: [4.6, [[43.0, 47.96], [47.01, 52.68], [50.04, 57.4], [53.0, 62.12], [56.99, 66.84], [59.99, 71.56], [63.98, 76.28], [67.02, 81.0]]], harp: [3.0, [[47.97, 85.72], [54.91, 88.84], [61.88, 91.96], [68.89, 95.08], [78.93, 98.2]]] };
 const AU = {
+  bank: null, bankAt: 0, bankAsked: false, plays: 'piano',
+  async band() { if (this.bankAsked) return; this.bankAsked = true;
+    try { const q = await fetch('assets/audio/band.m4a?v=1'); if (!q.ok) throw new Error(q.status); const raw = await q.arrayBuffer(), buf = await new Promise((res, rej) => { const pr = this.ac.decodeAudioData(raw, res, rej); if (pr && pr.catch) pr.catch(rej); });
+      const ch = buf.getChannelData(0), sr = buf.sampleRate; let k = 0; const end = Math.min(ch.length, sr * .5 | 0); while (k < end && Math.abs(ch[k]) < .03) k++; this.bankAt = k < end ? Math.max(-.02, k / sr - .104) : 0; // players differ in how much silence they leave before the first note: measured on the first piano stroke
+      this.bank = buf; } catch (e) { console.warn('recorded instruments not loaded, playing the synthesised ones', e); } },
+  note(who, m, when, dur, vol, dest, soft) { // one recorded note, taken from the nearest pitch and tuned to m; soft: seconds the bow takes to come in
+    const ac = this.ac, [len, notes] = BAND[who]; let b = notes[0]; for (const n of notes) if (Math.abs(n[0] - m) < Math.abs(b[0] - m)) b = n; const rate = Math.pow(2, (m - b[0]) / 12), s = ac.createBufferSource(), g = ac.createGain();
+    s.buffer = this.bank; s.playbackRate.value = rate; const at = when + Math.random() * .012, up = soft || .003, v = vol * .68 * (.9 + Math.random() * .2), rel = soft ? Math.max(.16, soft) : .5, hold = Math.min(dur, len / rate - rel - .02), end = at + Math.max(up + .02, hold);
+    g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(v, at + up); g.gain.setValueAtTime(v, end); g.gain.linearRampToValueAtTime(.0001, end + rel); s.connect(g); g.connect(dest || this.music); s.start(at, Math.max(0, b[1] + this.bankAt + (soft ? .05 : 0)), (end + rel - at) * rate + .05); },
+  chime(m, when, dur, type, vol) { if (this.bank) this.note('harp', m, when, dur, vol * 11, this.sfxG); else this.tone(this.mt(m), when, dur, type, vol); }, // a small flourish: the harp once it is here
   ac: null, master: null, music: null, sfx: null, on: store.get('sound', true), next: 0, step: 0,
   init() { if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const ac = this.ac = new AC(); this.master = ac.createGain(); this.master.gain.value = this.on ? .9 : 0; this.master.connect(ac.destination); this.music = ac.createGain(); this.music.gain.value = .34; this.sfxG = ac.createGain(); this.sfxG.gain.value = .6;
     // a room for the music to sound in: a soft hall made from decaying noise, and a faint echo behind it
@@ -2666,7 +2679,7 @@ const AU = {
     const nb = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), nd = nb.getChannelData(0); { let l = 0; for (let i = 0; i < nd.length; i++) { l += ((Math.random() * 2 - 1) - l) * .2; nd[i] = l * 2.4; } }
     const loop = (type, f, q) => { const src = ac.createBufferSource(); src.buffer = nb; src.loop = true; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ac.createGain(); g.gain.value = 0; src.connect(fl); fl.connect(g); g.connect(this.master); src.start(); return { fl, g }; };
     this.wind = loop('bandpass', 500, .6); this.road = loop('lowpass', 170, .4);
-    this.next = ac.currentTime + .1; },
+    this.next = ac.currentTime + .1; this.band(); },
   setOn(v) { this.on = v; store.set('sound', v); if (this.master) this.master.gain.setTargetAtTime(v ? .9 : 0, this.ac.currentTime, .05); },
   tone(f, when, dur, type, vol, dest, slide) { const ac = this.ac, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, when); if (slide) o.frequency.exponentialRampToValueAtTime(slide, when + dur); g.gain.setValueAtTime(.0001, when); g.gain.exponentialRampToValueAtTime(vol, when + .015); g.gain.exponentialRampToValueAtTime(.0001, when + dur); o.connect(g); g.connect(dest || this.sfxG); o.start(when); o.stop(when + dur + .05); },
   noise(when, dur, vol, freq) { const ac = this.ac, len = Math.ceil(ac.sampleRate * dur), b = ac.createBuffer(1, len, ac.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len); const s = ac.createBufferSource(); s.buffer = b; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; const g = ac.createGain(); g.gain.value = vol; s.connect(f); f.connect(g); g.connect(this.sfxG); s.start(when); },
@@ -2677,23 +2690,23 @@ const AU = {
     else if (name === 'jump') { this.tone(130, n, .12, 'sine', .14, null, 70); this.noise(n, .05, .09, 420); [0, .028, .052, .074].forEach((d, i) => this.noise(n + .03 + d, .012, .11 - i * .02, 3600)); this.tone(1900, n + .03, .02, 'square', .012); } // a hard push on the pedal: a thump, and the chain ratcheting round
     else if (name === 'caw') { [0, .2].forEach((d) => { this.tone(560, n + d, .16, 'sawtooth', .035, null, 360); this.noise(n + d, .14, .05, 1300); }); }   // two rough calls from the field
     else if (name === 'fly') { this.noise(n, .5, .18, 1600); this.tone(420, n, .4, 'sine', .06, null, 900); }
-    else if (name === 'ring') { [0, 4, 7, 11, 14].forEach((s, i) => this.tone(this.mt(76 + s), n + i * .04, .5, 'sine', .1)); }
-    else if (name === 'deliver') { [0, 4, 7, 12, 16].forEach((s, i) => this.tone(this.mt(67 + s + (k || 0)), n + i * .08, .8, 'triangle', .11)); }
+    else if (name === 'ring') { [0, 4, 7, 11, 14].forEach((s, i) => this.chime(76 + s, n + i * .04, .5, 'sine', .1)); }
+    else if (name === 'deliver') { [0, 4, 7, 12, 16].forEach((s, i) => this.chime(67 + s + (k || 0), n + i * .08, .8, 'triangle', .11)); }
     else if (name === 'hit') { this.tone(160, n, .35, 'sawtooth', .12, null, 60); this.noise(n, .3, .35, 400); }
-    else if (name === 'portal') { [0, 7, 12, 16, 19, 24].forEach((s, i) => this.tone(this.mt(60 + s), n + i * .1, 1.6, 'triangle', .09)); }
-    else if (name === 'complete') { [0, 4, 7, 12, 16, 19, 24, 28].forEach((st, i) => this.tone(this.mt(60 + st), n + i * .11, 2.2, 'triangle', .1)); [0, 7, 16].forEach((st) => this.tone(this.mt(48 + st), n + .9, 3, 'sine', .12)); }
+    else if (name === 'portal') { [0, 7, 12, 16, 19, 24].forEach((s, i) => this.chime(60 + s, n + i * .1, 1.6, 'triangle', .09)); }
+    else if (name === 'complete') { [0, 4, 7, 12, 16, 19, 24, 28].forEach((st, i) => this.chime(60 + st, n + i * .11, 2.2, 'triangle', .1)); [0, 7, 16].forEach((st) => this.chime(48 + st, n + .9, 3, 'sine', .12)); }
     else if (name === 'bell') { const v = (k || 1) * .16; [[52, 3.2], [59, 2.6], [64, 2.2]].forEach(([m, d], i) => { this.tone(this.mt(m), n + i * .9, d, 'sine', v); this.tone(this.mt(m) * 2.76, n + i * .9, d * .5, 'sine', v * .25); this.tone(this.mt(m) * 5.4, n + i * .9, d * .25, 'sine', v * .1); }); }
-    else if (name === 'vortex') { [0, 4, 7, 11, 14, 19, 23].forEach((st, i) => this.tone(this.mt(64 + st), n + i * .07, .9, 'sine', .07)); this.noise(n, 1.2, .1, 1400); }
+    else if (name === 'vortex') { [0, 4, 7, 11, 14, 19, 23].forEach((st, i) => this.chime(64 + st, n + i * .07, .9, 'sine', .07)); this.noise(n, 1.2, .1, 1400); }
     else if (name === 'meteor') { this.tone(this.mt(88), n, .9, 'sine', .04, null, this.mt(76)); }
-    else if (name === 'wish') { [0, 7, 12, 16, 19, 24].forEach((st, i) => this.tone(this.mt(72 + st), n + i * .06, 1.4, 'triangle', .08)); }
-    else if (name === 'secret') { [0, 3, 7, 10, 14].forEach((st, i) => this.tone(this.mt(69 + st), n + i * .09, 1.1, 'sine', .09)); this.tone(this.mt(45), n, 1.5, 'triangle', .06); }
-    else if (name === 'open') { [0, 5, 9, 12].forEach((s, i) => this.tone(this.mt(72 + s), n + i * .15, 1.2, 'sine', .12)); }
+    else if (name === 'wish') { [0, 7, 12, 16, 19, 24].forEach((st, i) => this.chime(72 + st, n + i * .06, 1.4, 'triangle', .08)); }
+    else if (name === 'secret') { [0, 3, 7, 10, 14].forEach((st, i) => this.chime(69 + st, n + i * .09, 1.1, 'sine', .09)); this.chime(45, n, 1.5, 'triangle', .06); }
+    else if (name === 'open') { [0, 5, 9, 12].forEach((s, i) => this.chime(72 + s, n + i * .15, 1.2, 'sine', .12)); }
   },
   // instruments: a soft keyboard (a few decaying partials), a warm pad (two detuned saws behind a filter) and a singing voice with a little vibrato
-  keys(m, when, dur, vol) { const f = this.mt(m); [[1, 1], [2, .32], [3, .1], [4.02, .04]].forEach(([h, a]) => this.tone(f * h, when, dur / (h * .5 + .5), 'sine', vol * a, this.music)); },
-  pad(notes, when, dur, vol) { const ac = this.ac, fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 850; const g = ac.createGain(); g.gain.setValueAtTime(.0001, when); g.gain.linearRampToValueAtTime(vol, when + dur * .35); g.gain.setValueAtTime(vol, when + dur * .7); g.gain.linearRampToValueAtTime(.0001, when + dur * 1.25); fl.connect(g); g.connect(this.music);
+  keys(m, when, dur, vol) { if (this.bank) { this.note(this.plays, m, when, Math.max(1.1, dur), vol * (this.plays === 'harp' ? 7 : 6)); return; } const f = this.mt(m); [[1, 1], [2, .32], [3, .1], [4.02, .04]].forEach(([h, a]) => this.tone(f * h, when, dur / (h * .5 + .5), 'sine', vol * a, this.music)); },
+  pad(notes, when, dur, vol) { if (this.bank) { notes.slice(0, 3).forEach((m, i) => this.note('cello', m, when, dur * .96, vol * (i ? 13 : 20), null, Math.min(.7, dur * .2))); return; } const ac = this.ac, fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 850; const g = ac.createGain(); g.gain.setValueAtTime(.0001, when); g.gain.linearRampToValueAtTime(vol, when + dur * .35); g.gain.setValueAtTime(vol, when + dur * .7); g.gain.linearRampToValueAtTime(.0001, when + dur * 1.25); fl.connect(g); g.connect(this.music);
     for (const m of notes) for (const dt of [-7, 7]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = this.mt(m); o.detune.value = dt; o.connect(fl); o.start(when); o.stop(when + dur * 1.3); } },
-  sing(m, when, dur, vol) { const ac = this.ac, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), fl = ac.createBiquadFilter(), lfo = ac.createOscillator(), lg = ac.createGain(); o.type = 'triangle'; o2.type = 'sine'; o.frequency.value = this.mt(m); o2.frequency.value = this.mt(m) * 2; lfo.frequency.value = 5.2; lg.gain.setValueAtTime(0, when); lg.gain.linearRampToValueAtTime(this.mt(m) * .006, when + Math.min(dur, .5)); lfo.connect(lg); lg.connect(o.frequency); fl.type = 'lowpass'; fl.frequency.value = 2400;
+  sing(m, when, dur, vol) { if (this.bank) { this.note('violin', m, when, dur, vol * 9.5, null, .07); return; } const ac = this.ac, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), fl = ac.createBiquadFilter(), lfo = ac.createOscillator(), lg = ac.createGain(); o.type = 'triangle'; o2.type = 'sine'; o.frequency.value = this.mt(m); o2.frequency.value = this.mt(m) * 2; lfo.frequency.value = 5.2; lg.gain.setValueAtTime(0, when); lg.gain.linearRampToValueAtTime(this.mt(m) * .006, when + Math.min(dur, .5)); lfo.connect(lg); lg.connect(o.frequency); fl.type = 'lowpass'; fl.frequency.value = 2400;
     g.gain.setValueAtTime(.0001, when); g.gain.linearRampToValueAtTime(vol, when + .05); g.gain.setTargetAtTime(vol * .6, when + .08, dur * .4); g.gain.setTargetAtTime(.0001, when + dur, .12); const g2 = ac.createGain(); g2.gain.value = .25; o.connect(fl); o2.connect(g2); g2.connect(fl); fl.connect(g); g.connect(this.music); for (const n of [o, o2, lfo]) { n.start(when); n.stop(when + dur + .7); } },
   // each painting has its own tune: written once from its name (the same every visit), eight bars over its four chords, in its own key and at its own pace
   song(p) {
@@ -2718,7 +2731,8 @@ const AU = {
     if (this.next < n - .3) this.next = n + .05; // after a pause or mute, don't replay missed notes
     while (this.next < n + .25) {
       const roots = p.music, barN = Math.floor(this.step / 8), root = roots[barN % roots.length], pos = this.step % 8, when = this.next + (pos % 2 ? sg.swing * spb : 0), ch = sg.chord(root), cyc = Math.floor(barN / 8) % 4;
-      if (pos === 0) { this.tone(this.mt(root - 24), when, spb * 7.5, 'sine', .17, this.music); this.pad([ch[0] - 12, ch[1], ch[2], ch[0] + 12], when, spb * 8, cyc === 0 ? .012 : .017); }
+      this.plays = { starry: 'harp', rhone: 'harp', almond: 'harp' }[p.id] || 'piano';
+      if (pos === 0) { if (this.bank) this.note('piano', root - 24 < 34 ? root - 12 : root - 24, when, spb * 7, .5); else this.tone(this.mt(root - 24), when, spb * 7.5, 'sine', .17, this.music); this.pad([ch[0] - 12, ch[1], ch[2], ch[0] + 12], when, spb * 8, cyc === 0 ? .012 : .017); }
       if (cyc !== 0 || pos % 2 === 0) this.keys([ch[0], ch[1], ch[2], ch[0] + 12, ch[1] + 12][[0, 2, 1, 3, 2, 4, 3, 1][pos]], when, spb * 3.2, pos === 0 ? .07 : .045); // the keyboard: thinner in the opening pass
       if (cyc === 1 || cyc === 2) for (const [k, , ln, m] of sg.bars[barN % 8]) if (k === pos) this.sing(m + (cyc === 2 && barN % 8 >= 4 ? 12 : 0), when, spb * ln * .92, .055); // the tune, sung twice (the second time lifting an octave at the end), then resting
       if (cyc === 3 && playing && (pos === 3 || pos === 6) && Math.random() < .5) this.keys(ch[(Math.random() * 3) | 0] + 24, when, spb * 3, .035);

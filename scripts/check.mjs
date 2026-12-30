@@ -596,6 +596,10 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
 // 声音：每幅画有自己的曲调（song），有厅堂混响和环境声（风、路面）；静音时环境声也要停。
 {
   const g = read(gameFile) ?? '';
+  { // 真实乐器：文件要在、不能太大，读不到时要退回合成音色
+    if (!existsSync('assets/audio/band.m4a')) report('assets/audio/band.m4a 不见了：用 scripts/audio/band.py 重新生成。'); else if (statSync('assets/audio/band.m4a').size > 1024 * 1024) report('assets/audio/band.m4a 超过 1MB，手机加载会变慢。');
+    if (!g.includes("console.warn('recorded instruments not loaded, playing the synthesised ones'") || (g.match(/if \(this\.bank\) \{/g) || []).length < 3) report(`${gameFile}：录音乐器读不到时，keys、pad、sing 都要退回合成音色。`);
+  }
   for (const [needle, why] of [['song(p) {', '每幅画自己的曲调（AU.song）'], ['createConvolver()', '厅堂混响'], ["this.wind = loop('bandpass'", '风声和路面声'], ['this.on && playing', '环境声要跟着静音开关和暂停']]) if (!g.includes(needle)) report(`${gameFile}：声音里缺少${why}（找不到 ${needle}）。`);
 }
 

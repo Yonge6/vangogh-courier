@@ -116,7 +116,8 @@ html:lang(en) .coach { letter-spacing: .04em; font-weight: 400; }
 
 /* what the townsfolk say: small cards over their heads */
 #bubbles { position: fixed; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
-.npc-bubble { position: absolute; left: 0; top: 0; display: none; padding: 5px 12px 6px; border-radius: 2px; background: rgba(250, 246, 234, .94); color: #1d1a2e; font: 400 13px/1.25 var(--sans); letter-spacing: .06em; white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, .3); transition: opacity .25s; will-change: transform; }
+.npc-bubble { position: absolute; left: 0; top: 0; display: none; padding: 7px 15px 8px; border: 2px solid #2b2247; border-radius: 19px 23px 17px 25px / 21px 17px 23px 18px; background: radial-gradient(ellipse at 30% 20%, #fff9e4, #f6e6b8); color: #2b2247; font: 500 14px/1.3 var(--sans); letter-spacing: .03em; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, .28); transition: opacity .2s; }
+.npc-bubble::after { content: ""; position: absolute; left: calc(50% - 7px); bottom: -9px; width: 12px; height: 12px; background: #f6e6b8; border: solid #2b2247; border-width: 0 2px 2px 0; transform: rotate(45deg) skew(8deg, 8deg); }
 html:lang(en) .npc-bubble { font: italic 500 15px/1.2 var(--display); letter-spacing: 0; }
 
 .shop-prompt { position: fixed; left: 50%; bottom: calc(118px + var(--safe-b)); transform: translateX(-50%); z-index: 6; padding: 12px 30px; white-space: nowrap; font: 400 14px/1.2 var(--sans); letter-spacing: .3em; color: var(--gold); border: 1px solid var(--gold-line); background: rgba(4, 6, 18, .55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); text-shadow: 0 1px 6px rgba(0, 0, 0, .6); animation: breathe 2.4s ease-in-out infinite; }
@@ -907,3 +908,53 @@ html:lang(zh) #menu .logo-zh, html:lang(zh) .rank-card h2 {
   #rank .rk-tab:first-child { grid-column: span 3; }
   #rankHint { letter-spacing: .05em; }
 }
+
+/* ------------------------------------------------------------------ the riding screen carries only what he steers by: the way, what to do next, light and cottages.
+   The score, the cards and the secrets are on the pause card. */
+body:not(.chal-on) #hud .stat.score { display: none; }
+#hud #hLoreBox, #hud #hSecBox { display: none; }
+#hud .stat small { font-size: 12px; }
+#hud .stat b { font-size: 27px; }
+#hud .hud-right { gap: 24px; }
+#hud .compass .arrow, #hud .compass .arrow svg { width: 27px; height: 27px; }
+#hud .compass .cdist { font-size: 27px; }
+#hud .goal-line { font-size: 16px; letter-spacing: .08em; text-shadow: 0 1px 3px rgba(0, 0, 0, .75), 0 0 14px rgba(0, 0, 0, .6); }
+#hud .hud-world { font-size: 13px; color: rgba(255, 255, 255, .86); }
+.pc-stats { grid-template-columns: repeat(4, 1fr) !important; }
+#energy { transition: opacity .5s; color: #fff; font-size: 12px; letter-spacing: .16em; }
+#energy .bar { height: 5px; border-radius: 3px; background: rgba(4, 6, 18, .5); }
+#energy.idle { opacity: 0; }
+#btnAct { width: 96px; height: 96px; }
+#btnAct .a2 { color: #fff; letter-spacing: .02em; }
+.keys #btnAct .a2 { letter-spacing: 0; }
+#hud, #energy, #joyBase, #joyHint, #btnAct, #btnWalk { transition: opacity .6s; }
+.intro-on #hud, .intro-on #energy, .intro-on #joyBase, .intro-on #joyHint, .intro-on #btnAct, .intro-on #btnWalk, .intro-on .toast, .intro-on .coach, .intro-on .lore-toast { opacity: 0 !important; }
+@media (max-width: 640px) {
+  #hud .stat b { font-size: 23px; } #hud .hud-right { gap: 16px; } #hud .goal-line { font-size: 14.5px; letter-spacing: .03em; } #hud .compass .cdist { font-size: 23px; }
+}
+@media (max-height: 520px) and (orientation: landscape) { #btnAct { width: 84px; height: 84px; } #hud .stat b { font-size: 23px; } #hud .goal-line { font-size: 14px; } }
+
+/* entering a painting: the canvas alone on a dark wall, its name beneath it */
+.intro { z-index: 6; background: radial-gradient(ellipse 90% 80% at center, rgba(5, 8, 22, .8), rgba(4, 6, 18, .95)); }
+.intro-text { padding: 0 20px; }
+.intro-kicker { font-size: 12px; color: var(--gold); }
+.intro-goal { margin-left: auto; margin-right: auto; font-size: 15px; font-weight: 400; letter-spacing: .06em; text-wrap: balance; }
+@media (max-height: 520px) and (orientation: landscape) { .intro { flex-direction: row; gap: 34px; } .intro-text { margin-top: 0; text-align: left; padding: 0; } .intro-goal { margin-left: 0; max-width: 40vw; } .frame { max-width: 44vw; } .frame-inner img, .frame-inner canvas { max-width: 44vw; max-height: 60vh; } }
+
+/* the closing shot */
+.fin { position: fixed; inset: 0; z-index: 9; display: flex; align-items: flex-end; justify-content: center; padding: 16px 16px calc(26px + var(--safe-b)); pointer-events: none; background: linear-gradient(180deg, rgba(4, 6, 18, 0) 48%, rgba(4, 6, 18, .5)); }
+.fin.hidden { display: none; }
+.fin-card { pointer-events: auto; box-sizing: border-box; width: min(440px, 100%); max-height: calc(var(--app-h, 100vh) - 40px); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 22px 22px 20px; text-align: center; color: var(--ink); background: linear-gradient(180deg, rgba(8, 11, 30, .8), rgba(6, 8, 22, .92)); border: 1px solid rgba(240, 212, 138, .5); box-shadow: 0 0 0 4px rgba(4, 6, 18, .35), 0 24px 60px rgba(0, 0, 0, .45); animation: finUp .8s var(--ease) both; }
+@keyframes finUp { from { opacity: 0; transform: translateY(26px); } }
+.fin-k { font: 400 13px/1.4 var(--sans); letter-spacing: .2em; color: var(--gold); }
+.fin-card h2 { margin: 0; font: 300 29px/1.25 var(--sans); letter-spacing: .14em; margin-right: -.14em; color: #fff3cf; }
+html:lang(en) .fin-card h2 { font: 500 29px/1.2 var(--display); letter-spacing: 0; margin-right: 0; }
+.fin-card p { margin: 0 0 4px; font: 400 14px/1.6 var(--sans); letter-spacing: .03em; }
+.fin-card > .btn { align-self: stretch; }
+.fin-row { display: flex; gap: 10px; } .fin-row .btn { flex: 1; padding-inline: 8px; letter-spacing: .06em; }
+.finale::before, .finale::after { content: ""; position: fixed; left: 0; right: 0; height: 7vh; background: #04060f; z-index: 8; pointer-events: none; animation: finBar .9s var(--ease) both; }
+.finale::before { top: 0; } .finale::after { bottom: 0; }
+@keyframes finBar { from { height: 0; } }
+@media (orientation: landscape) and (min-width: 900px) { .fin { justify-content: flex-end; align-items: center; padding: 0 5vw; background: linear-gradient(90deg, rgba(4, 6, 18, 0) 55%, rgba(4, 6, 18, .5)); } }
+@media (max-height: 520px) and (orientation: landscape) { .fin { justify-content: flex-end; align-items: center; padding: 8px calc(16px + var(--safe-r)) 8px 16px; } .fin-card { width: 340px; padding: 14px 16px; gap: 7px; } .fin-card h2 { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { .fin-card, .finale::before, .finale::after { animation: none; } }

@@ -58,7 +58,7 @@ const T = {
     ok: '明白了', back: '返回', paused: '暂停', resume: '继续', menu: '主菜单', finish: '结束骑行',
     overTitle: '今夜的骑行结束了', newBest: '新纪录！', worlds: '穿过的画', painted: '点亮进度', houses: '点亮小屋',
     again: '再骑一次', share: '分享', save: '保存这张画', entering: '— 进入画作 —', loading: '正在调色…', energy: '飞行能量',
-    joyHint: '左手拖摇杆：转向 / 加减速', act1: '跳', act2: '按住飞', act2Key: '空格 · 按住飞',
+    joyHint: '左手拖摇杆：转向 / 加减速', act1: '跳', act2: '长按飞', act2Key: '空格，长按飞',
     galleryNote: '骑进画作解锁故事；点亮全部小屋后，穿金色画框进下一幅。',
     locked: '尚未入画', unlockedNew: '新解锁：',
     how1: '左手推摇杆骑行：上推前进，下拉刹车或倒车；电脑按 WASD 或方向键。',
@@ -80,7 +80,7 @@ const T = {
     vortexRide: '坐上星涡起飞！', vortexOut: '飞出星涡', meteorSeen: '快抬头，流星划过啦！飞进星尾许个愿', wishK: '流星许愿', wishes: () => ['愿今晚的每扇窗都亮着', '愿画里的人都做个好梦', '愿星星永远这么近', '愿向日葵明天开得更大', '愿提奥收到我的信'], constK: '星座连成了', const_sunflower: '天上出现了一朵用星星画的向日葵 +120', const_dipper: '连成了北斗七星，就是梵高画在罗纳河上的那把勺子 +120',
     loreKicker: '画里的知识', loreCount: (n, t2) => `已收集 ${n} / ${t2}`, loreGoal: (n) => `找到画里的 ${n} 个小画框`, loreLocked: '还没找到，去画里找找看', loreGo: '继续骑行',
     shopEnter: '下车逛逛', shopBack: '回到街上', shopBackPath: '回到路上', shopOpen: '在新窗口打开', shopEmpty: '这间店铺还空着，等一个好品牌入驻。', shopGallery: '六幅画都挂在这里，点开看每幅画背后的故事。', shopLoading: '正在开门…', shopGet: 'App Store 下载', rentK: '招租中', rentT: '让你的品牌住进画里', rentText: '长街上的门面，骑过这条街的玩家都能看见。', rentTextPath: '画里小路边的一个摊位，骑过这里的玩家都能看见。', rentList: () => ['店招、橱窗和店内页面都能换成你的品牌', '店里可以直接打开你的网页或小程序', '适合新品发布、联名活动和 App 推广'],
-    rankJoinBig: '上榜，看看第几名', rankSee: '看排行榜', rankRetry: '重新加载', rankInvalid: '用时或路线未通过校验，本次不计排名', rank: '排行榜', rankDaily: '今日委托', rankWeek: '本周', rankAll: '总榜', rankEmpty: '还没有人上榜，第一个就是你', rankOff: '暂时连不上排行榜，稍后再试', rankLoading: '正在读取…', rankMe: '你',
+    finPaint: '整幅画都亮了', finDaily: '今日委托完成', finPaintS: (n, tm, b) => `${n} 间小屋全部点亮 · 用时 ${tm} · +${b} 分`, finDailyS: (n, paid) => (paid ? '+300 分 · ' : '') + `连续 ${n} 天`, finNext: (x) => `去下一幅《${x}》`, finOn: '继续骑', finStay: '再逛逛', finEnd: '结束，领画卡', rankJoinBig: '上榜，看看第几名', rankSee: '看排行榜', rankRetry: '重新加载', rankInvalid: '用时或路线未通过校验，本次不计排名', rank: '排行榜', rankDaily: '今日委托', rankWeek: '本周', rankAll: '总榜', rankEmpty: '还没有人上榜，第一个就是你', rankOff: '暂时连不上排行榜，稍后再试', rankLoading: '正在读取…', rankMe: '你',
     rankJoinT: '起个名字上榜', rankJoinNote: '上榜后会自动上传化名、随机标识、日期、画作、用时和画内点灯记录。榜上公开化名和成绩，可随时停止上传。', rankJoinGo: '上榜', rankJoinLater: '先不了', rankShuffle: '换一个', rankRename: '改名', rankLeave: '停止上传', rankLeft: '已停止，以后的成绩不会再上传',
     rankTime: (s) => `用时 ${s}`, rankGot: (r, n) => `第 ${r} 名 · 共 ${n} 人`, rankWeekGot: (r, n) => `本周第 ${r} 名 · 共 ${n} 人`, rankPending: '结束骑行后可以上榜看名次', rankNoRuns: '点亮一整幅画，或完成今日委托，就能上榜',
     rankRuns: '这次的成绩', rankDailyOf: (name, n) => `《${name}》点亮 ${n} 间`, rankWhole: (name) => `《${name}》整幅画`, rankHint: '比谁更快点亮整幅画', rankDailyHint: (name, n) => `今天比谁更快在《${name}》点亮 ${n} 间小屋`, rankFail: '这次成绩没能上传，稍后再试',
@@ -129,7 +129,7 @@ const T = {
     vortexRide: 'Riding the star vortex!', vortexOut: 'Out of the vortex', meteorSeen: 'Look up: a shooting star! Fly through its tail to make a wish', wishK: 'A wish on a falling star', wishes: () => ['May every window glow tonight', 'May everyone in the painting sleep well', 'May the stars stay this close', 'May the sunflowers bloom bigger tomorrow', 'May Theo get my letter'], constK: 'Constellation complete', const_sunflower: 'A sunflower drawn in stars appears in the sky +120', const_dipper: 'The Plough, joined: the ladle he painted over the Rhône +120',
     loreKicker: 'Inside the painting', loreCount: (n, t2) => `Collected ${n} / ${t2}`, loreGoal: (n) => `find the ${n} little frames`, loreLocked: 'Not found yet: look inside the painting', loreGo: 'Ride on',
     shopEnter: 'Step inside', shopBack: 'Back to the street', shopBackPath: 'Back to the path', shopOpen: 'Open in a new tab', shopEmpty: 'This shop is still empty, waiting for a good brand to move in.', shopGallery: 'All six paintings hang here. Tap one for the story behind it.', shopLoading: 'Opening the door…', shopGet: 'Get on the App Store', rentK: 'To let', rentT: 'Put your brand inside the painting', rentText: 'A shopfront on the long street, seen by riders passing by.', rentTextPath: 'A stall beside a path in the painting, seen by riders passing by.', rentList: () => ['Your brand on the sign, the window and inside', 'Open your own web page right in the shop', 'Made for launches, collaborations and app promotion'],
-    rankJoinBig: 'See where you rank', rankSee: 'See the leaderboard', rankRetry: 'Try again', rankInvalid: 'Time or route not eligible for ranking', rank: 'Leaderboard', rankDaily: "Today's errand", rankWeek: 'This week', rankAll: 'All time', rankEmpty: 'Nobody here yet. Be the first', rankOff: 'Cannot reach the leaderboard right now. Try again later', rankLoading: 'Loading…', rankMe: 'You',
+    finPaint: 'The whole painting is alight', finDaily: 'Errand done for today', finPaintS: (n, tm, b) => `All ${n} cottages lit · ${tm} · +${b}`, finDailyS: (n, paid) => (paid ? '+300 · ' : '') + (n === 1 ? 'day 1' : `${n} days in a row`), finNext: (x) => `On to ${x}`, finOn: 'Keep riding', finStay: 'Stay a while', finEnd: 'Finish, get my card', rankJoinBig: 'See where you rank', rankSee: 'See the leaderboard', rankRetry: 'Try again', rankInvalid: 'Time or route not eligible for ranking', rank: 'Leaderboard', rankDaily: "Today's errand", rankWeek: 'This week', rankAll: 'All time', rankEmpty: 'Nobody here yet. Be the first', rankOff: 'Cannot reach the leaderboard right now. Try again later', rankLoading: 'Loading…', rankMe: 'You',
     rankJoinT: 'Pick a name', rankJoinNote: 'Joining shares your alias, random ID, date, painting, time and in-game cottage events automatically. Your alias and results are public. You can stop sharing anytime.', rankJoinGo: 'Join', rankJoinLater: 'Not now', rankShuffle: 'Another', rankRename: 'Rename', rankLeave: 'Stop sending', rankLeft: 'Your next times will not be sent',
     rankTime: (s) => `Time ${s}`, rankGot: (r, n) => `No. ${r} of ${n}`, rankWeekGot: (r, n) => `No. ${r} of ${n} this week`, rankPending: 'End the ride to join the leaderboard', rankNoRuns: 'Light a whole painting or finish today\'s errand to get on the board',
     rankRuns: 'This ride', rankDailyOf: (name, n) => `${n} cottages in ${name}`, rankWhole: (name) => `All of ${name}`, rankHint: 'Who lights the whole painting fastest', rankDailyHint: (name, n) => `Today: who lights ${n} cottages in ${name} fastest`, rankFail: 'This time could not be sent. Try again later',
@@ -213,6 +213,79 @@ function strokeTile(cols, n, size, angBase, angVar, lenR, wR, seed) {
   }
   return cv;
 }
+// Thick paint for anything seen from close up: loaded strokes with bristle marks, a lit edge and a shaded one. Red holds the light and dark, green which paint each stroke was dipped in.
+function paintTile(size, n, seed) {
+  rs = seed; const cv = mkCanvas(size, size), c = cv.getContext('2d'); c.lineCap = 'round'; c.fillStyle = 'rgb(120,128,0)'; c.fillRect(0, 0, size, size);
+  for (let i = 0; i < n; i++) {
+    const x = rnd() * size, y = rnd() * size, a = rr(-.36, .36), l = rr(40, 104), w = rr(10, 21), id = (rnd() * 255) | 0, lum = rr(112, 150), B = 6, jit = []; for (let b = 0; b < B; b++) jit.push(rr(-20, 20) + (b === 0 ? 44 : b === B - 1 ? -52 : 0), rr(-7, 7));
+    const nx = -Math.sin(a), ny = Math.cos(a);
+    for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) { const X = x + ox, Y = y + oy; if (X < -70 || Y < -70 || X > size + 70 || Y > size + 70) continue;
+      for (let b = 0; b < B; b++) { const o = (b / (B - 1) - .5) * w; brush(c, X + nx * o + Math.cos(a) * jit[b * 2 + 1], Y + ny * o + Math.sin(a) * jit[b * 2 + 1], a, l, w / B * 1.5, `rgb(${clamp(lum + jit[b * 2], 0, 255) | 0},${id},0)`); } }
+  }
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.NoColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 8; return tx;
+}
+// Lays that paint over a surface in world size, two directions of stroke interleaved. tones: three tints the strokes are dipped in; size: metres one tile covers; soft: how far the surface's own picture is blurred beneath it near the lens.
+function brushed(mat, tones, size = 7, power = 1, soft = 0) {
+  const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey ? mat.customProgramCacheKey() : ''; const T3 = tones.map((q) => new THREE.Vector3(...q));
+  mat.onBeforeCompile = (sh, r) => { prev?.(sh, r); sh.uniforms.tPaint = { value: TX.paint }; sh.uniforms.uTone = { value: T3 };
+    sh.fragmentShader = 'uniform sampler2D tPaint; uniform vec3 uTone[3];\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+      { vec2 wp = vWp.xz; float dist = length(vViewPosition), near = 1.0 - smoothstep(18.0, 95.0, dist);
+        ${soft ? `vec4 far = texture2D(map, vMapUv), blur = texture2D(map, vMapUv, ${soft.toFixed(1)}); diffuseColor *= mix(far, blur, near * 0.9);` : 'diffuseColor *= texture2D(map, vMapUv);'}
+        vec2 q = wp / ${size.toFixed(2)};
+        vec2 a = texture2D(tPaint, vec2(q.x * 0.94 + q.y * 0.34, -q.x * 0.34 + q.y * 0.94)).rg, b = texture2D(tPaint, vec2(q.x * 0.42 - q.y * 0.91, q.x * 0.91 + q.y * 0.42) * 1.17 + 0.37).rg;
+        vec2 wide = texture2D(tPaint, vec2(wp.x * 0.8 + wp.y * 0.6, -wp.x * 0.6 + wp.y * 0.8) / 41.0).rg;
+        float m = smoothstep(-0.1, 0.1, wide.g - 0.5 + (a.r - b.r) * 0.7); vec2 s = mix(b, a, m);
+        vec3 tone = s.g < 0.5 ? mix(uTone[0], uTone[1], smoothstep(0.28, 0.38, s.g)) : mix(uTone[1], uTone[2], smoothstep(0.62, 0.72, s.g));
+        float P = ${power.toFixed(2)};
+        diffuseColor.rgb *= mix(vec3(1.0), tone, (0.35 + 0.5 * near) * P) * mix(1.0, 0.06 + s.r * 1.92, P) * (0.82 + wide.r * 0.36); }`); };
+  mat.customProgramCacheKey = () => `brush${size}|${power}|${soft}|${prevKey}`; return mat;
+}
+// The land beyond the land: ranges, fields, groves and far farms, painted stroke by stroke once for each picture and hung all round behind the horizon.
+// People, bicycle and horse are made of the same paint: strokes that stay on the cloth as it moves (laid in the figure's own space), warm where the light falls and cool where it does not.
+function brushedFigure(mat, unit, power = 1) { // unit: how many metres one step of the model's own coordinates is
+  mat.onBeforeCompile = (sh) => { sh.uniforms.tPaint = { value: TX.paint };
+    sh.vertexShader = 'varying vec3 vOwn; varying vec3 vOwnN; varying float vUp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOwn = position; vOwnN = normal;').replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n vUp = inverseTransformDirection(transformedNormal, viewMatrix).y;');
+    sh.fragmentShader = 'uniform sampler2D tPaint; varying vec3 vOwn; varying vec3 vOwnN; varying float vUp;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      { vec3 q = vOwn * ${(unit / 1.15).toFixed(4)}, w = pow(abs(normalize(vOwnN)), vec3(4.0)); w /= w.x + w.y + w.z;
+        vec2 s = texture2D(tPaint, q.yz).rg * w.x + texture2D(tPaint, q.zx).rg * w.y + texture2D(tPaint, q.yx).rg * w.z;
+        diffuseColor.rgb *= mix(1.0, 0.42 + s.r * 1.2, ${power.toFixed(2)}) * mix(vec3(0.97, 0.98, 1.05), vec3(1.05, 1.01, 0.94), s.g);
+        diffuseColor.rgb *= mix(vec3(0.66, 0.72, 1.0), vec3(1.1, 1.05, 0.96), smoothstep(-0.75, 0.6, vUp)); }`); };
+  mat.customProgramCacheKey = () => `figure${unit}|${power}`; if (mat.map) mat.map.anisotropy = 8; return mat;
+}
+const softShade = () => TX.shade || (TX.shade = (() => { const cv = mkCanvas(64, 64), c = cv.getContext('2d'), g = c.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(8,8,34,1)'); g.addColorStop(.45, 'rgba(8,8,34,.62)'); g.addColorStop(1, 'rgba(8,8,34,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(cv); })()); // the soft dark under anyone standing on the ground
+const VISTA = {
+  wheat: { range: ['#3c5cae', '#5674bd', '#7f97cc'], field: ['#b8952c', '#d3b040', '#8f9a3e', '#a87a28', '#6f8a3a'], tree: ['#2f5a3c', '#3f6e40', '#24473a'], line: '#1c2c66', roof: '#b2542e', wall: '#e8dcc0' },
+  sunflowers: { range: ['#4d79b4', '#6f98c4', '#93b6cc'], field: ['#8fa63a', '#c8b83c', '#6f9440', '#d8c24a', '#a8883a'], tree: ['#2f6a3e', '#47803e', '#265240'], line: '#23477a', roof: '#c0603a', wall: '#f0e2b8' },
+  almond: { range: ['#4f8fae', '#6fa9ba', '#97c4c6'], field: ['#7fb68a', '#a9cc8e', '#5f9f86', '#c4d696', '#8fb4a8'], tree: ['#3a7a66', '#4f8f70', '#2f6660'], line: '#28607a', roof: '#c47a5a', wall: '#f2ead2' },
+  rhone: { range: ['#17286a', '#20357c', '#2c4690'], field: ['#1c3468', '#27457a', '#2f5478', '#3a4a6a', '#1f3a5e'], tree: ['#10244c', '#173256', '#0e1e42'], line: '#0a1438', roof: '#33305e', wall: '#3a4a86' },
+  starry: { range: ['#1f3f92', '#2f57aa', '#4470bd'], field: ['#1f4468', '#2a5a70', '#366a74', '#234a78', '#3f7a78'], tree: ['#123250', '#1b4456', '#0f2644'], line: '#0c1a4a', roof: '#33406e', wall: '#4a62a0' },
+  cafe: { range: ['#1f3486', '#2c4698', '#3d5aa8'], field: ['#26407e', '#31508a', '#3b5c86', '#2a3a72', '#46608c'], tree: ['#14264e', '#1c335a', '#101e44'], line: '#0c1640', roof: '#3a3868', wall: '#4a5a98' }
+};
+function vistaTexture(id, fog, seed, night) {
+  const V = VISTA[id], keep = rs; rs = seed; const Wd = isMobile ? 3072 : 4096, Ht = isMobile ? 300 : 400, cv = mkCanvas(Wd, Ht), c = cv.getContext('2d'), k = Ht / 400; c.lineCap = 'round';
+  const haze = '#' + fog.getHexString(), mix2 = (hex, f) => { const a = hexRgb(hex), b = hexRgb(haze); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * f).toString(16).padStart(2, '0')).join(''); };
+  const wave = (sd, f, x) => { const a = x / Wd * TAU; return vnoise(Math.cos(a) * f + sd, Math.sin(a) * f + sd * 1.7) * .62 + vnoise(Math.cos(a) * f * 3.1 + sd * 2, Math.sin(a) * f * 3.1) * .28 + vnoise(Math.cos(a) * f * 9 + sd, Math.sin(a) * f * 9 + 4) * .1; };
+  const wrap = (x, r, f) => { f(x); if (x < r) f(x + Wd); if (x > Wd - r) f(x - Wd); };
+  const layers = [[150, 150, 2.6, V.range, .42, 0], [205, 105, 3.6, V.range, .2, 0], [262, 60, 4.6, V.field, .26, 1], [308, 42, 6.2, V.field, .1, 1]]; // base line, height of the crests, how busy, paints, haze, is it farmland
+  layers.forEach(([base, amp, f, cols, hz, farm], li) => {
+    const top = (x) => (base - (wave(seed % 97 + li * 11.3, f, x) - .32) * amp * 1.35) * k, tint = cols.map((q) => mix2(q, hz)); c.fillStyle = tint[0]; c.beginPath(); c.moveTo(0, Ht); for (let x = 0; x <= Wd; x += 8) c.lineTo(x, top(x)); c.lineTo(Wd, Ht); c.fill();
+    const n = (isMobile ? 1700 : 3200) * (farm ? 1 : 1.25);
+    for (let i = 0; i < n; i++) { const x = rnd() * Wd, y0 = top(x), dp = Math.pow(rnd(), 1.4), y = y0 + 4 * k + dp * (farm ? 78 : 120) * k, sl = Math.atan2(top(x + 14) - top(x - 14), 28);
+      const cell = farm ? Math.floor((x + (y - y0) * 1.6) / (86 * k) + wave(li + 3, 5, x) * 5) : -1, col = farm ? tint[Math.abs((cell * 7 + li * 3) % tint.length)] : tint[Math.min(2, (rnd() * 3) | 0)], a = farm ? sl * .6 + ((cell * 13) % 5 - 2) * .13 : sl * (1 - dp * .5) + (x % 260 < 130 ? .5 : -.5) * (.35 + dp * .5) + rr(-.14, .14);
+      wrap(x, 40, (X) => brush(c, X, y, a, rr(16, 40) * k, rr(3.2, 7) * k, jitter(col, 34))); }
+    for (let x = 0; x < Wd; x += rr(16, 30)) if (rnd() < .82) { const X = x; c.globalAlpha = .75; brush(c, X, top(X) + 1.5, Math.atan2(top(X + 12) - top(X - 12), 24), rr(18, 34), rr(2, 3.6) * k, jitter(mix2(V.line, hz * .9), 16)); c.globalAlpha = 1; } // the dark contour he draws round every hill
+    if (farm) for (let i = 0; i < (isMobile ? 46 : 70); i++) { const x = rnd() * Wd, y = top(x) + rr(6, 64) * k, z = (.5 + li * .22) * k;
+      if (rnd() < .24) { const w0 = rr(18, 30) * z, h0 = rr(10, 15) * z; c.fillStyle = mix2(V.wall, hz); c.fillRect(x, y - h0, w0, h0); c.fillStyle = mix2(V.roof, hz * .8); c.beginPath(); c.moveTo(x - 3 * z, y - h0); c.lineTo(x + w0 * .5, y - h0 - 9 * z); c.lineTo(x + w0 + 3 * z, y - h0); c.fill(); if (night) { c.fillStyle = '#ffd36a'; c.fillRect(x + w0 * .4, y - h0 * .7, 3.4 * z, 4 * z); } c.strokeStyle = mix2(V.line, hz); c.lineWidth = 1.3; c.strokeRect(x, y - h0, w0, h0); }
+      else if (rnd() < .3) { for (let q = 0; q < 9; q++) brush(c, x + rr(-3, 3) * z, y - q * 5.4 * z, -Math.PI / 2 + rr(-.2, .2), 14 * z, (8 - q * .7) * z, jitter(mix2(pick(V.tree), hz), 20)); }
+      else for (let g = 0, gx = x; g < 5; g++, gx += rr(12, 20) * z) for (let q = 0; q < 8; q++) brush(c, gx + rr(-7, 7) * z, y - rr(1, 15) * z, rr(0, 3.1), 8 * z, 5 * z, jitter(mix2(pick(V.tree), hz), 30)); }
+  });
+  { const g = c.createLinearGradient(0, 330 * k, 0, Ht); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, haze); c.fillStyle = g; c.fillRect(0, 330 * k, Wd, Ht); }
+  rs = keep; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = THREE.RepeatWrapping; tx.repeat.set(2, 1); tx.anisotropy = 8; return tx;
+}
+const GROUND_TONES = { // what the brush was dipped in, over each ground's own colour: a light, a middle and a complementary shadow
+  wheat: [[1.28, 1.12, .62], [1.02, .92, .72], [.72, .8, .62]], sunflowers: [[1.36, 1.2, .56], [.96, 1.02, .74], [.66, .86, .86]], almond: [[1.2, 1.14, .82], [.92, 1.02, .94], [.68, .9, 1.06]],
+  rhone: [[1.5, 1.22, .72], [.86, 1.0, 1.06], [.62, .84, 1.18]], starry: [[1.12, 1.12, .84], [.96, 1.0, 1.0], [.78, .92, 1.14]], cafe: [[1.24, 1.08, .78], [.96, 1.0, 1.02], [.76, .88, 1.16]]
+};
 function glowCanvas(rgb, size = 128, core = 0.25) {
   const cv = mkCanvas(size, size), c = cv.getContext('2d');
   const g = c.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
@@ -398,10 +471,14 @@ function spriteField(G, name, h, list, tint = '#ffffff', single = false) { // li
   if (!list.length || !SPR[name]) return;
   const mat = new THREE.MeshBasicMaterial({ map: SPR[name].tex, alphaTest: .5, side: THREE.DoubleSide, color: new THREE.Color(tint).multiplyScalar(.5) });
   const amp = name === 'cypress' ? .5 : name === 'boat' ? 0 : name === 'almondtree' || name === 'olive' ? .25 : name === 'wheat' || name === 'reeds' ? .24 : .16;
-  mat.onBeforeCompile = (sh) => { sh.uniforms.uTime = windUniform; sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  const low = h < 5.5; // corn, flowers and bushes bow out of the way between the lens and the rider; trees standing there turn to air
+  mat.onBeforeCompile = (sh) => { sh.uniforms.uTime = windUniform; sh.uniforms.uRider = riderUniform; sh.vertexShader = 'uniform float uTime; uniform vec3 uRider; varying float vClear;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]); float hy = clamp(position.y / ${(h || 1).toFixed(2)}, 0.0, 1.0);
       float sw = (sin(uTime * 1.1 + ip.x * 0.09 + ip.z * 0.07) * 0.7 + sin(uTime * 2.3 + ip.z * 0.2) * 0.3) * ${amp.toFixed(2)} * hy * hy;
-      transformed.x += sw; transformed.z += sw * 0.5;`); sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n  { float dd = 1.0 / gl_FragCoord.w; if (dd < 8.5) { vec2 fp = floor(gl_FragCoord.xy); float th = fract(fp.x * 0.5 + fp.y * 0.25 + fract(fp.y * 0.5) * 0.5); if ((dd - 3.6) / 4.9 < th + 0.12) discard; } } // a plant thins out as it nears the lens: it never fills it, and never hides him from the camera behind'); }; mat.customProgramCacheKey = () => 'plant' + name;
+      vec2 seg = uRider.xz - cameraPosition.xz; float sl = max(dot(seg, seg), 0.01), st = clamp(dot(ip.xz - cameraPosition.xz, seg) / sl, 0.0, 1.0);
+      vec2 off = ip.xz - (cameraPosition.xz + seg * st); vClear = sl < 400.0 ? smoothstep(${low ? '0.9, 2.7' : '1.6, 3.4'}, length(off)) : 1.0;
+      ${low ? 'transformed.y *= mix(0.3, 1.0, vClear); vClear = smoothstep(0.02, 0.45, vClear);' : ''}
+      transformed.x += sw; transformed.z += sw * 0.5;`); sh.fragmentShader = 'varying float vClear;\n' + sh.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n  { float dd = 1.0 / gl_FragCoord.w, ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (min(vClear, smoothstep(2.2, 4.4, dd)) < ign + 0.02) discard; } // nothing that grows fills the lens or hides him'); }; mat.customProgramCacheKey = () => 'plant' + name;
   const im = new THREE.InstancedMesh(spriteGeo(name, h, single), mat, list.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   list.forEach(([x, y, z, sc, yaw], k) => { m.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(0, yaw ?? rr(0, TAU), 0)), new THREE.Vector3(sc, sc * rr(.9, 1.12), sc)); im.setMatrixAt(k, m); });
   G.add(im);
@@ -425,6 +502,8 @@ function buildSharedTextures() {
   TX.crow = texFrom((() => { const cv = mkCanvas(128, 64), c = cv.getContext('2d'); c.fillStyle = '#10121f'; c.beginPath(); c.moveTo(64, 40); c.quadraticCurveTo(30, 0, 2, 22); c.quadraticCurveTo(34, 18, 60, 46); c.quadraticCurveTo(94, 18, 126, 22); c.quadraticCurveTo(98, 0, 64, 40); c.fill(); c.beginPath(); c.ellipse(64, 42, 10, 7, 0, 0, TAU); c.fill(); return cv; })());
   TX.beam = texFrom((() => { const cv = mkCanvas(64, 256), c = cv.getContext('2d'); const g = c.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, 'rgba(255,220,120,0)'); g.addColorStop(.5, 'rgba(255,236,170,1)'); g.addColorStop(1, 'rgba(255,220,120,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 256); const g2 = c.createLinearGradient(0, 0, 0, 256); g2.addColorStop(0, 'rgba(0,0,0,1)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); c.globalCompositeOperation = 'destination-out'; c.fillStyle = g2; c.fillRect(0, 0, 64, 256); return cv; })());
   TX.stroke = texFrom(singleStroke(['#ffffff', '#f0f0f0', '#dddddd']));
+  TX.paint = paintTile(512, 820, 911);
+  TX.lamp = texFrom((() => { const cv = mkCanvas(64, 64), c = cv.getContext('2d'), g = c.createRadialGradient(32, 38, 3, 32, 34, 40); g.addColorStop(0, '#fffbe0'); g.addColorStop(.35, '#ffd874'); g.addColorStop(1, '#c86a14'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); c.fillStyle = '#17182c'; c.fillRect(0, 0, 64, 7); c.fillRect(0, 57, 64, 7); c.fillRect(0, 0, 6, 64); c.fillRect(58, 0, 6, 64); c.fillRect(30, 0, 4, 64); return cv; })()); // a street lamp's pane
   TX.detail = texFrom(strokeTile(['#e4e4e4', '#ffffff', '#cfcfcf', '#f4f4f4', '#bdbdbd'], 900, 256, -.3, .6, [16, 36], [5, 10], 77), 1);
   TX.wall = texFrom(strokeTile(['#e2d2a4', '#d6c290', '#efe0b8', '#c9b27c'], 500, 256, -Math.PI / 2, .3, [10, 22], [4, 7], 11), 1);
   TX.roof = texFrom(strokeTile(['#b8502e', '#c8643a', '#9a3e22', '#d47a4a'], 500, 256, 0, .3, [12, 26], [4, 8], 12), 1);
@@ -450,6 +529,7 @@ function buildSharedTextures() {
   TX.ring = texFrom((() => { rs = 31; const cv = mkCanvas(512, 64), c = cv.getContext('2d'); c.lineCap = 'round'; c.fillStyle = '#f2c84a'; c.fillRect(0, 0, 512, 64); for (let i = 0; i < 260; i++) brush(c, rr(0, 512), rr(0, 64), rr(-.2, .2), rr(18, 40), rr(4, 9), jitter(pick(['#ffe27a', '#fff6c4', '#9ec3ec', '#f2b43a', '#ffffff']), 30)); return cv; })());
 }
 
+const riderUniform = { value: new THREE.Vector3() }; // where he is, for the plants that part before him
 // ------------------------------------------------------------------ painting images
 const paintImgs = PAINTINGS.map((p) => {
   const rec = { img: new Image(), ok: false, p: null };
@@ -465,7 +545,7 @@ const STYLE = {
   starry: { night: true, fog: '#24407a', fogNear: 120, fogFar: 760, hemi: ['#8fb0ff', '#2a4a78', .55], sun: ['#c4d8ff', 3.4, [0.55, .7, 0.4]], hills: 16, ground: ['#1f3a4d', '#28505c', '#33656a', '#173040', '#3f7a74'], grass: ['#6aa59a', '#2f6b66', '#89c2a8', '#1f4d4a'], feature: 'village', houses: 10, crows: false },
   wheat: { night: false, fog: '#5d82b8', fogNear: 140, fogFar: 820, hemi: ['#d0e0ff', '#8a7030', 1.7], sun: ['#fff0c8', 1.4, [0.6, 1, 0.2]], hills: 12, ground: ['#c99a30', '#d9a62e', '#e8c04a', '#b9822a'], grass: ['#f2d468', '#e0b445', '#c98d22', '#f7e07a'], feature: 'wheat', houses: 10, crows: true },
   sunflowers: { night: false, fog: '#bfe0d0', fogNear: 160, fogFar: 900, hemi: ['#fff6d0', '#6a8a30', 1.8], sun: ['#fff4c0', 1.5, [0.3, 1, -0.4]], hills: 14, ground: ['#6d8f2a', '#86a634', '#5a7a22', '#a2b843'], grass: ['#c8d24a', '#8fb03a', '#5f7d22', '#e0d65a'], feature: 'sunflower', houses: 10, crows: false },
-  rhone: { night: true, fog: '#1a2c62', fogNear: 110, fogFar: 700, hemi: ['#9fb4ff', '#3a4070', 1.9], sun: ['#ffe2a0', .9, [-0.5, 1, 0.2]], hills: 9, ground: ['#3b3f6b', '#4a4f82', '#2c3058', '#585e95'], grass: ['#8a8fc0', '#5a5f9a', '#f2c24a', '#3b3f6b'], feature: 'river', houses: 10, crows: false },
+  rhone: { night: true, fog: '#1a2c62', fogNear: 110, fogFar: 700, hemi: ['#9fb4ff', '#3a4070', 1.9], sun: ['#ffe2a0', .9, [-0.5, 1, 0.2]], hills: 9, ground: ['#2f5268', '#3f6a78', '#6e7a5e', '#27435f'], grass: ['#5f8f96', '#3f6a86', '#d9b04a', '#2f5268'], feature: 'river', houses: 10, crows: false },
   cafe: { night: true, fog: '#22307a', fogNear: 110, fogFar: 700, hemi: ['#b0c0ff', '#4a4a70', 1.9], sun: ['#ffe7a8', 1.0, [0.2, 1, 0.5]], hills: 6, ground: ['#4a5a9a', '#5b6cae', '#3b4a86', '#7a74a8'], grass: ['#8a96d0', '#5b6cae', '#e0b44a', '#3b4a86'], feature: 'cafe', houses: 10, crows: false },
   almond: { night: false, fog: '#9dd3cf', fogNear: 150, fogFar: 880, hemi: ['#f0fff8', '#6a9a80', 1.8], sun: ['#ffffff', 1.3, [0.3, 1, 0.3]], hills: 13, ground: ['#7fb59a', '#93c4a2', '#6aa088', '#a8d1aa'], grass: ['#d8f0d0', '#a8d1aa', '#5d8f78', '#ffffff'], feature: 'almond', houses: 10, crows: false }
 };
@@ -953,7 +1033,7 @@ function updateBubbles(dt) {
   for (let i = bubbles.live.length - 1; i >= 0; i--) {
     const b = bubbles.live[i]; b.t -= dt;
     bubV.copy(b.n.g.position); bubV.y += 2.15 * b.n.g.scale.y; bubV.project(camera);
-    const vis = b.t > 0 && bubV.z < 1 && Math.abs(bubV.x) < 1.05 && Math.abs(bubV.y) < 1.05 && state === 'play';
+    const vis = b.t > 0 && bubV.z < 1 && Math.abs(bubV.x) < 1.05 && Math.abs(bubV.y) < 1.05 && state === 'play' && b.n.g.visible;
     if (b.t <= 0) { b.el.style.display = 'none'; bubbles.pool.push(b.el); bubbles.live.splice(i, 1); continue; }
     b.el.style.opacity = vis ? Math.min(1, b.t * 3) : 0;
     b.el.style.transform = `translate(-50%, -100%) translate(${((bubV.x * .5 + .5) * window.innerWidth).toFixed(1)}px, ${((-bubV.y * .5 + .5) * window.innerHeight).toFixed(1)}px)`;
@@ -987,7 +1067,7 @@ function loadNpcModels() {
     await Promise.all(Object.entries(NPC_MODELS).map(async ([kind, M]) => { try {
       const gltf = await new GLTFLoader().loadAsync(M.url); let mesh = null; const names = new Set(); gltf.scene.traverse((o) => { if (o.isBone) names.add(o.name); if (o.isSkinnedMesh) mesh = o; });
       if (!mesh || !mesh.material.map || ['body', 'armL', 'foreL', 'armR', 'foreR'].some((n) => !names.has(n)) || (M.legs && ['thighL', 'shinL', 'thighR', 'shinR'].some((n) => !names.has(n)))) throw new Error('townsfolk model: mesh, texture or bones missing');
-      const map = mesh.material.map, maps = [map].concat((isMobile ? M.dyes.slice(0, kind === 'man' || kind === 'woman' ? 2 : 1) : M.dyes).map((d) => dyeTexture(map, M.dyeFrom, d))), mats = maps.map((mp) => paintable(Object.assign(new THREE.MeshLambertMaterial({ map: mp, emissive: '#ffffff', emissiveMap: mp, emissiveIntensity: .09 }), { userData: { rim: true } })));
+      const map = mesh.material.map, maps = [map].concat((isMobile ? M.dyes.slice(0, kind === 'man' || kind === 'woman' ? 2 : 1) : M.dyes).map((d) => dyeTexture(map, M.dyeFrom, d))), mats = maps.map((mp) => paintable(brushedFigure(Object.assign(new THREE.MeshLambertMaterial({ map: mp, emissive: '#ffffff', emissiveMap: mp, emissiveIntensity: .09 }), { userData: { rim: true } }), M.k, .8)));
       npcKit[kind] = { scene: gltf.scene, clone: SU.clone, mats, M };
     } catch (err) { console.warn('townsfolk model not loaded, keeping the hand-built figure:', kind, err); } }));
   } catch (err) { console.warn('townsfolk models not loaded', err); } })();
@@ -1074,7 +1154,7 @@ $('#talkPrompt')?.addEventListener('click', () => startTalk(TALK.near));
 $('#talk')?.addEventListener('click', nextTalk);
 function buildTownsfolk(w, G, V) {
   const mat = paintable(Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true }), { userData: { rim: true } }));
-  const folk = [], blobGeo = new THREE.CircleGeometry(.42, 14), blobMat = new THREE.MeshBasicMaterial({ color: '#000010', transparent: true, opacity: .32, depthWrite: false }); blobMat.userData.noLit = true;
+  const folk = [], blobGeo = new THREE.CircleGeometry(.66, 18), blobMat = new THREE.MeshBasicMaterial({ map: softShade(), transparent: true, opacity: .6, depthWrite: false }); blobMat.userData.noLit = true;
   const make = (kind, child) => { const keep = rs; rs = (keep ^ 0x5bd1e995) >>> 0; const n = make0(kind, child); rs = keep; rnd(); return n; }; // each person is made on a side stream: the painting's own random sequence moves on by one step whether he is sculpted or hand-built
   const make0 = (kind, child) => {
     // which sculpted figure: out in the fields most men are farmers, in town one in four; chosen outside the painting's random stream like the cloth
@@ -1326,8 +1406,11 @@ function buildAmbient(w, G, st) {
   const kind = st.feature === 'river' ? 'firefly' : st.night ? null : 'butterfly'; if (!kind && st.feature !== 'almond') return;
   if (kind === 'butterfly') {
     const cols = st.feature === 'wheat' ? ['#f4f0e6', '#f2c94a', '#ffffff'] : st.feature === 'almond' ? ['#ffffff', '#bfe4ff', '#f6d8e8'] : ['#f2c94a', '#ffffff', '#f08a3a'];
-    const geo = new THREE.PlaneGeometry(.32, .26); geo.translate(.16, 0, 0); geo.rotateX(-Math.PI / 2);
-    const bs = []; for (let n = 0; n < (isMobile ? 8 : 14); n++) { const mat = new THREE.MeshBasicMaterial({ color: pick(cols), side: THREE.DoubleSide, transparent: true, opacity: .95 }); mat.userData.noLit = true; const g = new THREE.Group(), l = new THREE.Mesh(geo, mat), r = new THREE.Mesh(geo, mat); r.scale.x = -1; g.add(l, r); G.add(g); bs.push({ g, l, r, x: 0, z: 0, y: 0, a: rr(0, TAU), ph: rr(0, TAU), init: false }); }
+    const wing = texFrom((() => { const cv = mkCanvas(64, 64), c = cv.getContext('2d'); // one painted wing: a large lobe, a small one, dark veins and rim
+      const lobe = (x, y, rx, ry, a) => { c.beginPath(); c.ellipse(x, y, rx, ry, a, 0, TAU); c.fillStyle = '#ffffff'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#2a2140'; c.stroke(); }; lobe(30, 20, 28, 14, -.5); lobe(22, 46, 19, 11, .55);
+      c.lineWidth = 2; for (const [x, y] of [[52, 8], [56, 22], [38, 52], [24, 58]]) { c.beginPath(); c.moveTo(1, 32); c.lineTo(x, y); c.stroke(); } c.fillStyle = '#2a2140'; for (const [x, y] of [[44, 14], [30, 48]]) { c.beginPath(); c.arc(x, y, 3.4, 0, TAU); c.fill(); } return cv; })());
+    const geo = new THREE.PlaneGeometry(.34, .36); geo.translate(.17, 0, 0); geo.rotateX(-Math.PI / 2);
+    const bs = []; for (let n = 0; n < (isMobile ? 8 : 14); n++) { const mat = new THREE.MeshBasicMaterial({ map: wing, color: pick(cols), side: THREE.DoubleSide, alphaTest: .4 }); mat.userData.noLit = true; const g = new THREE.Group(), l = new THREE.Mesh(geo, mat), r = new THREE.Mesh(geo, mat); r.scale.x = -1; g.add(l, r); G.add(g); bs.push({ g, l, r, x: 0, z: 0, y: 0, a: rr(0, TAU), ph: rr(0, TAU), init: false }); }
     w.anim.push((dt, tm) => { for (const b of bs) {
       const dx = b.x - P.x, dz = b.z - P.z, cd = Math.hypot(b.x - camera.position.x, b.z - camera.position.z); if (!b.init || dx * dx + dz * dz > 34 * 34 || cd < 5) { // (never right in front of the lens)
         const a = P.yaw + rr(-1.2, 1.2), d = rr(8, 26); b.x = P.x + Math.sin(a) * d; b.z = P.z + Math.cos(a) * d; b.init = true; }
@@ -1361,7 +1444,7 @@ function townMats() { // the painted materials every house in every painting is 
   const wallMat = lam(TX.stone || TX.plaster, TX.stoneN), roofMat = lam(TX.rooftile || TX.tiles, TX.rooftileN), plasterMat = lam(TX.plaster2 || TX.plaster, TX.plaster2N);
   const woodMat = lam(TX.wood || TX.bark || TX.plaster, TX.woodN), shutMat = lam(TX.louvre || TX.plaster, TX.louvreN), awnMat = lam(TX.stripe || TX.plaster, TX.stripeN, { side: THREE.DoubleSide });
   const winMat = new THREE.MeshBasicMaterial({ map: TX.window, vertexColors: true, color: new THREE.Color(2.0, 1.55, .85) }); winMat.userData.noLit = true;
-  const lantMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.25, .5) }); lantMat.userData.noLit = true;
+  const lantMat = new THREE.MeshBasicMaterial({ map: TX.lamp, color: new THREE.Color(1.5, 1.3, 1.05) }); lantMat.userData.noLit = true;
   winMat.onBeforeCompile = (sh) => { sh.uniforms.uTime = windUniform; sh.vertexShader = 'varying vec3 vWw;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWw = (modelMatrix * vec4(transformed, 1.0)).xyz;'); sh.fragmentShader = 'uniform float uTime; varying vec3 vWw;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n gl_FragColor.rgb *= 0.95 + 0.06 * sin(uTime * (0.8 + fract(vWw.x * 0.13) * 0.7) + vWw.z * 0.3); // a lamp-lit room is never perfectly steady'); }; winMat.customProgramCacheKey = () => 'windowBreath';
   return { wallMat, roofMat, plasterMat, woodMat, shutMat, awnMat, winMat, lantMat };
 }
@@ -1397,7 +1480,7 @@ function buildStalls(w, G, st, C) {
   const defs = [apps[k0 % apps.length], apps[(k0 + 1) % apps.length], apps[(k0 + 2) % apps.length], lets[ci % lets.length]].filter(Boolean);
   const lanes = [...C.lanes].sort((a, b) => b.length - a.length), M = townMats(), wood = [], cover = [], trim = [], glow = [];
   defs.forEach((def, i) => {
-    const L = lanes[i % lanes.length], f = [.34, .5, .62, .44][i], k = clamp(Math.round(f * (L.length - 1)), 2, L.length - 3);
+    const L = lanes[i % lanes.length], f = [.34, .5, .62, .44][i], k = (() => { let q = clamp(Math.round(f * (L.length - 1)), 2, L.length - 3); while (q < L.length - 3 && Math.hypot(...L[q]) < 34) q++; return q; })(); // never on top of the spot where the ride begins
     const [x0, z0] = L[k - 1], [x1, z1] = L[k + 1], sg = Math.hypot(x1 - x0, z1 - z0) || 1, sd = i % 2 ? 1 : -1, nx = -(z1 - z0) / sg * sd, nz = (x1 - x0) / sg * sd;
     const x = L[k][0] + nx * 8.5, z = L[k][1] + nz * 8.5, y = height(x, z), yaw = Math.atan2(-nx, -nz), H = M4(x, y, z, 0, yaw, 0);
     const at = (g, m, list, col = [1, 1, 1]) => list.push([g, H.clone().multiply(m), col]);
@@ -1489,10 +1572,11 @@ function buildCountryWonders(w, G, st, C, farms) {
       const curve = new THREE.CatmullRomCurve3(pts), tube = new THREE.TubeGeometry(curve, 40, 1.6, 8);
       { const p2 = tube.attributes.position, c3 = new THREE.Vector3(); for (let k = 0; k < p2.count; k++) { const t2 = Math.floor(k / 9) / 40, cp = curve.getPoint(t2); c3.fromBufferAttribute(p2, k).sub(cp).multiplyScalar(1.3 - t2 * 1.05).add(cp); p2.setXYZ(k, c3.x, c3.y, c3.z); } tube.computeVertexNormals(); }
       const twigs = []; for (let k = 0; k < 9; k++) { const t2 = .25 + k * .08, cp = curve.getPoint(t2), a = rr(0, TAU), L = rr(5, 10), e = cp.clone().add(new THREE.Vector3(Math.cos(a) * L * .7, rr(1, 4), Math.sin(a) * L * .7)); twigs.push([new THREE.TubeGeometry(new THREE.LineCurve3(cp, e), 2, .32, 5), null, hex3('#7a8a6a')]); }
-      G.add(new THREE.Mesh(mergeGeos([[tube, null, hex3('#8a9a78')], ...twigs]), paintable(Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true, map: TX.stroke || null, emissive: '#3a4a3a' }), { userData: { rim: true } }))));
-      const bl = [], bc = [], c = new THREE.Color(); for (let k = 0; k < 260; k++) { const cp = curve.getPoint(rr(.2, 1)); bl.push(cp.x + rr(-5, 5), cp.y + rr(-1, 4), cp.z + rr(-5, 5)); c.set(pick(['#ffffff', '#fff0f4', '#ffd8e4', '#f4fff0'])); bc.push(c.r * 1.3, c.g * 1.3, c.b * 1.3); }
+      { const uv = tube.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * 9, uv.getY(k) * 2); }
+      G.add(new THREE.Mesh(mergeGeos([[tube, null, [2.1, 2.2, 1.9]], ...twigs.map((q) => [q[0], null, [1.8, 1.9, 1.6]])]), paintable(Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true, map: TX.bark || null, emissive: '#1c2a2c' }), { userData: { rim: true } }))));
+      const bl = [], bc = [], c = new THREE.Color(); for (let k = 0; k < 420; k++) { const f = rr(.3, 1), tw = rnd() < .5, cp = curve.getPoint(f), sp3 = tw ? 6 : 2.2; bl.push(cp.x + rr(-sp3, sp3), cp.y + rr(-1.2, 3.2), cp.z + rr(-sp3, sp3)); c.set(pick(['#ffffff', '#fff3f0', '#ffe6ea', '#f6fff2'])); bc.push(c.r, c.g, c.b); }
       const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bl, 3)); bg.setAttribute('color', new THREE.Float32BufferAttribute(bc, 3));
-      G.add(new THREE.Points(bg, new THREE.PointsMaterial({ map: TX.glowW, size: 2.4, vertexColors: true, transparent: true, depthWrite: false })));
+      G.add(new THREE.Points(bg, new THREE.PointsMaterial({ map: TX.blossom, size: 2.1, vertexColors: true, alphaTest: .4, transparent: false })));
       w.colliders.push({ x, z, r: 1.6 });
       const tip = pts[pts.length - 1];
       addSecret(w, G, 'branch', tip.x, tip.y, tip.z, 8, null, () => { for (let k = 0; k < 10; k++) setTimeout(() => burst(tip.x + rr(-8, 8), tip.y + rr(-2, 6), tip.z + rr(-8, 8), k % 2 ? '#ffffff' : '#ffd8e4', 26), k * 150); });
@@ -1869,13 +1953,9 @@ function buildWorld(idx, night) {
   if (w.shadows) { sun.position.set(...st.sun[2]).normalize().multiplyScalar(420); sun.castShadow = true; const sh = sun.shadow; sh.mapSize.set(4096, 4096); sh.camera.left = sh.camera.bottom = -235; sh.camera.right = sh.camera.top = 235; sh.camera.near = 20; sh.camera.far = 900; sh.camera.updateProjectionMatrix(); sh.bias = -.0006; sh.normalBias = .5; sh.radius = 3; sh.autoUpdate = false; sh.needsUpdate = true; G.add(sun.target); }
   renderer.shadowMap.enabled = w.shadows;
   w.sky = buildSky(i); w.sky.traverse((o) => { o.userData.noPaint = true; }); G.add(w.sky);
-  if (st.feature !== 'village' && st.feature !== 'cafe') { // the Alpilles: two painted ridges far off, paler with distance, so the plain has an end to ride towards
-    const day = !st.night, parts = [];
-    for (const [R, hi, seed, mix] of [[560, 58, 3.1, .22], [700, 96, 8.7, .5]]) { const N = 160, pos = [], col = [], idx = [], top = new THREE.Color(day ? '#3f58b0' : '#141f52').lerp(fogC, mix), foot = fogC.clone();
-      for (let k = 0; k <= N; k++) { const a = k / N * TAU, n = fbm(Math.cos(a) * 2.2 + seed, Math.sin(a) * 2.2 + seed) * .7 + vnoise(Math.cos(a) * 9 + seed, Math.sin(a) * 9) * .3, h = hi * (.35 + n * 1.1), x = Math.cos(a) * R, z = Math.sin(a) * R;
-        pos.push(x, -30, z, x, h * .55, z, x * .985, h, z * .985); const j = vnoise(k * .9 + seed, seed) - .5, mid = foot.clone().lerp(top, .62 + j * .3).offsetHSL(j * .03, 0, j * .05), tp = top.clone().offsetHSL(-j * .04, .05, j * .1 + n * .06); col.push(foot.r, foot.g, foot.b, mid.r, mid.g, mid.b, tp.r, tp.g, tp.b);
-        if (k < N) { const b = k * 3; idx.push(b, b + 3, b + 1, b + 1, b + 3, b + 4, b + 1, b + 4, b + 2, b + 2, b + 4, b + 5); } }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide, map: TX.stroke ? null : null })); m.userData.noPaint = true; m.renderOrder = -1; w.sky.add(m); }
+  if (st.feature !== 'village' && st.feature !== 'cafe') { // the Alpilles: ranges, fields and far farms painted all round, so the plain has an end to ride towards (the two towns have their own hills)
+    const tex = vistaTexture(p.id, fogC, 4200 + i * 31, st.night), R = 640, H = 196, m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 96, 1, true), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .02, side: THREE.BackSide, fog: false, depthWrite: false }));
+    m.position.y = 58; m.userData.noPaint = true; m.renderOrder = -4; w.sky.add(m); w.vista = m;
   }
   w.fogC = fogC.clone(); w.fogGrey = new THREE.Color().setScalar((fogC.r * .3 + fogC.g * .59 + fogC.b * .11) * .75).lerp(new THREE.Color('#1c2030'), .3);
 
@@ -1905,11 +1985,7 @@ function buildWorld(idx, night) {
   const gtex = paintedGrass ? TX.grass.clone() : texFrom(groundCanvas(st.ground.concat(st.grass.slice(0, 2)), 77 + i, st.night ? .9 : .5), 1); gtex.needsUpdate = true; gtex.repeat.set(paintedGrass ? 34 : 9, paintedGrass ? 34 : 9); gtex.anisotropy = 8;
   const gmat = new THREE.MeshLambertMaterial({ map: gtex, vertexColors: true });
   if (paintedGrass && TX.grassN) { const gn = TX.grassN.clone(); gn.needsUpdate = true; gn.repeat.copy(gtex.repeat); gmat.normalMap = gn; gmat.normalScale = new THREE.Vector2(1.3, 1.3); }
-  gmat.onBeforeCompile = (sh) => {
-    sh.uniforms.tDetail = { value: TX.detail };
-    sh.fragmentShader = 'uniform sampler2D tDetail;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-      diffuseColor.rgb *= mix(1.0, texture2D(tDetail, vMapUv * 14.0).r * 1.22, 0.6);`);
-  };
+  brushed(gmat, GROUND_TONES[p.id], 7, paintedGrass ? .55 : 1, paintedGrass ? 0 : 3.4);
   const terrain = new THREE.Mesh(tg, gmat);
   G.add(terrain);
 
@@ -1941,8 +2017,8 @@ function buildWorld(idx, night) {
   const country = village ? null : planCountry(st, housePos, portalPos); w.country = country;
   const offPath = (x, z, d) => !country || !country.near(x, z, d);
   if (country) { // the dirt paths, painted in each picture's own earth
-    const earth = { wheat: '#b8583a', sunflower: '#c89a5a', river: '#5a5f8a', almond: '#d8c9a0' }[st.feature] || '#b89a6a';
-    const mat = new THREE.MeshLambertMaterial({ map: TX.dirt, color: earth, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    const earth = { wheat: '#b8583a', sunflower: '#c89a5a', river: '#8a7c62', almond: '#d8c9a0' }[st.feature] || '#b89a6a';
+    const mat = new THREE.MeshLambertMaterial({ map: TX.dirt, color: earth, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); brushed(mat, [[1.18, 1.1, .92], [1, .98, .96], [.76, .8, .96]], 5, .9);
     G.add(new THREE.Mesh(mergeGeos(country.lanes.map((L) => [ribbonGeo(L, 4.2, .3), null, [1, 1, 1]])), mat));   // lifted a little: the ground between path points may bulge
   }
 
@@ -2032,8 +2108,8 @@ function buildWorld(idx, night) {
   const addLamp = (x, z, refl) => {
     const y = height(x, z);
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(.12, .18, 5, 6), new THREE.MeshLambertMaterial({ color: '#1a2040' })); pole.position.set(x, y + 2.5, z);
-    const headM = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 1.3, .5) }); headM.userData.noLit = true;
-    const lamp = new THREE.Mesh(new THREE.BoxGeometry(.7, .8, .7), headM); lamp.position.set(x, y + 5.2, z);
+    const headM = new THREE.MeshBasicMaterial({ map: TX.lamp, color: new THREE.Color(1.5, 1.3, 1.05) }); headM.userData.noLit = true;
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(.34, .24, .74, 4, 1), headM); lamp.position.set(x, y + 5.3, z); const hood = new THREE.Mesh(new THREE.ConeGeometry(.46, .34, 4), pole.material); hood.position.set(x, y + 5.84, z); G.add(hood);
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glowY, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55 })); glow.scale.set(4, 4, 1); glow.position.copy(lamp.position);
     G.add(pole, lamp, glow); w.lights.push({ x, z, r: 11, I: .9 });
     if (refl) { const s2 = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 16), new THREE.MeshBasicMaterial({ map: TX.beam, color: new THREE.Color(1.4, 1, .4), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); s2.rotation.x = -Math.PI / 2; s2.position.set(x, -1.3, refl); s2.userData.noPaint = true; G.add(s2); }
@@ -2385,7 +2461,7 @@ function buildRider() {
   // scarf
   const scarf = []; for (let k = 0; k < 0; k++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.14 - k * .012, 8, 6), toon('#2fa08c')); s.scale.set(1, .45, 1.5); g.add(s); scarf.push(s); }
   // blob shadow
-  const sh = new THREE.Mesh(new THREE.CircleGeometry(1.1, 20), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: .3, depthWrite: false }));
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(1.35, 24), new THREE.MeshBasicMaterial({ map: softShade(), transparent: true, opacity: .62, depthWrite: false }));
   sh.rotation.x = -Math.PI / 2; scene.add(sh);
   // flight swirl trail
   const trailN = 48, trailPos = new Float32Array(trailN * 3), trailCol = new Float32Array(trailN * 3), trailAge = new Float32Array(trailN).fill(9);
@@ -2411,7 +2487,7 @@ async function loadRiderModel(r) {
     const B = {}; let mesh = null; gltf.scene.traverse((o) => { if (o.isBone) B[o.name] = o; if (o.isSkinnedMesh) mesh = o; });
     if (!mesh || ['body', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR'].some((n) => !B[n])) throw new Error('rider model: mesh or bones missing');
     const map = mesh.material.map; if (!map || !map.image) throw new Error('rider model: colour texture missing');
-    mesh.material = paintable(Object.assign(new THREE.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .1 }), { userData: { rim: true } })); mesh.frustumCulled = false;
+    mesh.material = paintable(brushedFigure(Object.assign(new THREE.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .1 }), { userData: { rim: true } }), RIDER_MODEL.k, .85)); mesh.frustumCulled = false;
     const M = RIDER_MODEL, k = M.k, hip = B.body.position, holder = new THREE.Group();
     holder.scale.setScalar(k); holder.position.set(...M.hip); gltf.scene.position.copy(hip).negate(); holder.add(gltf.scene); // the holder pivots at his pelvis
     // the hand-built figure steps aside; only the flying cloth stays
@@ -2451,7 +2527,7 @@ async function loadBikeModel(r) {
     if (['frame', 'wheelB', 'wheelF', 'crank'].some((n) => !N[n])) throw new Error('bicycle model: parts missing');
     let map = null; gltf.scene.traverse((o) => { if (o.isMesh && o.material.map) map = o.material.map; });
     if (!map || !map.image) throw new Error('bicycle model: colour texture missing');
-    const mat = paintable(Object.assign(new THREE.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .1, side: THREE.DoubleSide }), { userData: { rim: true } }));
+    const mat = paintable(brushedFigure(Object.assign(new THREE.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .1, side: THREE.DoubleSide }), { userData: { rim: true } }), 1, .5));
     gltf.scene.traverse((o) => { if (o.isMesh) { o.material = mat; o.frustumCulled = false; } });
     // the hand-built bicycle (and the bars drawn out to his fists) steps aside; the rider, the glow over the basket, the caught stars and the lamp stay
     const keep = new Set([r.body, r.bglow, ...(r.g.userData.stars || []).flatMap((s) => [s.st, s.gl])]);
@@ -2487,7 +2563,7 @@ function loadWalker() {
     const B = {}; let mesh = null; gltf.scene.traverse((o) => { if (o.isBone) B[o.name] = o; if (o.isSkinnedMesh) mesh = o; });
     if (!mesh || ['body', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR', 'armL', 'foreL', 'armR', 'foreR'].some((n) => !B[n])) throw new Error('walking model: mesh or bones missing');
     const map = mesh.material.map; if (!map || !map.image) throw new Error('walking model: colour texture missing');
-    mesh.material = paintable(Object.assign(new THREE.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .1 }), { userData: { rim: true } })); mesh.frustumCulled = false;
+    mesh.material = paintable(brushedFigure(Object.assign(new THREE.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .1 }), { userData: { rim: true } }), WALK_MODEL.k, .85)); mesh.frustumCulled = false;
     const g = new THREE.Group(); gltf.scene.scale.setScalar(WALK_MODEL.k); g.add(gltf.scene); g.visible = false; scene.add(g);
     walker = { g, B, ph: 0, amp: 0, bodyY: B.body.position.y }; poseWalker(walker, 0, 0); return walker;
   } catch (err) { console.warn('walking model not loaded', err); walkerLoading = null; return null; } })();
@@ -2716,6 +2792,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyF' && state === 'play') { setWalk(!P.walk); return; }
   if (e.code === 'KeyM' && (state === 'play' || bigMap.open)) { bigMap.toggle(); return; }
   if (e.code === 'Escape' && bigMap.open) { bigMap.hide(); return; }
+  if (state === 'finale') { if ((e.code === 'Space' || e.code === 'Enter') && !FIN.shown) skipFinale(); else if (e.code === 'Escape' && FIN.shown && !document.querySelector('.modal:not(.hidden)')) leaveFinale(false); return; }
   if (e.code === 'Escape' || e.code === 'KeyP') { if (state === 'shop') leaveShop(); else if (state === 'play') pauseGame(); else if (state === 'paused') resumeGame(); }
 });
 window.addEventListener('keyup', (e) => { input.keys[e.code] = false; if (e.code === 'Space') actUp(); });
@@ -2765,6 +2842,7 @@ const el = { pct: $('#hPct'), mini: $('#miniMap'), hud: $('#hud'), score: $('#hS
 const hc = {};
 const setT = (n, k, v) => { if (hc[k] !== v) { hc[k] = v; n.textContent = v; } };
 function updateHUD(force) {
+  if (force) document.body.classList.toggle('chal-on', !!CHAL); // the score shows on the ride only when there is a friend's to beat
   if (force) for (const k in hc) delete hc[k];
   setT(el.score, 's', String(Math.floor(score)));
   setT(el.world, 'w', `${t('night')(night)} · ${PAINTINGS[W.i].title[lang]}`);
@@ -2775,6 +2853,7 @@ function updateHUD(force) {
   { const [n, tt] = secretsHere(W.p.id), sg = `${n}/${tt}`; if (hc.sec !== sg) { hc.sec = sg; $('#hSec').textContent = sg; $('#hSecBox').classList.toggle('hidden', !tt); } }
   { const [n, tt] = loreCount(W.p.id); if (hc.lore !== `${n}/${tt}`) { hc.lore = `${n}/${tt}`; $('#hLore').textContent = hc.lore; $('#hLoreBox').classList.toggle('hidden', !tt); } }
   const ew = Math.round(P.energy * 100) + '%'; if (hc.e !== ew) { hc.e = ew; el.eFill.style.width = ew; }
+  { const on = P.flying || P.energy < .995 && !P.onGround || (performance.now() < (hc.eT || 0)); if (P.flying) hc.eT = performance.now() + 2500; if (hc.eOn !== on) { hc.eOn = on; el.energy.classList.toggle('idle', !on); } } // the flight bar is there while it matters
 }
 const paintPct = () => (W && W.houses.length ? Math.round(W.houses.filter((h) => h.lit).length / W.houses.length * 100) : 0);
 let miniT = 0;
@@ -2875,7 +2954,7 @@ function updatePaint(dt) {
 function completeWorld() {
   const bonus = Math.round(500 + Math.max(0, 360 - worldT) * 3);
   PAINT.complete = true; score += bonus;
-  AU.play('complete'); banner(`${W.p.title[lang]} · +${bonus}`, t('alive'));
+  AU.play('complete'); banner(`${W.p.title[lang]} · +${bonus}`, t('alive')); wantFinale('paint'); FIN.got = bonus;
   try { navigator.vibrate && navigator.vibrate([40, 60, 40]); } catch (e) {}
   const rid = rideId, wi = W;
   for (let k = 0; k < 16; k++) setTimeout(() => { if (rid !== rideId || W !== wi) return; const a = P.yaw + rr(-1.1, 1.1), d = rr(14, 46); burst(P.x + Math.sin(a) * d, P.y + rr(9, 26), P.z + Math.cos(a) * d, k % 3 === 2 ? '#cfe3ff' : '#ffe27a', 30); }, k * 230); // fireworks in the sky ahead, where the rider is looking
@@ -2883,7 +2962,10 @@ function completeWorld() {
   openPortal();
 }
 let toastTimer = 0;
-function toast(m, d) { el.toast.textContent = m; el.toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.toast.classList.remove('show'), d || 1800); }
+let toastUntil = 0, toastNext = null;
+function toast(m, d) { // one message at a time: a toast waits for the banner, and a coach line gives way to it and is asked again later
+  const now = performance.now(); if (state === 'play' && bannerUntil - now > 250) { toastNext = [rideId, m, d, now]; return; }
+  toastNext = null; coach.giveWay(); toastUntil = now + (d || 1800); el.toast.textContent = m; el.toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.toast.classList.remove('show'), d || 1800); }
 // null-safe: during a release an old cached index.html can meet the new script, so a new element may be missing
 const show = (n) => n?.classList.remove('hidden'), hide = (n) => n?.classList.add('hidden');
 const playUI = ['hud', 'energy'].map((k) => el[k]).concat([joyZone, joyBase, btnAct, $('#joyHint'), $('#btnWalk')]);
@@ -2984,7 +3066,7 @@ let dailyMine = -1; // the ride that is carrying an unbanked 300
 function dailyDays() { const s = rawGet('dailyRun', store.get('dailyRun', { n: 0, k: 0 })), y = new Date(); y.setDate(y.getDate() - 1); return s.k === dayKey() || s.k === dayKey(y) ? s.n : 0; }
 function dailyHouse() { // a cottage has just been lit
   const d = dailyFresh(); if (d.done || !W || W.i !== dailyAt(d)) { store.set('daily', d); return; } d.got++;
-  if (d.got >= d.n) { d.done = true; const n = dailyDays() + 1; store.set('dailyRun', { n, k: d.k }); store.set('dailyOwe', 1); dailyMine = rideId; score += 300; bannerLater(t('dailyK'), t('dailyDone')(n)); AU.play('wish'); }
+  if (d.got >= d.n) { wantFinale('daily'); d.done = true; const n = dailyDays() + 1; store.set('dailyRun', { n, k: d.k }); store.set('dailyOwe', 1); dailyMine = rideId; score += 300; bannerLater(t('dailyK'), t('dailyDone')(n)); AU.play('wish'); }
   store.set('daily', d); }
 // the 300 is only safe once the ride's score is counted at its end. Until then it is owed (kept apart from the day's errand, so midnight does not lose it):
 // a ride lost before its end (a reload, a closed App) leaves it owed and the next ride starts with it; only the ride carrying it can bank it.
@@ -3031,8 +3113,8 @@ function lbLit(x, z) { // a cottage has just been lit at (x, z)
 const lbLabel = (r) => { const p = PAINTINGS.find((q) => q.id === r.painting); return r.board === 'daily' ? t('rankDailyOf')(p.title[lang], r.n) : t('rankWhole')(p.title[lang]); };
 function lbDone(r) {
   r.ms = r.events[r.events.length - 1][0]; r.rid = rideId; LB.runs.push(r);
-  if (LB.token) lbSend(r).then((res) => { if (state === 'over' && r.rid === rideId - 1) lbOverCard(); if (res && state === 'play' && rideId === r.rid) bannerLater(t('rank'), `${lbLabel(r)} · ${t('rankTime')(lbTime(r.ms))} · ${lbRankLine(r, res)}`); });
-  else bannerLater(t('rank'), `${lbLabel(r)} · ${t('rankTime')(lbTime(r.ms))} · ${t('rankPending')}`);
+  if (LB.token) lbSend(r).then((res) => { if (state === 'finale' || (state === 'over' && r.rid === rideId - 1)) lbOverCard(); if (res && state === 'play' && rideId === r.rid && !FIN.want) bannerLater(t('rank'), `${lbLabel(r)} · ${t('rankTime')(lbTime(r.ms))} · ${lbRankLine(r, res)}`); });
+  wantFinale(r.board === 'paint' ? 'paint' : 'daily'); // the closing card shows the time and the way onto the board
 }
 const lbFresh = (k) => { const d = new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100), n = new Date(); n.setHours(0, 0, 0, 0); return Math.abs(Math.round((d - n) / 864e5)) <= 1; }; // the server takes a result only within a day of its date
 function lbKeep(r, on) { // results waiting for the server survive a reload or a lost connection; sent again at the next start (only while the player is in, within the server's accepted day range)
@@ -3080,16 +3162,17 @@ function lbJoin(rename) { // the name card: a name made of two words from the pa
         return;
       }
     }
-    LB.name = nm; store.set('lbName', nm); hide(box); if (state === 'over') lbOverCard(); // joined: the offer goes at once, so a second tap while the result is on its way cannot send it twice
+    LB.name = nm; store.set('lbName', nm); hide(box); lbOverCard(); // joined: the offer goes at once, so a second tap while the result is on its way cannot send it twice
     const board = $('#rank'), wasOpen = !board.classList.contains('hidden'); if (wasOpen) openRank(); const seq = LB.sequence;
     const send = LB.runs.filter((r) => !r.res && !r.invalid && (r.rid === rideId - 1 || r.rid === rideId)); for (const r of send) await lbSend(r); // only the rides on this result page: ones skipped earlier stay unsent
     if (rename && !send.length && LB.last) await lbSend(LB.last); // a new name shows once something is sent under it
-    if (state === 'over') lbOverCard();
-    if (LB.token && LB.sequence === seq && (wasOpen ? !board.classList.contains('hidden') : state === 'over')) openRank(LB.runs[LB.runs.length - 1]); // unless the player has closed or turned the board meanwhile
+    lbOverCard();
+    if (LB.token && LB.sequence === seq && (wasOpen ? !board.classList.contains('hidden') : state === 'over' || state === 'finale')) openRank(LB.runs[LB.runs.length - 1]); // unless the player has closed or turned the board meanwhile
   };
   show(box); }
 function lbOverCard() { // the result card: this ride's races first, with the way onto the board, then their places once sent
-  const box = $('#oRank'), again = $('#btnAgain'); if (!box) return; const runs = LB.runs.filter((r) => r.rid === rideId - 1 || r.rid === rideId);
+  const fin = state === 'finale'; if (!fin && state !== 'over') return; const box = $(fin ? '#finRank' : '#oRank'), again = $(fin ? '#finGo' : '#btnAgain'); if (!box) return; // the closing card and the result card share it
+  const runs = LB.runs.filter((r) => fin ? r.rid === rideId && r.painting === W.p.id : r.rid === rideId - 1 || r.rid === rideId);
   again.classList.add('primary'); if (!LB_BASE || !runs.length) { hide(box); return; }
   const make = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
   const canJoin = !LB.token && runs.some((r) => !r.res && !r.invalid);
@@ -3229,6 +3312,7 @@ function openDetail(i, all = false) { // all: the atelier shows every story, fou
 }
 document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', (e) => { const sc = e.target.closest('.screen'); hide(sc); if (sc === el.gallery && state === 'shop' && shopPhase === 'open') show($('#shop')); if (sc === el.how && state === 'paused') show(el.pause); }));
 
+let introT = 0;
 function playIntro(i) {
   const p = PAINTINGS[i], rec = paintImgs[i];
   const img = $('#introImg'), cv = $('#introCanvas');
@@ -3237,7 +3321,7 @@ function playIntro(i) {
   $('#introTitle').textContent = p.title[lang];
   $('#introYear').textContent = `Vincent van Gogh · ${p.year} · ${p.place[lang]}`;
   $('#introGoal').textContent = t('goal')(W.houses.length) + (p.lore ? ' · ' + t('loreGoal')(p.lore.length) : '');
-  el.intro.classList.remove('run'); void el.intro.offsetWidth; el.intro.classList.add('run');
+  el.intro.classList.remove('run'); void el.intro.offsetWidth; el.intro.classList.add('run'); document.body.classList.add('intro-on'); clearTimeout(introT); introT = setTimeout(() => document.body.classList.remove('intro-on'), 2500); // the picture has the screen to itself; the riding controls come in as it leaves
   const un = store.get('unlocked', []); if (!un.includes(p.id)) { un.push(p.id); store.set('unlocked', un); newlyUnlocked.push(p.title[lang]); }
   const rid = rideId, seen = store.get('tipSeen', []); // the painting's own tip waits until he knows the basics: never on a first ride, once per painting, and only after the title card has gone
   if (store.get('rides', 0) > 1 && !seen.includes(p.id)) setTimeout(() => { if (state === 'play' && rid === rideId && W && W.i === i) { toast(p.tip[lang], 3600); seen.push(p.id); store.set('tipSeen', seen); } }, 9000);
@@ -3257,12 +3341,13 @@ function showChallenge() {
 const coach = {
   seen: new Set(), t: 0, still: 0, lastCarry: 0, flyAt: 0, el: null,
   reset(from) { this.seen.clear(); this.until = 0; this.t = 0; this.still = 0; this.lastCarry = 0; this.flyAt = 0; if (from > 0) this.seen.add('move'); },
-  say(id, text, ms = 4200) { if (this.seen.has(id)) return false; if (performance.now() < (this.until || 0) && id !== 'stuck') return false; /* one line at a time: the next waits and is asked again */ this.until = performance.now() + ms; this.seen.add(id); const e = $('#coach'); $('#coachT').textContent = text; if (id === 'move') $('#joyHint').style.opacity = 0; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(this.timer); this.timer = setTimeout(() => e.classList.remove('on'), ms); return true; },
+  say(id, text, ms = 4200) { if (this.seen.has(id)) return false; if ((performance.now() < Math.max(this.until || 0, toastUntil, bannerUntil)) && id !== 'stuck') return false; /* one line at a time: the next waits and is asked again */ this.until = performance.now() + ms; this.now = id; this.seen.add(id); const e = $('#coach'); $('#coachT').textContent = text; if (id === 'move') $('#joyHint').style.opacity = 0; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(this.timer); this.timer = setTimeout(() => e.classList.remove('on'), ms); return true; },
+  giveWay() { if (performance.now() < (this.until || 0) && this.now !== 'stuck') { this.seen.delete(this.now); this.hide(); } },
   hide() { clearTimeout(this.timer); this.until = 0; $('#coach').classList.remove('on'); },
   update(dt) {
     if (state !== 'play' || transitioning) return;
     this.t += dt; const key = !isMobile;
-    if (Math.abs(P.speed) > 2) { this.still = 0; if (this.seen.has('move') && !this.seen.has('moved')) { this.seen.add('moved'); this.hide(); } } else this.still += dt;
+    if (Math.abs(P.speed) > 2) { this.still = 0; $('#joyHint').style.opacity = 0; if (this.seen.has('move') && !this.seen.has('moved')) { this.seen.add('moved'); this.hide(); } } else this.still += dt;
     if (this.t > 3.2 && this.still > 2.6) this.say('move', t(key ? 'coachMoveKey' : 'coachMove'), 6000);
     if (P.carry >= HOUSE_STARS && !this.seen.has('star') && W.houses.some((h) => !h.lit)) this.say('star', t('coachStar'), 5200);
     this.lastCarry = P.carry;
@@ -3286,7 +3371,7 @@ async function startGame(from = 0) {
   resetPaint(false); paintAt(P.x, P.z, 13);
   W.houses.forEach((h) => setHouseLit(h, false));
   resetWorldItems();
-  state = 'play'; playUI.forEach(show); joyRest(); $('#joyHint').style.opacity = 1;
+  state = 'play'; playUI.forEach(show); joyRest(); $('#joyHint').style.opacity = store.get('rides', 0) <= 2 ? 1 : 0; // someone who has ridden before knows the stick
   playIntro(W.i); AU.play('portal');
   if (CHAL) { CHAL.beaten = false; const gk = 'gift_' + CHAL.key; if (!store.get(gk, false)) { store.set(gk, true); P.carry = 6; const rid = rideId; setTimeout(() => { if (rid === rideId) bannerLater(t('giftK'), t('giftT')); }, 5200); } }
 }
@@ -3297,10 +3382,10 @@ function resetWorldItems() {
   W.portal.open = false; W.portal.g.visible = false; W.portal.g.scale.setScalar(.01);
 }
 function pauseGame() { if (state !== 'play') return; state = 'paused'; fillPause(); show(el.pause); }
-function fillPause() { if (!W || !$('#pauseK')) return; $('#pauseK').textContent = `${t('night')(night)} · ${W.p.title[lang]}`; $('#pScore').textContent = Math.floor(score); $('#pLit').textContent = `${W.houses.filter((h) => h.lit).length}/${W.houses.length}`; const [n, tot] = loreCount(W.p.id); $('#pLore').textContent = `${n}/${tot}`; } // the pause card says where he is and how the ride stands
+function fillPause() { if (!W || !$('#pauseK')) return; $('#pauseK').textContent = `${t('night')(night)} · ${W.p.title[lang]}`; $('#pScore').textContent = Math.floor(score); $('#pLit').textContent = `${W.houses.filter((h) => h.lit).length}/${W.houses.length}`; const [n, tot] = loreCount(W.p.id); $('#pLore').textContent = `${n}/${tot}`; const [sn, st] = secretsHere(W.p.id); $('#pSec').textContent = `${sn}/${st}`; } // the pause card says where he is and how the ride stands
 function resumeGame() { if (state !== 'paused') return; state = 'play'; hide(el.pause); hide(el.how); clock.getDelta(); }
 function finishRide() {
-  state = 'over'; dailyBank(); rideId++; hide(el.pause); playUI.forEach(hide); el.toast.classList.remove('show'); coach.hide(); // a hint from the ride does not follow him to the result card
+  endFinale(); state = 'over'; dailyBank(); rideId++; hide(el.pause); playUI.forEach(hide); el.toast.classList.remove('show'); coach.hide(); // a hint from the ride does not follow him to the result card
   const s = Math.floor(score), best = store.get('best', 0), nb = s > best; if (nb) store.set('best', s);
   $('#oScore').textContent = s; $('#oWorlds').textContent = worldsCrossed; $('#oDelivered').textContent = paintPct() + '%'; $('#oHouses').textContent = housesLit; $('#oBest').textContent = Math.max(s, best);
   $('#oNewBest').classList.toggle('hidden', !nb);
@@ -3322,6 +3407,7 @@ $('#btnPause').addEventListener('click', pauseGame);
 $('#btnResume').addEventListener('click', resumeGame);
 $('#btnFinish').addEventListener('click', finishRide);
 $('#btnOverMenu').addEventListener('click', toMenu);
+$('#finGo').addEventListener('click', () => leaveFinale(FIN.kind === 'paint')); $('#finStay').addEventListener('click', () => leaveFinale(false)); $('#finEnd').addEventListener('click', finishRide); renderer.domElement.addEventListener('pointerdown', skipFinale);
 $('#btnShare').addEventListener('click', () => shareChallenge(Math.floor(score)));
 $('#btnPauseShare').addEventListener('click', () => shareChallenge(Math.floor(score)));
 async function shareChallenge(s) {
@@ -3545,7 +3631,8 @@ function discover(s) {
 let bannerT = 0, bannerUntil = 0;
 const bannerQ = [];
 function bannerLater(kicker, text) { bannerQ.push([rideId, kicker, text]); } // shown by update() once the banner on screen has finished
-function bannerPump() { while (bannerQ.length && bannerQ[0][0] !== rideId) bannerQ.shift(); if (bannerQ.length && state === 'play' && performance.now() > bannerUntil) { const [, k, x] = bannerQ.shift(); banner(k, x); } }
+function bannerPump() { if (toastNext && !bannerQ.length && performance.now() > bannerUntil) { const [r, m, d, at] = toastNext; toastNext = null; if (r === rideId && performance.now() - at < 5500) toast(m, d); }
+  while (bannerQ.length && bannerQ[0][0] !== rideId) bannerQ.shift(); if (bannerQ.length && state === 'play' && performance.now() > bannerUntil) { const [, k, x] = bannerQ.shift(); banner(k, x); } }
 function banner(kicker, text) { bannerUntil = performance.now() + 4800; $('#bannerK').textContent = kicker; $('#bannerT').textContent = text; const b = $('#banner'); b.classList.remove('show', 'hidden'); void b.offsetWidth; b.classList.add('show'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('show'), 4600); }
 function updateWonders(dt, tm) {
   const won = W.won; if (!won) return; const playing = state === 'play';
@@ -3560,7 +3647,7 @@ function updateWonders(dt, tm) {
   won.meteorT -= dt;
   if (won.meteorT <= 0 && W.st.night) { won.meteorT = rr(22, 38); const a = rr(0, TAU), b = a + Math.PI + rr(-.6, .6), r0 = 260, h0 = rr(85, 125), from = [Math.cos(a) * r0, h0 + 30, Math.sin(a) * r0], to = [Math.cos(b) * r0, h0 - 20, Math.sin(b) * r0];
     const head = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.halo, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); head.scale.set(7, 7, 1); W.group.add(head);
-    won.meteors.push({ from, to, t: 0, dur: 7, head, trail: [], wished: false }); if (playing) { toast(t('meteorSeen'), 2200); AU.play('meteor'); } }
+    won.meteors.push({ from, to, t: 0, dur: 7, head, trail: [], wished: false }); if (playing) { AU.play('meteor'); const told = store.get('meteorTold', 0); if (told < 2 && worldT > 45) { toast(t('meteorSeen'), 2200); store.set('meteorTold', told + 1); } } }
   for (let i = won.meteors.length - 1; i >= 0; i--) { const m = won.meteors[i]; m.t += dt; const e = Math.min(1, m.t / m.dur), x = lerp(m.from[0], m.to[0], e), y = lerp(m.from[1], m.to[1], e), z = lerp(m.from[2], m.to[2], e);
     m.head.position.set(x, y, z); m.head.material.opacity = e < 1 ? 1 : 0; if (m.t % .12 < dt && e < 1) { m.trail.push([x, y, z, m.t]); burst(x, y, z, '#fff3b0', 3); }
     if (playing && !m.wished) for (const [tx, ty, tz, t0] of m.trail) if (m.t - t0 < 4 && Math.hypot(P.x - tx, P.y - ty, P.z - tz) < 9) { m.wished = true; score += 80; P.energy = 1; AU.play('wish'); burst(P.x, P.y + 2, P.z, '#ffe27a', 30); banner(t('wishK'), pick(t('wishes')())); break; }
@@ -3740,12 +3827,12 @@ function update(dt) {
     if (wrap) { camPos.set(P.x - Math.sin(P.yaw) * 7, P.y + 2.4, P.z - Math.cos(P.yaw) * 7); camLook.set(P.x, P.y + 3, P.z); }
   }
   bannerPump();
-  if (playing) { gameplay(dt); updateLore(); coach.update(dt); if (CHAL && !CHAL.beaten && Math.floor(score) > CHAL.s) { CHAL.beaten = true; AU.play('wish'); bannerLater(t('chalK'), t('chalBeat')); } }
+  if (playing) { gameplay(dt); finaleStep(dt); updateLore(); coach.update(dt); if (CHAL && !CHAL.beaten && Math.floor(score) > CHAL.s) { CHAL.beaten = true; AU.play('wish'); bannerLater(t('chalK'), t('chalBeat')); } }
   if (state === 'play' || state === 'menu') updateWonders(dt, time);
   updatePaint(dt);
   updateShops(dt);
   updateRider(dt);
-  updateCamera(dt);
+  updateCamera(dt); clearView();
   updateBubbles(dt);
   updateAmbient(dt);
 }
@@ -3815,6 +3902,50 @@ function gameplay(dt) {
   updateHUD();
 }
 const flyers = [];
+// ------------------------------------------------------------------ the closing shot: when a painting is wholly lit (or the day's errand is done) the camera leaves him and rises
+// until the whole picture is in view, each lit cottage answers in turn, and a small card says how it went and where to go next.
+const FIN = { want: '', wait: 0, kind: '', t: 0, dur: 0, shown: false, got: 0 };
+function wantFinale(kind) { if (state !== 'play') return; if (kind === 'paint') FIN.ms = worldT * 1000; if (FIN.want === 'paint' && FIN.rid === rideId && FIN.w === W) return; FIN.want = kind; FIN.wait = 1.5; FIN.rid = rideId; FIN.w = W; }
+function finaleStep(dt) { // asked every frame of the ride: starts once the last cottage has had its moment, and never in the middle of a talk, a whirl or the map
+  if (!FIN.want) return; if (FIN.rid !== rideId || FIN.w !== W) { FIN.want = ''; return; }
+  FIN.wait -= dt; if (FIN.wait <= 0 && !TALK.n && !(W.won && W.won.ride) && !bigMap.open) startFinale(FIN.want);
+}
+function startFinale(kind) {
+  state = 'finale'; FIN.want = ''; FIN.kind = kind; FIN.t = 0; FIN.shown = false; FIN.rung = 0;
+  FIN.dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? .1 : kind === 'paint' ? 6.4 : 4.4;
+  P.speed = 0; P.flying = false; input.act = false; input.steer = 0; input.throttle = 0; joyId = null; joyRest(); btnAct.classList.remove('on');
+  playUI.forEach(hide); hide($('#goList')); el.toast.classList.remove('show'); $('#banner').classList.remove('show'); bannerQ.length = 0; toastNext = null; coach.hide(); closeLore(); document.body.classList.add('finale');
+  const hs = W.houses.filter((h) => h.lit); let cx = 0, cz = 0; for (const h of hs) { cx += h.x / hs.length; cz += h.z / hs.length; }
+  if (kind !== 'paint') { cx = (cx + P.x) / 2; cz = (cz + P.z) / 2; }
+  FIN.hs = hs.slice().sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)); FIN.c = [cx, height(cx, cz), cz];
+  FIN.R = clamp(Math.max(...hs.map((h) => Math.hypot(h.x - cx, h.z - cz))), 55, kind === 'paint' ? 190 : 110);
+  FIN.a = Math.hypot(P.x - cx, P.z - cz) > 12 ? Math.atan2(P.x - cx, P.z - cz) : P.yaw + Math.PI; FIN.from = camPos.clone(); FIN.look = camLook.clone();
+}
+function finaleCamera(dt) {
+  FIN.t += dt; const e = clamp(FIN.t / FIN.dur, 0, 1), es = e * e * (3 - 2 * e), up = 1 - Math.pow(1 - e, 2.4), drift = Math.max(0, FIN.t - FIN.dur) * .022;
+  const a = FIN.a + .5 * es + drift, D = Math.min(FIN.R * 1.12 + 26, WORLD_R - 30), x = FIN.c[0] + Math.sin(a) * D, z = FIN.c[2] + Math.cos(a) * D, y = Math.max(FIN.c[1] + FIN.R * .5 + 22, height(x, z) + 16);
+  camera.position.set(lerp(FIN.from.x, x, es * es), lerp(FIN.from.y, y, up), lerp(FIN.from.z, z, es * es)); // up first, then out over the roofs
+  camera.position.y = Math.max(camera.position.y, height(camera.position.x, camera.position.z) + 2.5);
+  camLook.set(lerp(FIN.look.x, FIN.c[0], es), lerp(FIN.look.y, FIN.c[1] + FIN.R * .16, es), lerp(FIN.look.z, FIN.c[2], es)); camera.lookAt(camLook); if (window.innerWidth > window.innerHeight) camera.rotateY(-.17 * es); else camera.rotateX(-.13 * es); // the picture keeps clear of the card
+  const f = window.innerHeight > window.innerWidth ? 76 : 56; if (Math.abs(camera.fov - f) > .05) { camera.fov = lerp(camera.fov, f, clamp(dt * 1.5, 0, 1)); camera.updateProjectionMatrix(); }
+  W.sky.position.x = camera.position.x; W.sky.position.z = camera.position.z;
+  const step = Math.min(.34, (FIN.dur - 1.6) / Math.max(1, FIN.hs.length)); // the lights answer one after another, nearest first
+  while (FIN.rung < FIN.hs.length && FIN.t > .9 + FIN.rung * step) { const h = FIN.hs[FIN.rung]; h.beacon.forEach((b) => { b.visible = true; b.material.opacity = .85; }); h.glow.material.opacity = .6; burst(h.x, height(h.x, h.z) + 9, h.z, '#ffe27a', 12); AU.play('orb', FIN.rung); FIN.rung++; }
+  if (!FIN.shown && FIN.t > FIN.dur - .7) finaleCard();
+}
+function finaleCard() {
+  FIN.shown = true; const paint = FIN.kind === 'paint', d = daily(), next = PAINTINGS[(worldIdx + 1) % NZ];
+  $('#finK').textContent = W.p.title[lang]; $('#finT').textContent = t(paint ? 'finPaint' : 'finDaily');
+  $('#finS').textContent = paint ? t('finPaintS')(W.houses.length, lbTime(Math.round(FIN.ms)), FIN.got) : t('finDailyS')(Math.max(1, dailyDays()), !!d.done && dailyMine === rideId);
+  $('#finGo').textContent = paint ? t('finNext')(next.title[lang]) : t('finOn'); $('#finStay').textContent = t('finStay'); $('#finStay').classList.toggle('hidden', !paint); $('#finEnd').textContent = t('finEnd');
+  lbOverCard(); show($('#fin')); $('#fin .fin-card').scrollTop = 0;
+}
+function endFinale() { FIN.want = ''; hide($('#fin')); document.body.classList.remove('finale'); if (!FIN.hs) return; FIN.hs.forEach((h) => { h.beacon.forEach((b) => { b.visible = !h.lit; b.material.opacity = .6; }); h.glow.material.opacity = h.lit ? .16 : 0; }); FIN.hs = null; }
+function leaveFinale(go) { // back to the ride where he stopped, or straight on through the golden frame
+  if (state !== 'finale') return; endFinale(); state = 'play'; clock.getDelta(); playUI.forEach(show); joyRest(); updateHUD(true);
+  if (go) { enterPortal(); return; } flashEl(); swingT = 9; camPos.set(P.x - Math.sin(P.yaw) * 7, P.y + 3, P.z - Math.cos(P.yaw) * 7); camLook.set(P.x, P.y + 3, P.z);
+}
+function skipFinale() { if (state === 'finale' && FIN.t < FIN.dur) FIN.t = FIN.dur; } // a tap on the picture goes straight to the end of the shot
 function openPortal() {
   const po = W.portal; po.open = true; po.g.visible = true; AU.play('open');
   const rid = rideId, wi = W;
@@ -3904,6 +4035,7 @@ function updateAmbient(dt) {
 
 const tmpV = new THREE.Vector3();
 function updateRider(dt) {
+  riderUniform.value.set(P.x, P.y, P.z);
   const r = rider; if (!r) return;
   r.lift = lerp(r.lift || 0, W && W.village && P.onGround ? ROAD_LIFT : 0, .2);
   if (P.walk && P.park) { r.g.position.set(P.park.x, P.park.y + r.lift, P.park.z); r.g.rotation.set(0, P.park.yaw, .1); r.g.visible = true; if (state !== 'shop') updateWalker(dt); return; } // the bicycle waits, leaning a little, where he got off
@@ -3999,7 +4131,12 @@ function camClear(px, pz, dx, dz, want) {
   return Math.max(2.2, best);
 }
 
+function clearView() { // anyone between the lens and the rider steps out of the picture for that moment
+  if (!W || !W.folk) return; const cx = camera.position.x, cz = camera.position.z, dx = P.x - cx, dz = P.z - cz, L2 = dx * dx + dz * dz || 1, on = state === 'play' && L2 < 400 && !TALK.n;
+  for (const n of W.folk) { const p = n.g.position, k = clamp(((p.x - cx) * dx + (p.z - cz) * dz) / L2, 0, 1), d = Math.hypot(p.x - cx - dx * k, p.z - cz - dz * k), hide1 = on && (Math.hypot(p.x - cx, p.z - cz) < 3.4 || (k < .86 && d < 1.15)); if (hide1) { if (n.g.visible) { n.g.visible = false; n.aside = true; } } else if (n.aside) { n.g.visible = true; n.aside = false; } }
+}
 function updateCamera(dt) {
+  if (state === 'finale') { finaleCamera(dt); return; }
   const fl = !P.onGround;
   const portrait = window.innerHeight > window.innerWidth;
   const back = (W && W.won && W.won.ride ? 17 : P.walk ? 5.4 : P.flying ? 9.5 : 6.2 + P.speed * .03) * (portrait ? 1.08 : 1), up = P.walk ? 3.1 : P.flying ? 3.8 : 2.5;
@@ -4123,7 +4260,7 @@ function buildGallery3D() {
 function buildGalleryFolk() {
   const rr = (a, b) => a + Math.random() * (b - a); // off the painting's own random stream, like the townsfolk's cloth
   const kinds = ['woman', 'man', 'farmer', 'kid', 'woman'].filter((k) => npcKit[k]).slice(0, isMobile ? 3 : 5); if (!kinds.length) return false;
-  const plain = new Map(), blobGeo = new THREE.CircleGeometry(.42, 14), blobMat = new THREE.MeshBasicMaterial({ color: '#000010', transparent: true, opacity: .32, depthWrite: false });
+  const plain = new Map(), blobGeo = new THREE.CircleGeometry(.66, 18), blobMat = new THREE.MeshBasicMaterial({ map: softShade(), transparent: true, opacity: .6, depthWrite: false });
   GAL.folk = kinds.map((k, j) => {
     const { g, arms, legs } = npcFromModel(k), child = k === 'kid'; g.scale.setScalar(NPC_S * (child ? .62 : .95 + j * .025));
     g.traverse((o) => { if (o.isSkinnedMesh) { const mp = o.material.map; if (!plain.has(mp)) plain.set(mp, new THREE.MeshLambertMaterial({ map: mp, emissive: '#ffffff', emissiveMap: mp, emissiveIntensity: .22 })); o.material = plain.get(mp); } o.userData.noPaint = true; }); // the room is not painted in: they wear their colours from the start
@@ -4225,7 +4362,7 @@ function loop() {
   const raw = clock.getDelta(), dt = Math.min(raw, .05);
   if (state !== 'paused' && state !== 'loading') update(dt);
   renderFrame();
-  if (W && (state === 'play' || state === 'menu' || state === 'gallery')) AU.tick(W.p, state === 'play'); else AU.hush();
+  if (W && (state === 'play' || state === 'menu' || state === 'gallery' || state === 'finale')) AU.tick(W.p, state === 'play'); else AU.hush();
   if (bigMap.open && state !== 'play') bigMap.hide();
   watchQuality(raw);
   requestAnimationFrame(loop);

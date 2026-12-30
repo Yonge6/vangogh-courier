@@ -51,7 +51,7 @@ function createGameUI({ THREE, renderer, canvas, document, platform, runtime }) 
   let flashAlpha = 0, flashAt = 0;
   let menuFrame = '';
   let rankKey = '';
-  const modalIDs = ['join', 'rank', 'detail', 'how', 'over', 'pause', 'bigMap', 'gallery', 'shop', 'contact'];
+  const modalIDs = ['join', 'rank', 'detail', 'how', 'over', 'fin', 'pause', 'bigMap', 'gallery', 'shop', 'contact'];
 
   function virtualButton(listener) {
     const node = document.createElement('button');
@@ -1112,6 +1112,22 @@ function createGameUI({ THREE, renderer, canvas, document, platform, runtime }) 
     if (type === 'consent') return consentCard();
     const node = $(type);
     if (type === 'pause') { pauseCard(); return; }
+    if (type === 'fin') { // the closing card: how it went, the way onto the board, where to go next
+      const races = visible($('finRank')) ? children($('finRank')).filter(n => has(n, 'or-row')) : [];
+      const area = modalArea({ width: 400, height: 218 + (races.length ? 58 + races.length * 24 : 0) }), mid = area.left + area.width / 2, w = area.width - 36;
+      label(value('finK'), mid, area.top + 24, 12, { color: palette.gold, max: w });
+      label(value('finT'), mid, area.top + 53, 22, { serif: true, color: '#fff3cf', max: w });
+      label(value('finS'), mid, area.top + 83, 12, { max: w });
+      let y = area.top + 106;
+      races.forEach(r => { label(children(r).map(text).filter(Boolean).join('  ·  '), mid, y + 8, 12, { max: w }); y += 24; });
+      const rank = races.length && $('finRank').querySelector('button');
+      if (rank) { button(rank, text(rank), area.left + 18, y, w, 40, has(rank, 'primary') ? 'gilt' : true); y += 50; }
+      button($('finGo'), value('finGo'), area.left + 18, y, w, 40, has($('finGo'), 'primary') ? 'gilt' : true); y += 50;
+      const stay = visible($('finStay')), half = stay ? (w - 8) / 2 : w;
+      if (stay) button($('finStay'), value('finStay'), area.left + 18, y, half, 36, true);
+      button($('finEnd'), value('finEnd'), area.left + 18 + (stay ? half + 8 : 0), y, half, 36, true);
+      return;
+    }
     if (type === 'bigMap') { mapOverlay(node); return; }
     const close = node?.querySelector('[data-close]');
     if (type === 'rank') {

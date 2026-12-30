@@ -580,7 +580,7 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   const g = read(gameFile) ?? '';
   if (!g.includes('if (parcels) {') || !/const parcels = \(\{ wheat: \[/.test(g)) report(`${gameFile}：野外地面要有田块拼色（parcels），否则从空中看是一整片单色。`);
   if (!g.includes('// the Alpilles')) report(`${gameFile}：野外的画要有远山（the Alpilles 那一段），否则地平线是空的。`);
-  if (!g.includes('if ((dd - 3.6) / 4.9 < th + 0.12) discard;')) report(`${gameFile}：植物贴图靠近镜头要渐隐（spriteField 里的 dd 渐隐），否则一株花能把主角整个挡住。`);
+  if (!g.includes('if (min(vClear, smoothstep(2.2, 4.4, dd)) < ign + 0.02) discard;') || !g.includes('riderUniform.value.set(P.x, P.y, P.z);')) report(`${gameFile}：植物要给主角让路（spriteField 里的 vClear 和 dd 渐隐，riderUniform 每帧更新），否则一株花能把主角整个挡住。`);
 }
 
 // 声音：每幅画有自己的曲调（song），有厅堂混响和环境声（风、路面）；静音时环境声也要停。
@@ -592,7 +592,7 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
 // 今日委托：只存在本机；奖励每天只发一次；进不去的画要换成免费的那幅。
 {
   const g = read(gameFile) ?? '', html = read(htmlFile) ?? '';
-  for (const [needle, why] of [['housesLit++; dailyHouse();', '点亮小屋时要推进今日委托'], ['return canStartPainting(i) ? i : 0; };', '今日委托指向付费或还没解锁的画时要换成进得去的画'], ['const d = dailyFresh(); if (d.done || !W || W.i !== dailyAt(d))', '今日委托结算前要先读另一个标签页的最新进度，完成后不能重复发奖'], ['dailyOwed(); dailyHello(from);', '上次骑行没记上的委托奖励要在下次开局补上'], ["state = 'over'; dailyBank(); rideId++;", '骑行结束时才把委托奖励记为已发'], ['else AU.hush();', '暂停、进店、结算时风声和路面声要停'], ["if (performance.now() < (this.until || 0) && id !== 'stuck') return false;", '教学提示一次只出一条，后一条要等'], ['showDaily(); showCollection();', '回到主菜单要刷新今日委托和收藏进度']]) if (!g.includes(needle)) report(`${gameFile}：${why}（找不到 ${needle}）。`);
+  for (const [needle, why] of [['housesLit++; dailyHouse();', '点亮小屋时要推进今日委托'], ['return canStartPainting(i) ? i : 0; };', '今日委托指向付费或还没解锁的画时要换成进得去的画'], ['const d = dailyFresh(); if (d.done || !W || W.i !== dailyAt(d))', '今日委托结算前要先读另一个标签页的最新进度，完成后不能重复发奖'], ['dailyOwed(); dailyHello(from);', '上次骑行没记上的委托奖励要在下次开局补上'], ["state = 'over'; dailyBank(); rideId++;", '骑行结束时才把委托奖励记为已发'], ['else AU.hush();', '暂停、进店、结算时风声和路面声要停'], ["if ((performance.now() < Math.max(this.until || 0, toastUntil, bannerUntil)) && id !== 'stuck') return false;", '教学提示一次只出一条，后一条要等'], ['showDaily(); showCollection();', '回到主菜单要刷新今日委托和收藏进度']]) if (!g.includes(needle)) report(`${gameFile}：${why}（找不到 ${needle}）。`);
   for (const id of ['daily', 'dailyK', 'dailyT', 'dailyDays', 'mCol']) if (!html.includes(`id="${id}"`)) report(`${htmlFile}：缺少 #${id}，主菜单的今日委托和收藏进度会显示不出来。`);
 }
 
@@ -626,7 +626,7 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
       dailyBank(); rideId = 4; score = 0; dailyOwed(); out.again = score; // 结算后不再补
       localStorage.setItem('swc3_dailyRun', JSON.stringify({ n: 5, k: dayKey((() => { const q = new Date(); q.setDate(q.getDate() - 1); return q; })()) })); store = mk(); store.mem.dailyRun = { n: 4, k: 0 }; out.days = dailyDays(); // 旧标签页缓存的连续天数不算数
       out;`;
-    const ls = {}; const r = evaluate(probe, gameFile, '今日委托结算', { localStorage: { getItem: (k) => ls[k] ?? null, setItem: (k, v) => { ls[k] = v; } }, NZ: 6, FREE_N: 2, paid: () => false, canStartPainting: () => true, bannerLater() {}, t: () => () => '', AU: { play() {} }, W: null, score: 0, rideId: 1 });
+    const ls = {}; const r = evaluate(probe, gameFile, '今日委托结算', { localStorage: { getItem: (k) => ls[k] ?? null, setItem: (k, v) => { ls[k] = v; } }, NZ: 6, FREE_N: 2, paid: () => false, canStartPainting: () => true, wantFinale() {}, bannerLater() {}, t: () => () => '', AU: { play() {} }, W: null, score: 0, rideId: 1 });
     if (r && !(r.first === 300 && r.second === 0)) report(`${gameFile}：今日委托在两个标签页里被领了两次（第一次 ${r.first}，第二次 ${r.second}）；结算前要读 localStorage 里的最新进度。`);
     if (r && !(r.owed === 300 && r.nextDay === 300 && r.again === 0)) report(`${gameFile}：今日委托的奖励在骑行没结束就刷新后要补上（跨日也要），别的标签页不能替它核销，结算后不再补（补了 ${r.owed}，跨日补了 ${r.nextDay}，结算后又补了 ${r.again}）。`);
     if (r && r.days !== 5) report(`${gameFile}：连续天数要读 localStorage 里的最新记录，不能用本标签页缓存的旧值（读到 ${r.days}，应为 5）。`);
@@ -646,7 +646,10 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!g.includes('worldT = 0; streak = 0; lbVisit();')) report(`${gameFile}：进入每幅画时要调用 lbVisit 重新开始计时。`);
   for (const k of ['LB_A', 'LB_B']) { const m = g.match(new RegExp(`const ${k} = \\{ zh: \\[([^\\]]*)\\],\\s*en: \\[([^\\]]*)\\]`)); const n = m ? m.slice(1).map((x) => x.split(',').length) : []; if (n[0] !== 24 || n[1] !== 24) report(`${gameFile}：${k} 词表中英文都要正好 24 个词（服务器只认 0–23），现在是 ${n.join('/') || '找不到'}。`); }
   if (!g.includes("go = make('button', canJoin ? 'btn primary' : 'btn'") || !g.includes("again.classList.toggle('primary', !canJoin)")) report(`${gameFile}：结果页可以上榜时，「上榜」要是唯一的金色主按钮，「再骑一次」退为普通按钮。`);
-  if (!g.includes("hide(box); if (state === 'over') lbOverCard();") || !g.includes('if (canJoin && !LB.token) lbJoin(false)')) report(`${gameFile}：点了「上榜」后要立刻收起上榜按钮，点击时再查一次 LB.token，不然成绩还在路上时再点会重复提交。`);
+  if (!g.includes('hide(box); lbOverCard(); // joined') || !g.includes('if (canJoin && !LB.token) lbJoin(false)')) report(`${gameFile}：点了「上榜」后要立刻收起上榜按钮，点击时再查一次 LB.token，不然成绩还在路上时再点会重复提交。`);
+  // 点亮整幅画、完成委托都要自动收尾：漏掉任何一处，玩家就看不到成绩和上榜入口。
+  for (const [needle, why] of [["t('alive')); wantFinale('paint');", '点亮整幅画（completeWorld）'], ["if (d.got >= d.n) { wantFinale('daily');", '完成今日委托（dailyHouse）'], ["wantFinale(r.board === 'paint' ? 'paint' : 'daily');", '跑出一条榜单成绩（lbDone）'], ['gameplay(dt); finaleStep(dt);', '每帧检查是否开始收尾'], ['endFinale(); state = \'over\';', '结束骑行时收起收尾卡']]) if (!g.includes(needle)) report(`${gameFile}：结尾演出缺了一环：${why}。`);
+  if (!(read('minigame/ui.js') ?? '').includes("type === 'fin'")) report('minigame/ui.js：小游戏的界面是画出来的，网页新增的卡片（#fin）也要在 drawModal 里画，否则小游戏会卡在没有按钮的画面。');
   { // 同一条成绩还在路上时，再怎么点都只发一次
     const code = g.match(/^async function lbSend\(r\) \{[\s\S]*?^function lbJoin/m)?.[0].replace(/function lbJoin$/, '');
     const n = code && evaluate(`let sent = 0; const LB_BASE = '/', LB = { token: 'x', name: [0, 0] }, rawGet = () => 'x', store = { set() {} }, lbKeep = () => {}, rankTimeout = () => undefined, fetch = () => { sent++; return new Promise(() => {}); }; ${code} const r = { events: [] }; lbSend(r); lbSend(r); sent;`, gameFile, '成绩上传');

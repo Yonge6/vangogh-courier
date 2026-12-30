@@ -223,6 +223,7 @@
       <div><b id="pScore">0</b><span data-i="hudScore">得分</span></div>
       <div><b id="pLit">0/0</b><span data-i="hudHouse">小屋</span></div>
       <div><b id="pLore">0/0</b><span data-i="hudLore">知识卡</span></div>
+      <div><b id="pSec">0/0</b><span data-i="hudSec">秘密</span></div>
     </div>
     <button class="btn primary" id="btnResume" data-i="resume">继续</button>
     <div class="pc-grid">
@@ -232,6 +233,18 @@
       <button class="pc-tile" id="btnPauseShare" data-i="chalSend">发起挑战</button>
     </div>
     <button class="pc-end" id="btnFinish" data-i="finish">结束骑行</button>
+  </div>
+</div>
+
+<!-- The closing shot: the whole painting in view, and a small card under it -->
+<div id="fin" class="fin hidden" role="dialog" aria-live="polite">
+  <div class="fin-card">
+    <div class="fin-k" id="finK"></div>
+    <h2 id="finT"></h2>
+    <p id="finS"></p>
+    <div class="o-rank hidden" id="finRank"></div>
+    <button class="btn primary" id="finGo" type="button"></button>
+    <div class="fin-row"><button class="btn" id="finStay" type="button"></button><button class="btn" id="finEnd" type="button"></button></div>
   </div>
 </div>
 

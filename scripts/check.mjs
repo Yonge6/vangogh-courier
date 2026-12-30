@@ -535,17 +535,19 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   { // 画笔材质也用在不受光的水面上：那种材质没有 vViewPosition，写了整片水就画不出来
     const b = g.slice(g.indexOf('function brushed('), g.indexOf('const VISTA = {')); if (/vViewPosition|vNormal\b/.test(b)) report(`${gameFile}：brushed() 里不能用 vViewPosition/vNormal，请用 cameraPosition 和 vWp 算距离`);
   }
-  { // 首次打开：菜单出来之前只许下载菜单要用的东西（贴图五张 + 第一幅画），其他都等菜单出来后再下
+  { // 首次打开：菜单出来之前只许下载菜单要用的东西（贴图四张 + 第一幅画），其他都等菜单出来后再下
     const b = g.slice(g.indexOf('async function boot() {')), before = b.slice(0, b.indexOf("state = 'menu';"));
     for (const call of ['loadNpcModels(', 'loadCarriage(', 'loadWalker(']) if (before.includes(call)) report(`${gameFile}：boot() 里 ${call}) 不能放在菜单出来之前，会拖慢首次打开，请移到 state = 'menu' 之后`);
     if (!g.includes("if (state === 'loading' && i) return BLANK;") || !g.includes('rec.load = () => {')) report(`${gameFile}：第一幅以外的画要等菜单出来再下载（paintSrc 里的 BLANK、rec.load）`);
-    const page = read('index.html') ?? '', pre = [...page.matchAll(/<link rel="preload" href="([^"]+)" as="image">/g)].map((m) => m[1]).sort(), rev = (g.match(/p\.id === 'starry' \? '([^']*)'/) || [])[1] ?? '';
-    const need = ['facades', 'impasto', 'impasto2', 'sprites', 'sprites2'].map((n) => `assets/tex/${n}.jpg`).concat(`assets/paintings/starry.jpg${rev}`).sort();
-    if (pre.join() !== need.join()) report(`index.html 提前下载的图片要和 game3d.js 用的地址一字不差，否则会下载两遍或白等：应为 ${need.join('、')}`);
-    const v = (page.match(/<script type="module" src="(game3d\.js\?v=\d+)"/) || [])[1]; if (!page.includes(`<link rel="modulepreload" href="${v}">`) || !page.includes('<link rel="modulepreload" href="vendor/three.module.min.js">')) report('index.html：modulepreload 的 game3d.js 版本号要和正文里的一致，three.module.min.js 也要提前下载');
+    // 从真正的加载代码里取地址，和网页里的提前下载标签（忽略注释和属性顺序）逐字比较
+    const page = (read('index.html') ?? '').replace(/<!--[\s\S]*?-->/g, ''), rev = (g.match(/p\.id === 'starry' \? '([^']*)'/) || [])[1] ?? '';
+    const tags = [...page.matchAll(/<(?:link|script)\b((?:[^"'<>]|"[^"]*"|'[^']*')*)>/gi)].map((m) => Object.fromEntries([...m[1].matchAll(/([^\s=/"'<>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/g)].map((x) => [x[1].toLowerCase(), x[2] ?? x[3] ?? x[4] ?? ''])));
+    const sheets = [...g.matchAll(/(?:loadImg\(|\.img\.src = )'(assets\/[^']+)'/g)].map((m) => m[1]), need = sheets.concat(`assets/paintings/starry.jpg${rev}`).sort(), pre = tags.filter((t) => t.rel === 'preload' && t.as === 'image').map((t) => t.href).sort();
+    if (sheets.length < 4 || pre.join() !== need.join()) report(`index.html 提前下载的图片要和 game3d.js 用的地址一字不差，否则会下载两遍或白等：应为 ${need.join('、')}`);
+    const main = tags.find((t) => t.type === 'module' && /^game3d\.js/.test(t.src || ''))?.src, mods = tags.filter((t) => t.rel === 'modulepreload').map((t) => t.href); if (!main || !mods.includes(main) || !mods.includes('vendor/three.module.min.js')) report('index.html：modulepreload 的 game3d.js 版本号要和正文里的一致，three.module.min.js 也要提前下载');
     if (before.indexOf('buildSharedTextures()') < 0 || before.indexOf('buildSharedTextures()') > before.indexOf('await ')) report(`${gameFile}：不依赖图片的准备工作（buildSharedTextures 等）要放在等图片之前，别让手机白等`);
-    const kb = ['facades', 'impasto', 'impasto2', 'sprites', 'sprites2'].reduce((a, n) => a + readFileSync(`assets/tex/${n}.jpg`).length, 0) / 1024;
-    if (kb > 1900) report(`assets/tex 五张贴图共 ${Math.round(kb)}KB，超过 1900KB：请用质量 80 左右重新压缩，首次打开会变慢`);
+    const kb = sheets.reduce((a, n) => a + readFileSync(n.split('?')[0]).length, 0) / 1024;
+    if (kb > 1350) report(`首次打开要下载的贴图共 ${Math.round(kb)}KB，超过 1350KB：请用质量 80 左右重新压缩，或去掉没画到屏幕上的图`);
   }
   if (!g.includes("console.warn('townsfolk model not loaded, keeping the hand-built figure:'") || !existsSync('vendor/SkeletonUtils.js')) report(`${gameFile}：NPC 模型读不到时要退回手搭小人（loadNpcModels 里逐个 try/catch），vendor/SkeletonUtils.js 要在。`);
 }

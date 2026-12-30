@@ -435,12 +435,11 @@ function atlasTile(im, qx, qy) {
   const nt = new THREE.CanvasTexture(nc); nt.wrapS = nt.wrapT = THREE.RepeatWrapping; nt.anisotropy = 8; nt.colorSpace = THREE.NoColorSpace;
   return [tx, nt];
 }
-// painted house fronts (3x2 sheet) and painted plants (3x2 sheet on magenta, keyed out here)
-const facImg = loadImg('assets/tex/facades.jpg'), sprImg = loadImg('assets/tex/sprites.jpg'), spr2Img = loadImg('assets/tex/sprites2.jpg');
+// painted plants (3x2 sheets on magenta, keyed out here)
+const sprImg = loadImg('assets/tex/sprites.jpg'), spr2Img = loadImg('assets/tex/sprites2.jpg');
 const SPR = {}; // name -> { u0, v0, u1, v1, asp } in texture space
 function buildPaintedAssets(only) { // only: the sheet that has just arrived
   try {
-    if (only === facImg && facImg.ok) { const tx = new THREE.Texture(facImg.img); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.needsUpdate = true; TX.facades = tx; }
     const sheet = (rec, names, key) => { if (!rec.ok) return;
       const im = rec.img, Wd = im.naturalWidth, Hd = im.naturalHeight, cv = mkCanvas(Wd, Hd), c = cv.getContext('2d'); c.drawImage(im, 0, 0);
       const id = c.getImageData(0, 0, Wd, Hd), d = id.data;
@@ -4410,11 +4409,11 @@ async function boot() {
   applyLang(); refreshSound(); paintImgs[0].load(); // only what the menu shows is fetched first: figures, carriage and the other paintings follow once it is up
   buildSharedTextures(); initPaint(); initLight(); initPost(); initBurst(); initFlyers(); // everything that needs no picture is made while the pictures are still on their way, and each sheet is worked up as it lands
   { // the loading line fills as the painted textures arrive; a slow connection gets time to finish rather than a half-painted world
-    const work = (rec, build) => rec.p.then(() => build(rec)), parts = [work(atlas, buildAtlasTextures), work(atlas2, buildAtlasTextures), work(facImg, buildPaintedAssets), work(sprImg, buildPaintedAssets), work(spr2Img, buildPaintedAssets), paintImgs[0].p], bar = document.querySelector('#loading .spin'); let got = 0;
+    const work = (rec, build) => rec.p.then(() => build(rec)), parts = [work(atlas, buildAtlasTextures), work(atlas2, buildAtlasTextures), work(sprImg, buildPaintedAssets), work(spr2Img, buildPaintedAssets), paintImgs[0].p], bar = document.querySelector('#loading .spin'); let got = 0;
     let last = performance.now(); const t0 = last;
     parts.forEach((q) => q.then(() => { got++; last = performance.now(); if (bar) bar.style.setProperty('--p', (got / parts.length * 100).toFixed(0) + '%'); }));
     let iv; const stalled = new Promise((r) => { iv = setInterval(() => { const now = performance.now(); if (now - last > 7000 || now - t0 > 25000) r(); }, 250); }); // one request that never answers must not hold the menu back
-    await Promise.race([Promise.all(parts.slice(0, 5)), stalled]); clearInterval(iv);
+    await Promise.race([Promise.all(parts.slice(0, 4)), stalled]); clearInterval(iv);
     bootDeadline = t0 + 25000;
   }
   await Promise.race([paintImgs[0].p, new Promise((r) => setTimeout(r, clamp(bootDeadline - performance.now(), 0, 4000)))]);

@@ -1807,6 +1807,7 @@ function groundCanvas(cols, seed, swirl, size = 1024) {
   for (let i = 0; i < n / 6; i++) { const x = rnd() * size, y = rnd() * size; brush(c, x, y, fl(x, y), rr(14, 30), rr(2, 4), 'rgba(255,255,240,.28)'); }
   return cv;
 }
+const SKY_LOW = { starry: '#526271', wheat: '#af9745', rhone: '#3f545b', almond: '#6b918f' }; // the colour each painted sky has at the horizon, for a world built before its picture has come: the air keeps one colour when the real sky appears
 function sampleSkyBottom(i) {
   const p = PAINTINGS[i], rec = paintImgs[i];
   try {
@@ -1818,7 +1819,7 @@ function sampleSkyBottom(i) {
       const n = d.length / 4; return new THREE.Color(`rgb(${(r / n) | 0},${(g / n) | 0},${(b / n) | 0})`);
     }
   } catch (e) { /* tainted canvas etc: fall back */ }
-  return new THREE.Color(p.pal.sky[p.pal.sky.length - 1]);
+  return new THREE.Color(SKY_LOW[p.id] || p.pal.sky[p.pal.sky.length - 1]);
 }
 
 // ------------------------------------------------------------------ sky
@@ -1935,6 +1936,18 @@ function buildSky(i) {
   const g = new THREE.Group(); g.add(sky, cap, haze); if (zen) g.add(zen); g.userData.haze = haze.material; g.userData.cap = cap.material; g.userData.capC = capCol.clone(); return g;
 }
 
+// He may ride in before the painting itself has come down the line: he starts under a stand-in sky, and the real one comes through it as soon as it is here
+function skyArrives(w) {
+  setRiderCanvas(w.i); if (!w.p.sky) return;
+  const keep = rs, fresh = buildSky(w.i), old = w.sky.children[0]; rs = keep; const [dome, cap, haze, zen] = fresh.children, come = zen ? [dome, zen] : [dome];
+  for (const m of [cap, haze]) { fresh.remove(m); disposeGroup(m); }
+  come.forEach((m) => { m.material.transparent = true; m.material.opacity = 0; m.userData.noPaint = true; w.sky.add(m); }); dome.renderOrder = -9.5; let t = 0;
+  const step = (dt) => { t = Math.min(1, t + dt / 1.2); come.forEach((m) => { m.material.opacity = t * t * (3 - 2 * t); }); if (t >= 1) { w.sky.remove(old); disposeGroup(old); w.anim = w.anim.filter((f) => f !== step); } };
+  w.anim.push(step);
+}
+// a picture hung in the world: shown now if it is here, otherwise put up when it comes
+function hangPicture(w, i, put) { const rec = paintImgs[i], go = () => { const tx = new THREE.Texture(rec.img); tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true; put(tx); }; if (rec.ok) go(); else rec.p.then((ok) => { if (ok && W === w) go(); }); }
+
 // ------------------------------------------------------------------ world builder
 function disposeGroup(obj) {
   obj.traverse((o) => { if (o.isLight && o.dispose) o.dispose(); // frees the moon's large shadow map
@@ -1963,6 +1976,7 @@ function buildWorld(idx, night) {
     const tex = vistaTexture(p.id, fogC, 4200 + i * 31, st.night), R = 640, H = 196, m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 96, 1, true), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .02, side: THREE.BackSide, fog: false, depthWrite: false }));
     m.position.y = 58; m.userData.noPaint = true; m.renderOrder = -4; w.sky.add(m); w.vista = m;
   }
+  if (!paintImgs[i].ok) paintImgs[i].p.then((ok) => { if (ok && W === w) skyArrives(w); });
   w.fogC = fogC.clone(); w.fogGrey = new THREE.Color().setScalar((fogC.r * .3 + fogC.g * .59 + fogC.b * .11) * .75).lerp(new THREE.Color('#1c2030'), .3);
 
   // terrain
@@ -2282,9 +2296,8 @@ function buildWorld(idx, night) {
     const fw = 14, fh = 10;
     const frameMat = new THREE.MeshLambertMaterial({ map: TX.gold, emissive: '#5a3a00' });
     for (const [bx, by, bw, bh] of [[0, fh + .9, fw + 3.6, 1.8], [0, -.9, fw + 3.6, 1.8], [-(fw / 2 + .9), fh / 2, 1.8, fh + 3.6], [(fw / 2 + .9), fh / 2, 1.8, fh + 3.6]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 1.4), frameMat); b.position.set(bx, by, 0); g.add(b); }
-    let pm;
-    if (rec.ok) { const tx = new THREE.Texture(rec.img); tx.needsUpdate = true; tx.colorSpace = THREE.SRGBColorSpace; pm = new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide, fog: false }); }
-    else pm = new THREE.MeshBasicMaterial({ map: texFrom(proceduralSkyCanvas(PAINTINGS[nextI], 99)), side: THREE.DoubleSide, fog: false });
+    const pm = new THREE.MeshBasicMaterial({ map: rec.ok ? null : texFrom(proceduralSkyCanvas(PAINTINGS[nextI], 99)), side: THREE.DoubleSide, fog: false });
+    hangPicture(w, nextI, (tx) => { pm.map?.dispose(); pm.map = tx; pm.needsUpdate = true; });
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), pm); pic.position.y = fh / 2; g.add(pic);
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glowW, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .6 })); glow.scale.set(40, 30, 1); glow.position.y = fh / 2; g.add(glow);
     const beam = new THREE.Mesh(new THREE.PlaneGeometry(8, 200), new THREE.MeshBasicMaterial({ map: TX.beam, color: '#fff2c0', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); beam.position.y = 100; g.add(beam);
@@ -3642,7 +3655,7 @@ function buildWonders(w, G, V) {
     P2.push([new THREE.BoxGeometry(2.0, 1.6, .1), M4(x, y + 2.3, z + .12, -.08), hex3('#efe6d2')], [new THREE.BoxGeometry(.9, .45, .7), M4(x + 1.6, y + .23, z + .8), wood], [new THREE.CylinderGeometry(.35, .35, .05, 12), M4(x - 1.3, y + .6, z + 1, 0, 0, .2), hex3('#c9a23a')]);
     mark('easel', x, y + .5, z, 6, P2);
     const si = PAINTINGS.findIndex((p) => p.id === 'sunflowers');
-    if (si >= 0 && paintImgs[si].ok) { const tx = new THREE.Texture(paintImgs[si].img); tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true; const pic = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.4), new THREE.MeshBasicMaterial({ map: tx, color: new THREE.Color(.8, .8, .8) })); pic.userData.noLit = true; pic.position.set(x, y + 2.3, z + .18); pic.rotation.x = -.08; G.add(pic); }
+    if (si >= 0) hangPicture(W, si, (tx) => { const pic = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.4), new THREE.MeshBasicMaterial({ map: tx, color: new THREE.Color(.8, .8, .8) })); pic.userData.noLit = pic.userData.noPaint = true; pic.position.set(x, y + 2.3, z + .18); pic.rotation.x = -.08; G.add(pic); });
     if (TX.sprites) { const fl = []; for (let k = 0; k < 22; k++) { const r = rr(3, 9), b = rr(0, TAU), fx = x + Math.cos(b) * r, fz = z + Math.sin(b) * r; fl.push([fx, height(fx, fz) - .2, fz, rr(.9, 1.3)]); } spriteField(G, 'sunflower', 4.6, fl); }
     won.easelAt = [x, z]; }
 }

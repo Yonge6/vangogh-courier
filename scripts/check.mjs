@@ -535,6 +535,11 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   { // 画笔材质也用在不受光的水面上：那种材质没有 vViewPosition，写了整片水就画不出来
     const b = g.slice(g.indexOf('function brushed('), g.indexOf('const VISTA = {')); if (/vViewPosition|vNormal\b/.test(b)) report(`${gameFile}：brushed() 里不能用 vViewPosition/vNormal，请用 cameraPosition 和 vWp 算距离`);
   }
+  { // 原画晚到：进画后才下载完，也要把真正的天空、画框里的画、背上的画换上
+    if (!g.includes("paintImgs[i].p.then((ok) => { if (ok && W === w) skyArrives(w); });") || (g.match(/hangPicture\(/g) || []).length < 3) report(`${gameFile}：原画在进画之后才到时，要用 skyArrives / hangPicture 换上，不能整趟都用备用画面`);
+    const wd = {}; try { new Function('window', read('paintings.js') ?? '')(wd); } catch { /* 前面已报 */ } const low = (g.match(/const SKY_LOW = \{([^}]*)\}/) || [])[1] ?? '';
+    for (const p of wd.PAINTINGS || []) if (p.sky && !new RegExp(`\\b${p.id}: '#[0-9a-f]{6}'`).test(low)) report(`${gameFile} 的 SKY_LOW 缺少 ${p.id}：请填这幅画天空底边的平均颜色`);
+  }
   { // 首次打开：菜单出来之前只许下载菜单要用的东西（贴图四张 + 第一幅画），其他都等菜单出来后再下
     const b = g.slice(g.indexOf('async function boot() {')), before = b.slice(0, b.indexOf("state = 'menu';"));
     for (const call of ['loadNpcModels(', 'loadCarriage(', 'loadWalker(']) if (before.includes(call)) report(`${gameFile}：boot() 里 ${call}) 不能放在菜单出来之前，会拖慢首次打开，请移到 state = 'menu' 之后`);

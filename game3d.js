@@ -3080,7 +3080,7 @@ function lbJoin(rename) { // the name card: a name made of two words from the pa
         return;
       }
     }
-    LB.name = nm; store.set('lbName', nm); hide(box);
+    LB.name = nm; store.set('lbName', nm); hide(box); if (state === 'over') lbOverCard(); // joined: the offer goes at once, so a second tap while the result is on its way cannot send it twice
     const send = LB.runs.filter((r) => !r.res && !r.invalid && (r.rid === rideId - 1 || r.rid === rideId)); for (const r of send) await lbSend(r); // only the rides on this result page: ones skipped earlier stay unsent
     if (rename && !send.length && LB.last) await lbSend(LB.last); // a new name shows once something is sent under it
     if (state === 'over') lbOverCard();
@@ -3094,7 +3094,7 @@ function lbOverCard() { // the result card: this ride's races first, with the wa
   const canJoin = !LB.token && runs.some((r) => !r.res && !r.invalid);
   box.innerHTML = ''; box.classList.toggle('open', canJoin); box.appendChild(make('div', 'or-k', t('rankRuns')));
   for (const r of runs) { const row = make('div', 'or-row', ''); row.append(make('span', '', lbLabel(r)), make('b', '', lbTime(r.ms)), make('em', '', r.res ? lbRankLine(r, r.res) : r.invalid ? t('rankInvalid') : r.fail && LB.token ? t('rankFail') : '')); box.appendChild(row); }
-  const go = make('button', canJoin ? 'btn primary' : 'btn', t(canJoin ? 'rankJoinBig' : 'rankSee')); go.type = 'button'; go.onclick = () => { if (canJoin) lbJoin(false); else openRank(runs[runs.length - 1]); };
+  const go = make('button', canJoin ? 'btn primary' : 'btn', t(canJoin ? 'rankJoinBig' : 'rankSee')); go.type = 'button'; go.onclick = () => { if (canJoin && !LB.token) lbJoin(false); else openRank(runs[runs.length - 1]); };
   box.appendChild(go); again.classList.toggle('primary', !canJoin); show(box); } // one gold button at a time: joining while it is on offer, riding again otherwise
 async function openRank(focus) { // the board: today's errand, or one painting this week / all time
   if (!LB_BASE) return; LB.token = rawGet('lbToken', null); const box = $('#rank'); const d = daily();
@@ -3306,7 +3306,7 @@ function finishRide() {
   $('#oUnlocks').innerHTML = newlyUnlocked.map((n) => `<span class="u">${t('unlockedNew')}${n}</span>`).join('');
   { const r = $('#oChal'); if (CHAL) { r.textContent = s > CHAL.s ? t('chalWin')(s - CHAL.s) : s === CHAL.s ? t('chalTie') : t('chalLose')(CHAL.s - s); show(r); } else hide(r); }
   $('#btnShare').textContent = t('chalSend');
-  makeCard(s); show(el.over); buildGallery(); lbOverCard();
+  makeCard(s); show(el.over); buildGallery(); lbOverCard(); $('#over .card').scrollTop = 0;
 }
 function toMenu() { state = 'menu'; if (P.walk) { P.walk = false; if (walker) walker.g.visible = false; riderOnBike(true); } resetPaint(true); hide(el.over); hide(el.pause); playUI.forEach(hide); refreshMenu(); show(el.menu); fitMenu(); }
 $('#btnStart').addEventListener('click', () => startGame(0));

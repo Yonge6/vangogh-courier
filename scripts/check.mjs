@@ -646,6 +646,7 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!g.includes('worldT = 0; streak = 0; lbVisit();')) report(`${gameFile}：进入每幅画时要调用 lbVisit 重新开始计时。`);
   for (const k of ['LB_A', 'LB_B']) { const m = g.match(new RegExp(`const ${k} = \\{ zh: \\[([^\\]]*)\\],\\s*en: \\[([^\\]]*)\\]`)); const n = m ? m.slice(1).map((x) => x.split(',').length) : []; if (n[0] !== 24 || n[1] !== 24) report(`${gameFile}：${k} 词表中英文都要正好 24 个词（服务器只认 0–23），现在是 ${n.join('/') || '找不到'}。`); }
   if (!g.includes("go = make('button', canJoin ? 'btn primary' : 'btn'") || !g.includes("again.classList.toggle('primary', !canJoin)")) report(`${gameFile}：结果页可以上榜时，「上榜」要是唯一的金色主按钮，「再骑一次」退为普通按钮。`);
+  if (!g.includes("hide(box); if (state === 'over') lbOverCard();") || !g.includes('if (canJoin && !LB.token) lbJoin(false)')) report(`${gameFile}：点了「上榜」后要立刻收起上榜按钮，点击时再查一次 LB.token，不然成绩还在路上时再点会重复提交。`);
   if (/includes\('game3d\.js\?v=\d+'\)/.test(read('minigame/build.mjs') ?? '')) report('minigame/build.mjs：不要写死某个网页版本号，网页一升级小游戏就会退回旧模式；请比较版本号大小（>= 124）。');
   let hj = null; try { hj = JSON.parse(read('server/leaderboard/houses.json') ?? 'null'); } catch {}
   if (hj) { const want = { starry: 12, wheat: 10, sunflowers: 10, rhone: 10, cafe: 12, almond: 10 }; for (const [k, v] of Object.entries(want)) if (hj.paintings?.[k] !== v) report(`server/leaderboard/houses.json：${k} 的小屋数应为 ${v}（游戏里首圈的数量），现在是 ${hj.paintings?.[k]}。`); }

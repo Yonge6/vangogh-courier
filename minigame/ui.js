@@ -1184,13 +1184,13 @@ function createGameUI({ THREE, renderer, canvas, document, platform, runtime }) 
           const show = Math.min(races.length, Math.floor((y - statsY - 36) / 24));
           races.slice(-show).forEach((r,i) => label(children(r).map(text).join('  ·  '), mid, y - (show - i) * 24, 12, {max: area.width - 24}));
         }
-        button(result, text(result), mid - 102, y, 204, 34, 'gilt');
+        button(result, text(result), mid - 102, y, 204, 34, has(result, 'primary') ? 'gilt' : false);
       }
       if (area.height > (result ? 380 : 256) && value('oUnlocks')) {
         lines(value('oUnlocks'), mid, area.top + 162, area.width - 26, 12, { limit: 2 });
       }
       const btnW = Math.min(145, area.width / 2 - 13), y = area.bottom - 53;
-      button($('btnAgain'), value('btnAgain'), mid - btnW - 5, y, btnW, 40, true);
+      button($('btnAgain'), value('btnAgain'), mid - btnW - 5, y, btnW, 40, has($('btnAgain'), 'primary'));
       button($('btnOverMenu'), value('btnOverMenu'), mid + 5, y, btnW, 40);
     } else if (type === 'contact') {
       modalHeader(area, localized('敬请期待', 'Coming soon'), close);

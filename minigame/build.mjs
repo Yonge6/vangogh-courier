@@ -96,6 +96,7 @@ try {
   if (current) {
     await cp(join(repository, 'assets', 'paintings', 'starry.jpg'), join(art, 'paintings', 'starry.jpg'));
     await cp(join(repository, 'assets', 'shops'), join(art, 'shops'), { recursive: true });
+    await cp(join(repository, 'assets', 'audio'), join(art, 'audio'), { recursive: true });
   } else {
     await cp(join(sourceDir, 'art', 'starry.jpg'), join(art, 'paintings', 'starry.jpg'));
   }

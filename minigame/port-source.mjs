@@ -181,6 +181,8 @@ export function prepareGame(source, displayName, packages = modelPackages, curre
       'this.music.connect(d); this.sfxG.connect(d); } this.music.connect(this.master); this.sfxG.connect(this.master); if (this.hall) { const hall = this.hall; this.music.connect(hall);');
     source = patchOne(source, 'sh.connect(hall);', 'sh.connect(hall); }');
     source = patchOne(source, 'o.detune.value = dt;', 'if (o.detune) o.detune.value = dt;');
+    source = patchOne(source, "const q = await fetch('assets/audio/band.m4a?v=1'); if (!q.ok) throw new Error(q.status); const raw = await q.arrayBuffer(), buf",
+      "await window.loadPackage('artpack'); const raw = await window.readPackageFile('artpack/assets/audio/band.m4a'), buf");
     source = patchOne(source, 'const unmute = { el:', `
     for (const k of ['init', 'play', 'tick', 'hush']) {
       const action = AU[k];

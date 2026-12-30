@@ -12,7 +12,7 @@ for (const name of ['window', 'self', 'document', 'navigator', 'requestAnimation
 
 runtime.hydrate(markup);
 runtime.setAssetResolver((path) => {
-  if (path.startsWith('assets/shops/') || path.startsWith('assets/tex/') || path.startsWith('assets/paintings/')) return 'artpack/' + path;
+  if (path.startsWith('assets/shops/') || path.startsWith('assets/tex/') || path.startsWith('assets/paintings/') || path.startsWith('assets/audio/')) return 'artpack/' + path;
   return path;
 });
 

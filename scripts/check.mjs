@@ -668,6 +668,9 @@ checkIdTable(ids, fetch, /^PAINTINGS[ \t]*=[ \t]*\{([\s\S]*?)^\}/m, /^[ \t]+["']
   if (!g.includes(": FIN.paid ? t('finDailyS')(Math.max(1, dailyDays()), true)")) report(`${gameFile}：结尾卡片的「+300 分」只能在真正发奖的那一次显示（FIN.paid），不要用 dailyMine 推断。`);
   if (/\$\('#(fin|finGo|finStay|finEnd)'\)\.addEventListener/.test(g)) report(`${gameFile}：#fin 系列按钮要用 ?.addEventListener，旧页面缓存里没有这张卡，直接绑定会进不了菜单。`);
   if (!g.includes("window.addEventListener('pointerdown', skipFinale)")) report(`${gameFile}：点画面跳过结尾要绑在 window 上，小游戏的触摸不会发给画布。`);
+  for (const [needle, why] of [["(!rename || r.tried)", '改名只能重发已经同意上传过的成绩'], ["W.litHere === W.houses.length ? lbTime", '分几次才点亮的画，结尾卡片不能只报最后一次的用时'], ["if (post.mat && state === 'finale') { camera.fov = finaleFov();", '结尾镜头中转屏要重新取景'], ["if (toastKeep && performance.now()", '进画介绍之后只重放需要保留的提示'], ["if (npcSettled) return;", '居民模型全部有结果后才能判断要不要替换']]) if (!g.includes(needle)) report(`${gameFile}：${why}（找不到 ${needle.slice(0, 40)}）。`);
+  if (/if \(state === 'over'\) lbOverCard/.test(g)) report(`${gameFile}：刷新上榜状态直接调用 lbOverCard()，它自己会区分结尾卡片和结果页。`);
+  if (!(read('minigame/runtime.js') ?? '').includes("pointer(record.hit, 'click'")) report('minigame/runtime.js：点击要算在按下的元素上，否则手指下新出现的按钮会被误触。');
   for (const [needle, why] of [["live = playing && met && n.g.visible", '居民看不见、或刚生成还没站到自己位置时，不能收星光或打招呼'], ["!n.g.visible || !n.g.parent?.visible) continue; const d2", '看不见的居民不能出现「对话」按钮'], ["if (state === 'finale') { updatePaint(dt);", '结尾镜头期间主角要停在原地，不能继续飞'], ["finaleFit();\n}", '结尾镜头要按屏幕比例拉远，装下所有点亮的小屋'], ["FIN.seen === LB.visit) return false;", '同一次进画只弹一次委托完成卡']]) if (!g.includes(needle)) report(`${gameFile}：${why}（找不到 ${needle.slice(0, 40)}）。`);
   if (!(read('minigame/ui.js') ?? '').includes('k = Math.min(1, area.height / need)')) report('minigame/ui.js：结尾卡片在矮屏上要整体缩小，保证按钮不超出屏幕。');
   if (!g.includes("const playing = state === 'play' && G.visible, FX")) report(`${gameFile}：居民还没显示时不能和玩家互动，不然星光会被看不见的人拿走。`);

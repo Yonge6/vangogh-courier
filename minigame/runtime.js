@@ -743,7 +743,7 @@ function installRuntime(platform, ui) {
         captured.delete(id);
         pointers.delete(id);
         if (type === 'pointerup' && !record.moved && (hit === record.hit || record.hit.contains(hit))) {
-          pointer(hit, 'click', touch, id);
+          pointer(record.hit, 'click', touch, id); // as in a browser: the click belongs to what was pressed, never to a button that appeared under the finger meanwhile
         }
       }
     }

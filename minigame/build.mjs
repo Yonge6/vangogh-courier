@@ -16,7 +16,8 @@ if (appid !== 'touristappid' && !/^wx[0-9a-f]{16}$/.test(appid)) {
   throw new Error('WECHAT_MINIGAME_APP_ID must be an existing WeChat Mini Game AppID');
 }
 
-const current = (await readFile(join(repository, 'index.html'), 'utf8')).includes('game3d.js?v=124');
+// v124 brought the leaderboard and two more residents; every later version has them too.
+const current = Number((await readFile(join(repository, 'index.html'), 'utf8')).match(/game3d\.js\?v=(\d+)/)?.[1]) >= 124;
 const models = current ? { ...modelPackages, worldmodels: [...modelPackages.worldmodels, 'npc-farmer', 'npc-kid'] } : modelPackages;
 const packs = ['artpack', ...Object.keys(modelPackages)];
 const files = new Map([

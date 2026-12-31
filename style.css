@@ -959,3 +959,28 @@ html:lang(en) .fin-card h2 { font: 500 29px/1.2 var(--display); letter-spacing: 
 @media (orientation: landscape) and (min-width: 900px) { .fin { justify-content: flex-end; align-items: center; padding: 0 5vw; background: linear-gradient(90deg, rgba(4, 6, 18, 0) 55%, rgba(4, 6, 18, .5)); } }
 @media (max-height: 520px) and (orientation: landscape) { .fin { justify-content: flex-end; align-items: center; padding: 6px calc(14px + var(--safe-r)) 6px 16px; } .fin-card { width: 350px; max-height: calc(var(--app-h, 100vh) - 12px); padding: 10px 14px; gap: 6px; } .fin-card h2 { font-size: 20px; } .fin-k { font-size: 12px; } .fin-card p { margin: 0; font-size: 13px; line-height: 1.4; } .fin-card .btn { min-height: 40px; padding-block: 8px; } .fin-card .lb-over, .fin-card #finRank { padding-block: 8px; gap: 5px; } }
 @media (prefers-reduced-motion: reduce) { .fin-card, .finale::before, .finale::after { animation: none; } }
+
+/* The web download strip participates in menu fitting and leaves with the menu. */
+#menu:has(> #appBanner:not(.hidden)) { padding-top: 0; }
+#appBanner {
+  flex: none; align-self: stretch; margin-left: calc(-16px - var(--safe-l)); margin-right: calc(-16px - var(--safe-r));
+  padding: var(--safe-t) calc(12px + var(--safe-r)) 0 calc(4px + var(--safe-l));
+  background: linear-gradient(110deg,#101e41f7,#080f24f7); border-bottom: 1px solid #e8c87955;
+  font: 400 12px/1.35 -apple-system,BlinkMacSystemFont,var(--sans); color: var(--ink);
+}
+.app-row { display: flex; align-items: center; gap: 10px; max-width: 1120px; margin: auto; padding: 10px 0; }
+#dismissApp { flex: 0 0 32px; height: 44px; display: grid; place-items: center; color: #b7c0d5; }
+.app-row img { border-radius: 11px; box-shadow: 0 0 0 1px #ffffff26; }
+.app-copy { flex: 1; display: grid; gap: 3px; min-width: 0; text-align: left; }
+.app-copy strong { font-size: 15px; font-weight: 600; }
+.app-copy span { color: #c5ccdd; }
+#btnApp { display: grid; place-items: center; min-height: 42px; padding: 0 17px; border-radius: 24px; background: var(--gold); color: #11182b; text-decoration: none; font-weight: 650; white-space: nowrap; }
+#btnApp:hover { background: #ffe6a5; }
+#appHint { margin: 0 auto 8px; text-align: center; color: var(--gold); }
+@media (max-width: 380px), (max-height: 600px) {
+  .app-row { gap: 6px; padding: 4px 0; }
+  .app-row img { width: 38px; height: 38px; border-radius: 9px; }
+  .app-copy strong { font-size: 13px; }
+  .app-copy span { font-size: 10px; }
+  #btnApp { padding: 0 11px; min-height: 36px; }
+}

@@ -42,7 +42,7 @@ const secretsHere = (pid) => { const all = SECRETS[pid] || [], got = secretsGot(
 // ------------------------------------------------------------------ i18n
 const T = {
   zh: {
-    privacy: '隐私政策', getApp: '下载 App', goBtn: '去处', goPortal: '金色画框', goKindPortal: '去下一幅画', goHouse: '最近的黑窗小屋', goKindHouse: (n) => `还剩 ${n} 间`, goKindPlace: '名胜', goKindAtelier: '画室 · 画廊入口', goAuto: '跟着箭头走', goSet: (n) => `去${n}`, goHere: (n) => `到了：${n}`, goTo: (n) => `去${n}`, goChurch: '小镇教堂', goCypress: '高高的柏树', goCross: '三岔路口', goFarm: '田间农舍', goYellow: '黄房子', goGiant: '最高的向日葵', goBank: '罗纳河岸', goPromenade: '河边步道', goTerrace: '咖啡馆露台', goTower: '钟楼', goStreet: '长街', goBranch: '盛开的杏枝',
+    privacy: '隐私政策', getApp: '下载 App', appName: '星涡信使梵高之旅', appLine: '离线骑行 · iPhone / iPad', dismissApp: '关闭下载横幅', appHint: '点微信右上角「···」，选择「在浏览器打开」，再点「下载 App」。', goBtn: '去处', goPortal: '金色画框', goKindPortal: '去下一幅画', goHouse: '最近的黑窗小屋', goKindHouse: (n) => `还剩 ${n} 间`, goKindPlace: '名胜', goKindAtelier: '画室 · 画廊入口', goAuto: '跟着箭头走', goSet: (n) => `去${n}`, goHere: (n) => `到了：${n}`, goTo: (n) => `去${n}`, goChurch: '小镇教堂', goCypress: '高高的柏树', goCross: '三岔路口', goFarm: '田间农舍', goYellow: '黄房子', goGiant: '最高的向日葵', goBank: '罗纳河岸', goPromenade: '河边步道', goTerrace: '咖啡馆露台', goTower: '钟楼', goStreet: '长街', goBranch: '盛开的杏枝',
     talkPrompt: (who) => `和这位${who}聊几句`, talkNext: '继续', talkBye: '再见', talkWho: () => ({ man: '先生', woman: '女士', kid: '小朋友' }), talkName: () => ({ man: '镇上的先生', woman: '镇上的女士', kid: '小朋友' }),
     talkHi: () => ({ man: ['晚上好，文森特。又背着画架出来了？', '文森特先生，今晚的风很舒服。', '哟，画家先生！又去写生啦？'], woman: ['文森特先生，晚上好。星星真亮啊。', '您又出来画画了？小心别着凉。', '今晚适合散步，也适合画画。'], kid: ['画家叔叔！你在画什么？', '叔叔，能让我看看你的画吗？', '哇，你的帽子好大！'] }),
     talkLore: () => ({ starry: ['听说这片星空，是你天亮前从窗口望见的？', '那棵柏树像一团黑色的火焰，一直烧到天上去。', '画里的小镇，听说是你凭记忆添上去的？', '天亮前那颗最亮的星，是金星吧？', '你总把夜空画得像在打转儿一样。'],
@@ -91,7 +91,7 @@ const T = {
     streak: '连送', night: (n) => `第 ${n} 夜`, needStar: (n) => `每间小屋要 5 颗星光，还差 ${n} 颗`, firstTip: '顺着箭头收星光，攒够 5 颗去点亮小屋'
   },
   en: {
-    privacy: 'Privacy', getApp: 'Get the App', goBtn: 'Places', goPortal: 'The golden frame', goKindPortal: 'on to the next painting', goHouse: 'Nearest dark cottage', goKindHouse: (n) => `${n} left`, goKindPlace: 'landmark', goKindAtelier: 'atelier · way to the gallery', goAuto: 'Follow the arrow', goSet: (n) => `Heading to ${n}`, goHere: (n) => `You are at ${n}`, goTo: (n) => `To ${n}`, goChurch: 'The village church', goCypress: 'The tall cypress', goCross: 'The crossroads', goFarm: 'The farm in the fields', goYellow: 'The Yellow House', goGiant: 'The tallest sunflower', goBank: 'The bank of the Rhône', goPromenade: 'The riverside walk', goTerrace: 'The café terrace', goTower: 'The bell tower', goStreet: 'The long street', goBranch: 'The almond branch in bloom',
+    privacy: 'Privacy', getApp: 'Get App', appName: 'Swirlstar Courier', appLine: 'Ride offline · iPhone / iPad', dismissApp: 'Dismiss app banner', appHint: 'Tap ··· in WeChat, open in your browser, then tap Get App.', goBtn: 'Places', goPortal: 'The golden frame', goKindPortal: 'on to the next painting', goHouse: 'Nearest dark cottage', goKindHouse: (n) => `${n} left`, goKindPlace: 'landmark', goKindAtelier: 'atelier · way to the gallery', goAuto: 'Follow the arrow', goSet: (n) => `Heading to ${n}`, goHere: (n) => `You are at ${n}`, goTo: (n) => `To ${n}`, goChurch: 'The village church', goCypress: 'The tall cypress', goCross: 'The crossroads', goFarm: 'The farm in the fields', goYellow: 'The Yellow House', goGiant: 'The tallest sunflower', goBank: 'The bank of the Rhône', goPromenade: 'The riverside walk', goTerrace: 'The café terrace', goTower: 'The bell tower', goStreet: 'The long street', goBranch: 'The almond branch in bloom',
     talkPrompt: (who) => `Talk to the ${who}`, talkNext: 'Next', talkBye: 'Goodbye', talkWho: () => ({ man: 'gentleman', woman: 'lady', kid: 'child' }), talkName: () => ({ man: 'A townsman', woman: 'A townswoman', kid: 'A child' }),
     talkHi: () => ({ man: ['Evening, Vincent. Out with the easel again?', 'Monsieur Vincent, a pleasant breeze tonight.', 'Ah, Monsieur Vincent! Off to paint again?'], woman: ['Good evening, Monsieur Vincent. Such bright stars.', 'Painting again? Mind you do not catch cold.', 'A night for walking, and for painting.'], kid: ['Mister painter! What are you painting?', 'Can I see your picture?', 'Wow, what a big hat!'] }),
     talkLore: () => ({ starry: ['They say you saw this sky from your window, before dawn.', 'That cypress is like a dark flame, burning all the way up to the sky.', 'The village in the picture: you added it from memory, didn\'t you?', 'That brightest star before dawn: that is Venus, isn\'t it?', 'You always paint the night as if the air itself were swirling.'],
@@ -3031,16 +3031,31 @@ const show = (n) => n?.classList.remove('hidden'), hide = (n) => n?.classList.ad
 const playUI = ['hud', 'energy'].map((k) => el[k]).concat([joyZone, joyBase, btnAct, $('#joyHint'), $('#btnWalk')]);
 $('#btnWalk')?.addEventListener('click', (e) => { e.stopPropagation(); setWalk(!P.walk); if (e.detail) e.currentTarget.blur(); }); // after a mouse click the button lets go of the keyboard, so Space is jump again
 
-// The App is on the App Store outside mainland China: offer it to iPhone/iPad visitors of the website whose store is likely to have it
-// (Safari's own App banner, from the apple-itunes-app tag, appears only where the store carries the App).
-{ const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  const mainland = /^zh(-hans)?(-cn)?$/i.test(navigator.language || '');
-  if (ios && !window.swirlstarNativeApp && !mainland) show($('#btnApp')); }
+// Keep the download prompt inside the web menu, out of the native shells and the ride.
+const appBanner = $('#appBanner');
+if (appBanner && !window.swirlstarNativeApp && /^https?:$/.test(location.protocol)) {
+  const key = 'swirlstar-banner-dismissed';
+  let dismissed = false;
+  try { dismissed = sessionStorage.getItem(key) === '1'; } catch {}
+  if (!dismissed) {
+    show(appBanner); show($('#btnApp'));
+    $('#dismissApp').addEventListener('click', () => {
+      hide(appBanner);
+      try { sessionStorage.setItem(key, '1'); } catch {}
+      fitMenu();
+    });
+    if (/MicroMessenger/i.test(navigator.userAgent)) $('#btnApp').addEventListener('click', (event) => {
+      event.preventDefault();
+      show($('#appHint')); fitMenu();
+    });
+  }
+}
 function applyLang() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   document.querySelectorAll('[data-i]').forEach((n) => { const v = T[lang][n.dataset.i]; if (typeof v === 'string') n.textContent = v; });
   $('#howList').innerHTML = [1, 2, 3, 4, 5, 6, 7].map((i) => `<li><span class="ic">0${i}</span><span>${t('how' + i)}</span></li>`).join('');
   const lb = lang === 'zh' ? '中 / EN' : 'EN / 中'; $('#btnLang').textContent = lb; $('#btnPauseLang').textContent = lb;
+  if (appBanner && !window.swirlstarNativeApp) $('#dismissApp').setAttribute('aria-label', t('dismissApp'));
   document.title = lang === 'zh' ? '星涡信使 · 骑进梵高的画' : 'Swirlstar Courier · Cycle into Van Gogh';
   $('.logo-zh').textContent = lang === 'zh' ? '星涡信使' : 'Swirlstar Courier'; $('.logo-en').textContent = lang === 'zh' ? 'Swirlstar Courier' : '星涡信使';
   if (hasKeys) $('#btnAct .a2').textContent = t('act2Key');

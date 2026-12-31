@@ -9,7 +9,6 @@
 <title>星涡信使 · 骑进梵高的画</title>
 <meta name="description" content="骑着自行车走进梵高的画：在《星月夜》的小镇里收集星光、点亮小屋、乘星涡、找秘密，读懂每幅画背后的故事。Cycle into the paintings of Van Gogh: a 3D browser game.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23142a63'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23ffd84a'/%3E%3Cpath d='M32 10a22 22 0 1 1-22 22' stroke='%23f6e7a6' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
-<meta name="apple-itunes-app" content="app-id=6840831511">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="星涡信使 Swirlstar Courier">
@@ -20,12 +19,12 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts/fonts.css?v=129">
-<link rel="stylesheet" href="style.css?v=129">
+<link rel="stylesheet" href="fonts/fonts.css?v=130">
+<link rel="stylesheet" href="style.css?v=130">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 <!-- fetched at once, side by side, instead of waiting for the program to ask: addresses must match those in game3d.js letter for letter -->
 <link rel="modulepreload" href="vendor/three.module.min.js">
-<link rel="modulepreload" href="game3d.js?v=129">
+<link rel="modulepreload" href="game3d.js?v=130">
 <link rel="preload" href="assets/tex/sprites.jpg" as="image">
 <link rel="preload" href="assets/tex/sprites2.jpg" as="image">
 <link rel="preload" href="assets/tex/impasto.jpg" as="image">
@@ -91,17 +90,25 @@
 
 <!-- Loading -->
 <div id="loading" class="screen"><div class="loader"><div class="spin"></div><div data-i="loading">正在调色…</div><p class="fatal hidden" id="fatal">这台设备的浏览器打不开 3D 画面，换个浏览器试试。<br>This browser cannot show the 3D scene. Please try another browser.</p></div></div>
-<script src="loader.js?v=129"></script>
+<script src="loader.js?v=130"></script>
 
 <!-- Menu -->
 <div id="menu" class="screen hidden">
+  <aside id="appBanner" class="hidden" aria-labelledby="appName">
+    <div class="app-row">
+      <button id="dismissApp" type="button" aria-label="关闭下载横幅"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+      <img width="48" height="48" alt="" loading="lazy" src="assets/icons/apple-touch-icon.png">
+      <div class="app-copy"><strong id="appName" data-i="appName">星涡信使梵高之旅</strong><span data-i="appLine">离线骑行 · iPhone / iPad</span></div>
+      <a id="btnApp" class="hidden" href="https://apps.apple.com/app/id6840831511" target="_blank" rel="noopener" data-i="getApp">下载 App</a>
+    </div>
+    <p class="hidden" id="appHint" role="status" data-i="appHint"></p>
+  </aside>
   <nav class="topbar">
     <button class="nav" id="btnGallery" data-i="gallery">画册</button>
     <button class="nav" id="btnRank" data-i="rank">排行榜</button>
     <button class="nav" id="btnHow" data-i="how">玩法</button>
     <button class="nav" id="btnSound">♪</button>
     <button class="nav" id="btnLang">中 / EN</button>
-    <a class="nav hidden" id="btnApp" href="https://apps.apple.com/app/id6840831511" target="_blank" rel="noopener" data-i="getApp">下载 App</a>
     <a class="nav nav-privacy" href="privacy.html" data-i="privacy">隐私政策</a>
   </nav>
   <div class="menu-body">
@@ -299,8 +306,8 @@
   </div>
 </div>
 
-<script src="paintings.js?v=129"></script>
-<script src="shops.js?v=129"></script>
-<script type="module" src="game3d.js?v=129"></script>
+<script src="paintings.js?v=130"></script>
+<script src="shops.js?v=130"></script>
+<script type="module" src="game3d.js?v=130"></script>
 </body>
 </html>
